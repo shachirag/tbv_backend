@@ -159,19 +159,26 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 	now := time.Now().UTC()
 	for _, incidentData := range incidents {
 		isEdit := permissions["isEdit"]
+		isDelete := permissions["isDelete"]
 
-		if isEdit && contains(userData.Permissions.IncidentReport, "updateWithIn24Hours") {
-			duration := now.Sub(incidentData.CreatedAt)
-			if duration.Hours() > 24 {
-				isEdit = false
-			}
+		if middlewareData.Role == "storeAssociate" && incidentData.UserId != middlewareData.Id {
+			isEdit = false
+			isDelete = false
 		}
 
-		isDelete := permissions["isDelete"]
-		if isDelete && contains(userData.Permissions.IncidentReport, "deleteWithIn24Hours") {
-			duration := now.Sub(incidentData.CreatedAt)
-			if duration.Hours() > 24 {
-				isDelete = false
+		if middlewareData.Role != "storeAssociate" {
+			if isEdit && contains(userData.Permissions.IncidentReport, "updateWithIn24Hours") {
+				duration := now.Sub(incidentData.CreatedAt)
+				if duration.Hours() > 24 {
+					isEdit = false
+				}
+			}
+
+			if isDelete && contains(userData.Permissions.IncidentReport, "deleteWithIn24Hours") {
+				duration := now.Sub(incidentData.CreatedAt)
+				if duration.Hours() > 24 {
+					isDelete = false
+				}
 			}
 		}
 
