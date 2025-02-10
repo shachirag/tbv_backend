@@ -11,7 +11,7 @@
         },
         "version": "0.0.1"
     },
-    "host": "tc5hjpqmtm.us-east-1.awsapprunner.com",
+    "host": "a65kvsczmw.us-east-2.awsapprunner.com",
     "paths": {
         "/admin/dealer/get-all-listings": {
             "get": {

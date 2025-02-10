@@ -7,7 +7,7 @@ import "tbvAssistant/app"
 // @description TBV Assistant Backend (in GoLang)
 // @contact.name Chirag Sharma
 // @license.name MIT
-// @host tc5hjpqmtm.us-east-1.awsapprunner.com
+// @host a65kvsczmw.us-east-2.awsapprunner.com
 func main() {
 	err := app.SetupAndRunApp()
 	if err != nil {
