@@ -1,5 +1,5 @@
 trigger:
-  - chirag_client_work_11Jan
+  - chirag-client-work-tbv
 pool:
   vmImage: ubuntu-latest
 
