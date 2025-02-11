@@ -2908,6 +2908,47 @@ const docTemplate = `{
                 }
             }
         },
+        "/customerAdmin/common/send-email-link-md": {
+            "post": {
+                "description": "send Email link",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "send Email link",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "dealer",
+                        "name": "admin",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dealer.SendEmailDealerReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dealer.SendEmailDealerResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/customerAdmin/district/get-all-districts": {
             "get": {
                 "description": "Fetch all districts with store names and user details resolved",
@@ -4158,6 +4199,9 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
+                },
+                "url": {
+                    "type": "string"
                 }
             }
         },
@@ -4642,6 +4686,9 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
+                },
+                "url": {
+                    "type": "string"
                 }
             }
         },
@@ -7020,13 +7067,7 @@ const docTemplate = `{
                 "email": {
                     "type": "string"
                 },
-                "landline": {
-                    "type": "integer"
-                },
                 "masterAgentId": {
-                    "type": "string"
-                },
-                "storePhoneNumber": {
                     "type": "string"
                 },
                 "tspId": {

@@ -93,7 +93,7 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 	if exists > 0 {
 		return c.Status(400).JSON(customerAuth.SignupVerifyOtpResDto{
 			Status:  false,
-			Message: "emailis already in use",
+			Message: "email is already in use",
 		})
 	}
 
@@ -107,7 +107,7 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(customerAuth.SignupVerifyOtpResDto{
 				Status:  false,
-				Message: "store not found",
+				Message: "store not found" + err.Error(),
 			})
 		}
 
@@ -166,7 +166,7 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		}
 
 		if userId == nil {
-			return nil, errors.New("userId becomes nil")
+			return nil, errors.New("userId becomes nil"+err.Error())
 		}
 
 		inboxEntity := entity.InboxEntity{

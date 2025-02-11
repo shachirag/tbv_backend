@@ -10,7 +10,6 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
-	"go.mongodb.org/mongo-driver/mongo"
 )
 
 // @Summary add store
@@ -27,6 +26,7 @@ import (
 func AddStore(c *fiber.Ctx) error {
 	var (
 		storeColl = database.GetCollection("store")
+		userColl  = database.GetCollection("user")
 		data      store.AddStoreReqDto
 	)
 
@@ -38,10 +38,7 @@ func AddStore(c *fiber.Ctx) error {
 		})
 	}
 
-	filter := bson.M{
-		"tspId": data.TspId,
-	}
-
+	filter := bson.M{"tspId": data.TspId}
 	exists, err := storeColl.CountDocuments(ctx, filter)
 	if err != nil {
 		return c.Status(500).JSON(store.AddStoreResDto{
@@ -49,7 +46,6 @@ func AddStore(c *fiber.Ctx) error {
 			Message: err.Error(),
 		})
 	}
-
 	if exists > 0 {
 		return c.Status(400).JSON(store.AddStoreResDto{
 			Status:  false,
@@ -57,35 +53,53 @@ func AddStore(c *fiber.Ctx) error {
 		})
 	}
 
-	var dealerData entity.VeryUserEntity
-	userColl := database.GetCollection("user")
-	err = userColl.FindOne(ctx, bson.M{"_id": data.DealerId}).Decode(&dealerData)
+	var users []entity.VeryUserEntity
+	cursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": []primitive.ObjectID{data.DealerId, data.MasterAgentId}}})
 	if err != nil {
-		if err == mongo.ErrNoDocuments {
-			return c.Status(fiber.StatusNotFound).JSON(store.StoreDetailResDto{
-				Status:  false,
-				Message: "dealer not found",
-			})
-		}
-		return c.Status(fiber.StatusInternalServerError).JSON(store.StoreDetailResDto{
+		return c.Status(500).JSON(store.AddStoreResDto{
 			Status:  false,
-			Message: "Failed to fetch dealer data: " + err.Error(),
+			Message: "Failed to fetch user data: " + err.Error(),
+		})
+	}
+	if err = cursor.All(ctx, &users); err != nil {
+		return c.Status(500).JSON(store.AddStoreResDto{
+			Status:  false,
+			Message: "Failed to decode user data: " + err.Error(),
 		})
 	}
 
-	var masterAgentData entity.VeryUserEntity
-	err = userColl.FindOne(ctx, bson.M{"_id": data.MasterAgentId}).Decode(&dealerData)
-	if err != nil {
-		if err == mongo.ErrNoDocuments {
-			return c.Status(fiber.StatusNotFound).JSON(store.StoreDetailResDto{
-				Status:  false,
-				Message: "masterAgent not found",
-			})
+	var dealerData, masterAgentData entity.VeryUserEntity
+	for _, user := range users {
+		if user.Id == data.DealerId {
+			dealerData = user
+		} else if user.Id == data.MasterAgentId {
+			masterAgentData = user
 		}
-		return c.Status(fiber.StatusInternalServerError).JSON(store.StoreDetailResDto{
+	}
+
+	if dealerData.Id.IsZero() {
+		return c.Status(fiber.StatusNotFound).JSON(store.StoreDetailResDto{
 			Status:  false,
-			Message: "Failed to fetch masterAgent data: " + err.Error(),
+			Message: "Dealer not found",
 		})
+	}
+	if masterAgentData.Id.IsZero() {
+		return c.Status(fiber.StatusNotFound).JSON(store.StoreDetailResDto{
+			Status:  false,
+			Message: "MasterAgent not found",
+		})
+	}
+
+	dealerFirstName, dealerLastName := "", ""
+	if dealerData.Dealer != nil {
+		dealerFirstName = dealerData.Dealer.FirstName
+		dealerLastName = dealerData.Dealer.LastName
+	}
+
+	masterAgentFirstName, masterAgentLastName := "", ""
+	if masterAgentData.MasterAgent != nil {
+		masterAgentFirstName = masterAgentData.MasterAgent.FirstName
+		masterAgentLastName = masterAgentData.MasterAgent.LastName
 	}
 
 	storeData := entity.VeryNewStoreEntity{
@@ -93,13 +107,13 @@ func AddStore(c *fiber.Ctx) error {
 		StoreWhatsAppNumber: data.WhatsApp,
 		Dealer: entity.VeryDealerStoreEntity{
 			Id:        data.DealerId,
-			FirstName: dealerData.Dealer.FirstName,
-			LastName:  dealerData.Dealer.LastName,
+			FirstName: dealerFirstName,
+			LastName:  dealerLastName,
 		},
 		MasterAgent: entity.VeryMasterAgentStoreEntity{
 			Id:        data.MasterAgentId,
-			FirstName: masterAgentData.MasterAgent.FirstName,
-			LastName:  masterAgentData.MasterAgent.LastName,
+			FirstName: masterAgentFirstName,
+			LastName:  masterAgentLastName,
 		},
 		IsDeleted:        false,
 		DbaName:          data.DbaName,
@@ -130,5 +144,4 @@ func AddStore(c *fiber.Ctx) error {
 		Status:  true,
 		Message: "Store added successfully.",
 	})
-
 }

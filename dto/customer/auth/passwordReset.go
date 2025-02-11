@@ -23,6 +23,7 @@ type VerifyOtpReqDto struct {
 type UserPasswordResDto struct {
 	Status  bool   `json:"status"`
 	Message string `json:"message"`
+	Url     string `json:"url"`
 }
 
 type ResendOtpReqDto struct {

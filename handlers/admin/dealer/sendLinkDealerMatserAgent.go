@@ -2,14 +2,14 @@ package dealer
 
 import (
 	"encoding/base64"
-	"errors"
+	"encoding/json"
 	"fmt"
 	"os"
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/dealer"
-	customerAuth "tbvAssistant/dto/customer/auth"
 	"tbvAssistant/entity"
 	"tbvAssistant/utils"
+
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -28,7 +28,7 @@ import (
 // @Param admin body dealer.SendEmailDealerReqDto true "dealer"
 // @Produce json
 // @Success 200 {object} dealer.SendEmailDealerResDto
-// @Router /customerAdmin/common/send-email-link [post]
+// @Router /customerAdmin/common/send-email-link-md [post]
 func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 	var (
 		data dealer.SendEmailDealerReqDto
@@ -127,42 +127,32 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 		})
 	}
 
-	session, err := database.GetMongoClient().StartSession()
-	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(dealer.AcceptRejectInvitationResDto{
-			Status:  false,
-			Message: "Failed to start session",
-		})
+	filter := bson.M{
+		"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
+		"status.isDeleted": false,
+		"status.isBlocked": false,
 	}
-	defer session.EndSession(ctx)
 
-	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
+	abc, _ := json.Marshal(filter)
+	fmt.Println(string(abc))
 
-		filter := bson.M{
-			"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
-			"status.isDeleted": false,
-			"status.isBlocked": false,
-		}
-		var existingUser interface{}
-		err = database.GetCollection("user").FindOne(sessCtx, filter).Decode(&existingUser)
-		if err != nil {
-			if err == mongo.ErrNoDocuments {
-				_, insertErr := database.GetCollection("user").InsertOne(sessCtx, newEntity)
-				if insertErr != nil {
-					return nil, errors.New("failed to insert user")
-				}
+	var existingUser interface{}
+	err = database.GetCollection("user").FindOne(ctx, filter).Decode(&existingUser)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			_, insertErr := database.GetCollection("user").InsertOne(ctx, newEntity)
+			if insertErr != nil {
+				return c.Status(fiber.StatusInternalServerError).JSON(dealer.AcceptRejectInvitationResDto{
+					Status:  false,
+					Message: "failed to insert error" + err.Error(),
+				})
 			}
-			return nil, err
+		} else {
+			return c.Status(fiber.StatusInternalServerError).JSON(dealer.AcceptRejectInvitationResDto{
+				Status:  false,
+				Message: "internal server error" + err.Error(),
+			})
 		}
-
-		return nil, nil
-	}
-	_, err = session.WithTransaction(ctx, callback)
-	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(dealer.AcceptRejectInvitationResDto{
-			Status:  false,
-			Message: err.Error(),
-		})
 	}
 
 	// sendErr := utils.SendInvitationUrlEmail(data.Email, emailLink)
@@ -173,9 +163,9 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 	// 	})
 	// }
 
-	_,sendErr := utils.SendEmail(data.Email, emailLink)
+	_, sendErr := utils.SendEmail(data.Email, emailLink)
 	if sendErr != nil {
-		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
+		return c.Status(500).JSON(dealer.AcceptRejectInvitationResDto{
 			Status:  false,
 			Message: "Internal server error, while sending email: " + sendErr.Error(),
 		})
@@ -184,5 +174,6 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 	return c.Status(200).JSON(dealer.SendEmailDealerResDto{
 		Status:  true,
 		Message: "Successfully sent email.",
+		Url:     emailLink,
 	})
 }

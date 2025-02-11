@@ -444,6 +444,8 @@ definitions:
         type: string
       status:
         type: boolean
+      url:
+        type: string
     type: object
   customerAuth.VerifyOtpReqDto:
     properties:
@@ -757,6 +759,8 @@ definitions:
         type: string
       status:
         type: boolean
+      url:
+        type: string
     type: object
   dealer.SendEmailUserReqDto:
     properties:
@@ -2303,11 +2307,7 @@ definitions:
         type: string
       email:
         type: string
-      landline:
-        type: integer
       masterAgentId:
-        type: string
-      storePhoneNumber:
         type: string
       tspId:
         type: integer
@@ -4805,6 +4805,33 @@ paths:
       summary: send Email link
       tags:
       - commonApis
+  /customerAdmin/common/send-email-link-md:
+    post:
+      consumes:
+      - application/json
+      description: send Email link
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: dealer
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/dealer.SendEmailDealerReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dealer.SendEmailDealerResDto'
+      summary: send Email link
+      tags:
+      - admin
   /customerAdmin/district/get-all-districts:
     get:
       consumes:

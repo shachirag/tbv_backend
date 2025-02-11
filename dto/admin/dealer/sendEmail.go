@@ -39,4 +39,5 @@ type District struct {
 type SendEmailDealerResDto struct {
 	Status  bool   `json:"status"`
 	Message string `json:"message"`
+	Url     string `json:"url"`
 }
