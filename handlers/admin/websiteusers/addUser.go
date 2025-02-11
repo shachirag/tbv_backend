@@ -182,13 +182,13 @@ func AddUser(c *fiber.Ctx) error {
 		})
 	}
 
-	err = utils.SendUserPasswordEmail(smallEmail, data.FirstName+" "+data.LastName, string(password))
-	if err != nil {
-		return c.Status(500).JSON(websiteUsers.AddUserResDto{
-			Status:  false,
-			Message: "Internal server error, while sending email: " + err.Error(),
-		})
-	}
+	// err = utils.SendUserPasswordEmail(smallEmail, data.FirstName+" "+data.LastName, string(password))
+	// if err != nil {
+	// 	return c.Status(500).JSON(websiteUsers.AddUserResDto{
+	// 		Status:  false,
+	// 		Message: "Internal server error, while sending email: " + err.Error(),
+	// 	})
+	// }
 
 	return c.Status(200).JSON(websiteUsers.AddUserResDto{
 		Status:  true,

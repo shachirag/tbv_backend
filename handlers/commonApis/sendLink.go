@@ -211,7 +211,15 @@ func SendEmailLink(c *fiber.Ctx) error {
 		})
 	}
 
-	sendErr := utils.SendInvitationUrlEmail(data.Email, emailLink)
+	// sendErr := utils.SendInvitationUrlEmail(data.Email, emailLink)
+	// if sendErr != nil {
+	// 	return c.Status(500).JSON(customerAuth.CustomerResponseDto{
+	// 		Status:  false,
+	// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+	// 	})
+	// }
+
+	_, sendErr := utils.SendEmail(data.Email, emailLink)
 	if sendErr != nil {
 		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
 			Status:  false,
@@ -234,7 +242,7 @@ func mapPermissions(input *dealer.Permissions) *entity.Permissions {
 	for _, permission := range input.Calculator {
 		calculatorPermissions = append(calculatorPermissions, entity.CalculatorPermissions{
 			CalculatorPerm: permission.Calculator,
-			Sheets:     mapSheetsDataDetailReq(permission.Sheets),
+			Sheets:         mapSheetsDataDetailReq(permission.Sheets),
 		})
 	}
 

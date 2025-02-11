@@ -272,11 +272,19 @@ func AcceptOrRejectRequest(c *fiber.Ctx) error {
 	}
 
 	if data.Status == "accepted" {
-		err = utils.SendInvitationUrlEmail(userEntity.Login.Email, os.Getenv("WEBSITE_URL"))
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(dealer.AcceptRejectInvitationResDto{
+		// err = utils.SendInvitationUrlEmail(userEntity.Login.Email, os.Getenv("WEBSITE_URL"))
+		// if err != nil {
+		// 	return c.Status(fiber.StatusInternalServerError).JSON(dealer.AcceptRejectInvitationResDto{
+		// 		Status:  false,
+		// 		Message: "Invitation accepted, but failed to send email: " + err.Error(),
+		// 	})
+		// }
+
+		_, sendErr := utils.SendEmail(userEntity.Login.Email,  os.Getenv("WEBSITE_URL"))
+		if sendErr != nil {
+			return c.Status(500).JSON(dealer.AcceptRejectInvitationResDto{
 				Status:  false,
-				Message: "Invitation accepted, but failed to send email: " + err.Error(),
+				Message: "Internal server error, while sending email: " + sendErr.Error(),
 			})
 		}
 	}
