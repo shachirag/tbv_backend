@@ -7,7 +7,6 @@ import (
 	"os"
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/dealer"
-	customerAuth "tbvAssistant/dto/customer/auth"
 	"tbvAssistant/entity"
 	"tbvAssistant/utils"
 	"time"
@@ -197,8 +196,9 @@ func SendEmailLink(c *fiber.Ctx) error {
 				if insertErr != nil {
 					return nil, err
 				}
+			} else {
+				return nil, err
 			}
-			return nil, err
 		}
 
 		return nil, nil
@@ -221,7 +221,7 @@ func SendEmailLink(c *fiber.Ctx) error {
 
 	_, sendErr := utils.SendEmail(data.Email, emailLink)
 	if sendErr != nil {
-		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
+		return c.Status(500).JSON(dealer.SendEmailDealerResDto{
 			Status:  false,
 			Message: "Internal server error, while sending email: " + sendErr.Error(),
 		})
@@ -230,6 +230,7 @@ func SendEmailLink(c *fiber.Ctx) error {
 	return c.Status(200).JSON(dealer.SendEmailDealerResDto{
 		Status:  true,
 		Message: "Successfully sent email.",
+		Url:     emailLink,
 	})
 }
 
