@@ -18,12 +18,12 @@ import (
 // @Param roleId query string false "roleId"
 // @Param search query string false "search"
 // @Success 200 {object} district.GetDistrictManagersRes
-// @Router /admin/districts/get-unused-district-managers [get]
+// @Router /customerAdmin/districts/get-unused-district-managers [get]
 func FetchDistrictManagersInDistrictTab(c *fiber.Ctx) error {
 	storeColl := database.GetCollection("store")
 
 	roleId := c.Query("roleId", "")
-	search := c.Query("search", "")
+	// search := c.Query("search", "")
 
 	roleObjID, err := primitive.ObjectIDFromHex(roleId)
 	if err != nil {
@@ -41,9 +41,9 @@ func FetchDistrictManagersInDistrictTab(c *fiber.Ctx) error {
 		},
 	}
 
-	if search != "" {
-		filter["businessName"] = primitive.Regex{Pattern: search, Options: "i"}
-	}
+	// if search != "" {
+	// 	filter["businessName"] = primitive.Regex{Pattern: search, Options: "i"}
+	// }
 
 	cursor, err := storeColl.Find(ctx, filter)
 	if err != nil {

@@ -3054,54 +3054,6 @@ paths:
       summary: edit district
       tags:
       - admin
-  /admin/districts/get-unused-district-managers:
-    get:
-      consumes:
-      - application/json
-      description: Fetch stores
-      parameters:
-      - description: roleId
-        in: query
-        name: roleId
-        type: string
-      - description: search
-        in: query
-        name: search
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/district.GetDistrictManagersRes'
-      summary: Fetch stores
-      tags:
-      - district
-  /admin/districts/get-unused-stores:
-    get:
-      consumes:
-      - application/json
-      description: Fetch stores
-      parameters:
-      - description: roleId
-        in: query
-        name: roleId
-        type: string
-      - description: search
-        in: query
-        name: search
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/commonApis.GetStoresRes'
-      summary: Fetch stores
-      tags:
-      - district
   /admin/get-sheets-data:
     get:
       consumes:
@@ -4832,21 +4784,6 @@ paths:
       summary: send Email link
       tags:
       - admin
-  /customerAdmin/district/get-all-districts:
-    get:
-      consumes:
-      - application/json
-      description: Fetch all districts with store names and user details resolved
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/district.DistrictListingResDto'
-      summary: Fetch districts
-      tags:
-      - admin
   /customerAdmin/districts/add-district:
     post:
       consumes:
@@ -4872,6 +4809,26 @@ paths:
           schema:
             $ref: '#/definitions/district.AddDistrictResDto'
       summary: add district
+      tags:
+      - admin
+  /customerAdmin/districts/get-all-districts:
+    get:
+      consumes:
+      - application/json
+      description: Fetch all districts with store names and user details resolved
+      parameters:
+      - description: dealerId
+        in: query
+        name: dealerId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/district.DistrictListingResDto'
+      summary: Fetch districts
       tags:
       - admin
   /customerAdmin/districts/get-district-detail:
@@ -4900,6 +4857,54 @@ paths:
       summary: Fetch district detail
       tags:
       - admin
+  /customerAdmin/districts/get-unused-district-managers:
+    get:
+      consumes:
+      - application/json
+      description: Fetch stores
+      parameters:
+      - description: roleId
+        in: query
+        name: roleId
+        type: string
+      - description: search
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/district.GetDistrictManagersRes'
+      summary: Fetch stores
+      tags:
+      - district
+  /customerAdmin/districts/get-unused-stores:
+    get:
+      consumes:
+      - application/json
+      description: Fetch stores
+      parameters:
+      - description: roleId
+        in: query
+        name: roleId
+        type: string
+      - description: search
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/commonApis.GetStoresRes'
+      summary: Fetch stores
+      tags:
+      - district
   /customerAdmin/forgot-password:
     post:
       consumes:

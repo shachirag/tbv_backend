@@ -265,80 +265,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/admin/districts/get-unused-district-managers": {
-            "get": {
-                "description": "Fetch stores",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "district"
-                ],
-                "summary": "Fetch stores",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "roleId",
-                        "name": "roleId",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "search",
-                        "name": "search",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/district.GetDistrictManagersRes"
-                        }
-                    }
-                }
-            }
-        },
-        "/admin/districts/get-unused-stores": {
-            "get": {
-                "description": "Fetch stores",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "district"
-                ],
-                "summary": "Fetch stores",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "roleId",
-                        "name": "roleId",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "search",
-                        "name": "search",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/commonApis.GetStoresRes"
-                        }
-                    }
-                }
-            }
-        },
         "/admin/get-sheets-data": {
             "get": {
                 "description": "Fetch sheets data",
@@ -2949,29 +2875,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/customerAdmin/district/get-all-districts": {
-            "get": {
-                "description": "Fetch all districts with store names and user details resolved",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "admin"
-                ],
-                "summary": "Fetch districts",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/district.DistrictListingResDto"
-                        }
-                    }
-                }
-            }
-        },
         "/customerAdmin/districts/add-district": {
             "post": {
                 "description": "add district",
@@ -3013,6 +2916,37 @@ const docTemplate = `{
                 }
             }
         },
+        "/customerAdmin/districts/get-all-districts": {
+            "get": {
+                "description": "Fetch all districts with store names and user details resolved",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch districts",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "dealerId",
+                        "name": "dealerId",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/district.DistrictListingResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/customerAdmin/districts/get-district-detail": {
             "get": {
                 "description": "Fetch district detail",
@@ -3047,6 +2981,80 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/district.DistrictDetailResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/customerAdmin/districts/get-unused-district-managers": {
+            "get": {
+                "description": "Fetch stores",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "district"
+                ],
+                "summary": "Fetch stores",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "roleId",
+                        "name": "roleId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "search",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/district.GetDistrictManagersRes"
+                        }
+                    }
+                }
+            }
+        },
+        "/customerAdmin/districts/get-unused-stores": {
+            "get": {
+                "description": "Fetch stores",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "district"
+                ],
+                "summary": "Fetch stores",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "roleId",
+                        "name": "roleId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "search",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/commonApis.GetStoresRes"
                         }
                     }
                 }

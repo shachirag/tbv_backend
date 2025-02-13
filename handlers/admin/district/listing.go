@@ -14,15 +14,25 @@ import (
 // @Description Fetch all districts with store names and user details resolved
 // @Tags admin
 // @Accept application/json
+// @Param dealerId query string false "dealerId"
 // @Produce json
 // @Success 200 {object} district.DistrictListingResDto
-// @Router /customerAdmin/district/get-all-districts [get]
+// @Router /customerAdmin/districts/get-all-districts [get]
 func FetchDistricts(c *fiber.Ctx) error {
 	districtColl := database.GetCollection("district")
 	storeColl := database.GetCollection("store")
 	userColl := database.GetCollection("user")
+	dealerId := c.Query("dealerId", "")
 
-	cursor, err := districtColl.Find(ctx, bson.M{"isDeleted": false})
+	dealerObjID, err := primitive.ObjectIDFromHex(dealerId)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(district.DistrictListingResDto{
+			Status:  false,
+			Message: "Invalid ID format",
+		})
+	}
+
+	cursor, err := districtColl.Find(ctx, bson.M{"isDeleted": false, "dealerId": dealerObjID})
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(district.DistrictListingResDto{
 			Status:  false,

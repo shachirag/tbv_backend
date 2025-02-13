@@ -2,7 +2,6 @@ package dealer
 
 import (
 	"encoding/base64"
-	"encoding/json"
 	"fmt"
 	"os"
 	"tbvAssistant/database"
@@ -133,8 +132,8 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 		"status.isBlocked": false,
 	}
 
-	abc, _ := json.Marshal(filter)
-	fmt.Println(string(abc))
+	// abc, _ := json.Marshal(filter)
+	// fmt.Println(string(abc))
 
 	var existingUser interface{}
 	err = database.GetCollection("user").FindOne(ctx, filter).Decode(&existingUser)

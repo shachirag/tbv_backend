@@ -18,7 +18,7 @@ import (
 // @Param roleId query string false "roleId"
 // @Param search query string false "search"
 // @Success 200 {object} commonApis.GetStoresRes
-// @Router /admin/districts/get-unused-stores [get]
+// @Router /customerAdmin/districts/get-unused-stores [get]
 func FetchStoresInDitrictTab(c *fiber.Ctx) error {
 	storeColl := database.GetCollection("store")
 
