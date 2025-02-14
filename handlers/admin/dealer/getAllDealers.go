@@ -142,11 +142,18 @@ func FetchDealersWithPagination(c *fiber.Ctx) error {
 	for _, dealerData := range dealers {
 		storeCount := storeCountMap[dealerData.Id]
 
+		email := ""
+		if isRegisteredBool {
+			email = dealerData.Login.Email
+		} else {
+			email = dealerData.Dealer.ContactEmails[0]
+		}
+
 		dealerRes := dealer.GetDealersRes{
 			Id:        dealerData.Id,
 			FirstName: dealerData.Dealer.FirstName,
 			LastName:  dealerData.Dealer.LastName,
-			Email:     dealerData.Login.Email,
+			Email:     email,
 			MobileNumber: dealer.MobileNumber{
 				DialCode: dealerData.Dealer.MobileNumber.DialCode,
 				Number:   dealerData.Dealer.MobileNumber.Number,

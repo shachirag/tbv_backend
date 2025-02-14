@@ -57,6 +57,7 @@ type DistrictManagerRoleEntity struct {
 	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
 	Image          string       `json:"image" bson:"image"`
 	Address        Address      `json:"address" bson:"address"`
+	Email          string       `json:"email" bson:"email"`
 	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
 	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
 }
@@ -67,6 +68,7 @@ type StoreManagerRoleEntity struct {
 	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
 	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
 	Image          string       `json:"image" bson:"image"`
+	Email          string       `json:"email" bson:"email"`
 	Address        Address      `json:"address" bson:"address"`
 	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
 	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
@@ -78,6 +80,7 @@ type StoreAssistantManagerRoleEntity struct {
 	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
 	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
 	Image          string       `json:"image" bson:"image"`
+	Email          string       `json:"email" bson:"email"`
 	Address        Address      `json:"address" bson:"address"`
 	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
 	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
@@ -89,6 +92,7 @@ type StoreAssociateRoleEntity struct {
 	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
 	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
 	Image          string       `json:"image" bson:"image"`
+	Email          string       `json:"email" bson:"email"`
 	Address        Address      `json:"address" bson:"address"`
 	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
 	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
@@ -100,6 +104,7 @@ type OperationRoleEntity struct {
 	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
 	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
 	Image          string       `json:"image" bson:"image"`
+	Email          string       `json:"email" bson:"email"`
 	Address        Address      `json:"address" bson:"address"`
 	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
 	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
@@ -110,6 +115,7 @@ type DealerRoleEntity struct {
 	LastName       string       `json:"lastName" bson:"lastName"`
 	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
 	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
+	Email          string       `json:"email" bson:"email"`
 	Image          string       `json:"image" bson:"image"`
 	Address        Address      `json:"address" bson:"address"`
 	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
@@ -134,6 +140,7 @@ type MasterAgentRoleEntity struct {
 	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
 	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
 	Landline       string       `json:"landline" bson:"landline"`
+	Email          string       `json:"email" bson:"email"`
 	Image          string       `json:"image" bson:"image"`
 	Address        Address      `json:"address" bson:"address"`
 	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`

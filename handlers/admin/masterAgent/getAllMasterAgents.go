@@ -140,11 +140,19 @@ func FetchMasterAgentsWithPagination(c *fiber.Ctx) error {
 
 	for _, masterAgentData := range masterAgents {
 		storeCount := storeCountMap[masterAgentData.Id]
+
+		email := ""
+		if isRegisteredBool {
+			email = masterAgentData.Login.Email
+		} else {
+			email = masterAgentData.MasterAgent.ContactEmails[0]
+		}
+
 		dealerRes := masterAgent.GetMasterAgentsRes{
 			Id:        masterAgentData.Id,
 			FirstName: masterAgentData.MasterAgent.FirstName,
 			LastName:  masterAgentData.MasterAgent.LastName,
-			Email:     masterAgentData.Login.Email,
+			Email:     email,
 			MobileNumber: masterAgent.MobileNumber{
 				DialCode: masterAgentData.MasterAgent.MobileNumber.DialCode,
 				Number:   masterAgentData.MasterAgent.MobileNumber.Number,

@@ -186,9 +186,8 @@ func ensureUserEntry(collection *mongo.Collection, firstName, lastName, email, p
 		},
 	}
 
-	// Set role and related fields
 	if role == "dealer" {
-		filter = bson.M{"dealer.firstName": firstName, "dealer.lastName": lastName, "role": role}
+		filter = bson.M{"dealer.firstName": firstName, "dealer.lastName": lastName, "dealer.contactNumbers": phone, "role": role}
 		getRoleShortName = "DLR"
 
 		entityData.Role = role
@@ -214,7 +213,7 @@ func ensureUserEntry(collection *mongo.Collection, firstName, lastName, email, p
 			},
 		}
 	} else {
-		filter = bson.M{"masterAgent.firstName": firstName, "masterAgent.lastName": lastName, "role": role}
+		filter = bson.M{"masterAgent.firstName": firstName, "masterAgent.lastName": lastName, "masterAgent.contactNumbers": phone, "role": role}
 		getRoleShortName = "MA"
 
 		entityData.Role = role
