@@ -60,6 +60,11 @@ func SendEmailLink(c *fiber.Ctx) error {
 		storeIds = *data.StoreIds
 	}
 
+	number := ""
+	if data.ContactNumber != nil {
+		number = *data.ContactNumber
+	}
+
 	var newEntity entity.VeryUserEntity
 	var roleShortName string
 	userId := primitive.NewObjectID()
@@ -79,6 +84,8 @@ func SendEmailLink(c *fiber.Ctx) error {
 			},
 			DistrictManager: &entity.DistrictManagerRoleEntity{
 				ContactEmails: []string{data.Email},
+				FirstName:     data.FirstName,
+				LastName:      data.LastName,
 			},
 			RoleShortName:  roleShortName,
 			DistrictStores: &districtStores,
@@ -101,7 +108,10 @@ func SendEmailLink(c *fiber.Ctx) error {
 				},
 			},
 			StoreManager: &entity.StoreManagerRoleEntity{
-				ContactEmails: []string{data.Email},
+				ContactEmails:  []string{data.Email},
+				FirstName:      data.FirstName,
+				LastName:       data.LastName,
+				ContactNumbers: []string{number},
 			},
 			CreatedAt:   time.Now().UTC(),
 			UpdatedAt:   time.Now().UTC(),
@@ -115,7 +125,10 @@ func SendEmailLink(c *fiber.Ctx) error {
 			Stores:        &storeIds,
 			RoleShortName: roleShortName,
 			StoreAssistantManager: &entity.StoreAssistantManagerRoleEntity{
-				ContactEmails: []string{data.Email},
+				ContactEmails:  []string{data.Email},
+				FirstName:      data.FirstName,
+				LastName:       data.LastName,
+				ContactNumbers: []string{number},
 			},
 			CreatedAt:   time.Now().UTC(),
 			UpdatedAt:   time.Now().UTC(),
@@ -128,7 +141,10 @@ func SendEmailLink(c *fiber.Ctx) error {
 			Role:   "storeAssociate",
 			Stores: &storeIds,
 			StoreAssociate: &entity.StoreAssociateRoleEntity{
-				ContactEmails: []string{data.Email},
+				ContactEmails:  []string{data.Email},
+				FirstName:      data.FirstName,
+				LastName:       data.LastName,
+				ContactNumbers: []string{number},
 			},
 			RoleShortName: roleShortName,
 			CreatedAt:     time.Now().UTC(),
@@ -143,7 +159,10 @@ func SendEmailLink(c *fiber.Ctx) error {
 			Stores:        &storeIds,
 			RoleShortName: roleShortName,
 			Operation: &entity.OperationRoleEntity{
-				ContactEmails: []string{data.Email},
+				ContactEmails:  []string{data.Email},
+				FirstName:      data.FirstName,
+				LastName:       data.LastName,
+				ContactNumbers: []string{number},
 			},
 			CreatedAt:   time.Now().UTC(),
 			UpdatedAt:   time.Now().UTC(),

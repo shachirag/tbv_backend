@@ -9,6 +9,10 @@ type AddMasterAgentRepReqDto struct {
 	MasterAgentId primitive.ObjectID `json:"masterAgentId" bson:"masterAgentId"`
 }
 
+type SendLoginCreds struct {
+	Email string `json:"email" bson:"email"`
+}
+
 type DeleteMasterAgentRepReqDto struct {
 	RepId         primitive.ObjectID `json:"repId" bson:"repId"`
 	MasterAgentId primitive.ObjectID `json:"masterAgentId" bson:"masterAgentId"`

@@ -71,6 +71,9 @@ func UpdateDealerPermissions(c *fiber.Ctx) error {
 
 	var bulkUpdates []mongo.WriteModel
 	for _, dealer := range dealers {
+		// update := bson.M{
+		// 	"$set": bson.M{"permissions": defaultPermissions},
+		// }
 		update := bson.M{
 			"$set": bson.M{"permissions": defaultPermissions},
 		}

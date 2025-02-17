@@ -41,7 +41,6 @@ func AddStore(c *fiber.Ctx) error {
 		})
 	}
 
-	// Check if store with same tspId exists
 	filter := bson.M{"tspId": data.TspId}
 	exists, err := storeColl.CountDocuments(ctx, filter)
 	if err != nil {
@@ -97,10 +96,15 @@ func AddStore(c *fiber.Ctx) error {
 				})
 			}
 
+			number := ""
+			if data.NewDealer.ContactNumber != nil {
+				number = *data.NewDealer.ContactNumber
+			}
+
 			if numberCounts > 0 {
 				return c.Status(500).JSON(store.AddStoreResDto{
 					Status:  false,
-					Message: fmt.Sprintf("this number %s is already exists", data.NewDealer.ContactNumber),
+					Message: fmt.Sprintf("this number %s is already exists", number),
 				})
 			}
 
@@ -113,7 +117,7 @@ func AddStore(c *fiber.Ctx) error {
 				Dealer: &entity.DealerRoleEntity{
 					FirstName:      data.NewDealer.FirstName,
 					LastName:       data.NewDealer.LastName,
-					ContactNumbers: []string{data.NewDealer.ContactNumber},
+					ContactNumbers: []string{number},
 					ContactEmails:  []string{data.NewDealer.Email},
 				},
 			}
@@ -183,6 +187,11 @@ func AddStore(c *fiber.Ctx) error {
 				})
 			}
 
+			number := ""
+			if data.NewDealer.ContactNumber != nil {
+				number = *data.NewDealer.ContactNumber
+			}
+
 			newMasterAgent := entity.VeryUserEntity{
 				Id:            primitive.NewObjectID(),
 				Role:          "masterAgent",
@@ -192,7 +201,7 @@ func AddStore(c *fiber.Ctx) error {
 				MasterAgent: &entity.MasterAgentRoleEntity{
 					FirstName:      data.NewMasterAgent.FirstName,
 					LastName:       data.NewMasterAgent.LastName,
-					ContactNumbers: []string{data.NewMasterAgent.ContactNumber},
+					ContactNumbers: []string{number},
 					ContactEmails:  []string{data.NewDealer.Email},
 				},
 			}

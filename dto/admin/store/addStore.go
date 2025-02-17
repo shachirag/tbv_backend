@@ -17,17 +17,17 @@ type AddStoreReqDto struct {
 }
 
 type NewMasterAgent struct {
-	FirstName     string `json:"firstName" bson:"firstName"`
-	LastName      string `json:"lastName" bson:"lastName"`
-	Email         string `json:"email" bson:"email"`
-	ContactNumber string `json:"contactNumber" bson:"contactNumber"`
+	FirstName     string  `json:"firstName" bson:"firstName"`
+	LastName      string  `json:"lastName" bson:"lastName"`
+	Email         string  `json:"email" bson:"email"`
+	ContactNumber *string `json:"contactNumber" bson:"contactNumber"`
 }
 
 type NewDealer struct {
-	FirstName     string `json:"firstName" bson:"firstName"`
-	LastName      string `json:"lastName" bson:"lastName"`
-	Email         string `json:"email" bson:"email"`
-	ContactNumber string `json:"contactNumber" bson:"contactNumber"`
+	FirstName     string  `json:"firstName" bson:"firstName"`
+	LastName      string  `json:"lastName" bson:"lastName"`
+	Email         string  `json:"email" bson:"email"`
+	ContactNumber *string `json:"contactNumber" bson:"contactNumber"`
 }
 
 type MasterAgentRep struct {

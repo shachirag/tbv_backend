@@ -750,6 +750,8 @@ definitions:
     properties:
       email:
         type: string
+      isSendLoginCreds:
+        type: boolean
       role:
         type: string
     type: object
@@ -764,11 +766,17 @@ definitions:
     type: object
   dealer.SendEmailUserReqDto:
     properties:
+      contactNumber:
+        type: string
       districts:
         items:
           $ref: '#/definitions/dealer.District'
         type: array
       email:
+        type: string
+      firstName:
+        type: string
+      lastName:
         type: string
       permissions:
         $ref: '#/definitions/dealer.Permissions'
@@ -1329,6 +1337,8 @@ definitions:
         type: string
       id:
         type: string
+      isAlreadyPasswordSend:
+        type: boolean
       isRegistered:
         type: boolean
       lastName:
@@ -3353,6 +3363,33 @@ paths:
           schema:
             $ref: '#/definitions/masterAgent.MasterAgentDetailResDto'
       summary: Fetch inbox detail
+      tags:
+      - admin
+  /admin/masterAgents/send-login-creds:
+    post:
+      consumes:
+      - application/json
+      description: send login creds
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Update data of Incident
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/masterAgent.AddMasterAgentRepReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/masterAgent.AddMasterAgentRepResDto'
+      summary: send login creds
       tags:
       - admin
   /admin/salesEntry/add:

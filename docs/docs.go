@@ -680,6 +680,47 @@ const docTemplate = `{
                 }
             }
         },
+        "/admin/masterAgents/send-login-creds": {
+            "post": {
+                "description": "send login creds",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "send login creds",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "Update data of Incident",
+                        "name": "admin",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/masterAgent.AddMasterAgentRepReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/masterAgent.AddMasterAgentRepResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/admin/salesEntry/add": {
             "post": {
                 "description": "add sales entry",
@@ -4690,6 +4731,9 @@ const docTemplate = `{
                 "email": {
                     "type": "string"
                 },
+                "isSendLoginCreds": {
+                    "type": "boolean"
+                },
                 "role": {
                     "type": "string"
                 }
@@ -4712,6 +4756,9 @@ const docTemplate = `{
         "dealer.SendEmailUserReqDto": {
             "type": "object",
             "properties": {
+                "contactNumber": {
+                    "type": "string"
+                },
                 "districts": {
                     "type": "array",
                     "items": {
@@ -4719,6 +4766,12 @@ const docTemplate = `{
                     }
                 },
                 "email": {
+                    "type": "string"
+                },
+                "firstName": {
+                    "type": "string"
+                },
+                "lastName": {
                     "type": "string"
                 },
                 "permissions": {
@@ -5581,6 +5634,9 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                },
+                "isAlreadyPasswordSend": {
+                    "type": "boolean"
                 },
                 "isRegistered": {
                     "type": "boolean"

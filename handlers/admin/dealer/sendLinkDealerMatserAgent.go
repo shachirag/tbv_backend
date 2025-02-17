@@ -6,10 +6,12 @@ import (
 	"os"
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/dealer"
+	"tbvAssistant/dto/middleware"
 	"tbvAssistant/entity"
 	"tbvAssistant/utils"
-
 	"time"
+
+	"golang.org/x/crypto/bcrypt"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -32,6 +34,8 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 	var (
 		data dealer.SendEmailDealerReqDto
 	)
+
+	middlewareData := middleware.GetMiddlewareData(c)
 
 	err := c.BodyParser(&data)
 	if err != nil {
@@ -70,6 +74,8 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 	var newEntity entity.VeryUserEntity
 	var roleShortName string
 	userId := primitive.NewObjectID()
+	var randomPassword string
+	var encryptedPassword string
 	switch data.Role {
 	case "dealer":
 		defaultPermissions := entity.Permissions{
@@ -96,20 +102,40 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 			Permissions:   &defaultPermissions,
 		}
 	case "masterAgent":
+		if data.IsSendLoginCreds != nil && *data.IsSendLoginCreds {
+			randomPassword = utils.GenerateRandomPassword(12)
+			hashedPassword, err := bcrypt.GenerateFromPassword([]byte(randomPassword), bcrypt.DefaultCost)
+			if err != nil {
+				return c.Status(fiber.StatusInternalServerError).JSON(dealer.SendEmailDealerResDto{
+					Status:  false,
+					Message: "Failed to hash the password: " + err.Error(),
+				})
+			}
+			encryptedPassword = string(hashedPassword)
+		}
 		defaultPermissions := entity.Permissions{
 			IncidentReport: []string{"view"},
 			Sales:          []string{"view"},
 		}
+		registrationRequestStatus := "accepted"
 		roleShortName = "MA"
 		newEntity = entity.VeryUserEntity{
 			Id:            userId,
 			Role:          "masterAgent",
 			RoleShortName: roleShortName,
+			Login: entity.Login{
+				Email: data.Email,
+			},
 			Status: entity.Status{
 				IsDeleted: false,
 				IsBlocked: false,
 				Registration: entity.Registration{
-					IsRegistered: false,
+					IsRegistered:              true,
+					RegistrationRequestStatus: &registrationRequestStatus,
+					RegistrationAcceptedBy: &entity.RegistrationAcceptedBy{
+						Id:   middlewareData.Id,
+						Role: middlewareData.Role,
+					},
 				},
 			},
 			StoreManager: &entity.StoreManagerRoleEntity{
@@ -118,6 +144,13 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 			CreatedAt:   time.Now().UTC(),
 			UpdatedAt:   time.Now().UTC(),
 			Permissions: &defaultPermissions,
+		}
+
+		if data.IsSendLoginCreds != nil && *data.IsSendLoginCreds {
+			newEntity.Login = entity.Login{
+				Email:    data.Email,
+				Password: encryptedPassword,
+			}
 		}
 	default:
 		return c.Status(fiber.StatusInternalServerError).JSON(dealer.AcceptRejectInvitationResDto{

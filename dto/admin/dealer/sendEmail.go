@@ -3,16 +3,20 @@ package dealer
 import "go.mongodb.org/mongo-driver/bson/primitive"
 
 type SendEmailDealerReqDto struct {
-	Email string `json:"email" bson:"email"`
-	Role  string `json:"role" bson:"role"`
+	Email            string `json:"email" bson:"email"`
+	IsSendLoginCreds *bool  `json:"isSendLoginCreds" bson:"isSendLoginCreds"`
+	Role             string `json:"role" bson:"role"`
 }
 
 type SendEmailUserReqDto struct {
-	Email       string                `json:"email" bson:"email"`
-	Role        string                `json:"role" bson:"role"`
-	StoreIds    *[]primitive.ObjectID `json:"storeIds" bson:"storeIds"`
-	Districts   *[]District           `json:"districts" bson:"districts"`
-	Perimssions *Permissions          `json:"permissions" bson:"permissions"`
+	Email         string                `json:"email" bson:"email"`
+	FirstName     string                `json:"firstName" bson:"firstName"`
+	LastName      string                `json:"lastName" bson:"lastName"`
+	ContactNumber *string               `json:"contactNumber" bson:"contactNumber"`
+	Role          string                `json:"role" bson:"role"`
+	StoreIds      *[]primitive.ObjectID `json:"storeIds" bson:"storeIds"`
+	Districts     *[]District           `json:"districts" bson:"districts"`
+	Perimssions   *Permissions          `json:"permissions" bson:"permissions"`
 }
 
 type Permissions struct {

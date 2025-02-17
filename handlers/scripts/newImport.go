@@ -175,22 +175,20 @@ func ensureUserEntry(collection *mongo.Collection, firstName, lastName, email, p
 	var getRoleShortName string
 	var entityData entity.VeryUserEntity
 
-	entityData.Login = entity.Login{
-		Email:    "",
-		Password: "",
-	}
-	entityData.Status = entity.Status{
-		IsDeleted: false,
-		IsBlocked: false,
-		Registration: entity.Registration{
-			IsRegistered: false,
-		},
-	}
-
 	if role == "dealer" {
 		filter = bson.M{"dealer.firstName": firstName, "dealer.lastName": lastName, "dealer.contactNumbers": phone, "role": role}
 		getRoleShortName = "DLR"
-
+		entityData.Login = entity.Login{
+			Email:    "",
+			Password: "",
+		}
+		entityData.Status = entity.Status{
+			IsDeleted: false,
+			IsBlocked: false,
+			Registration: entity.Registration{
+				IsRegistered: false,
+			},
+		}
 		entityData.Role = role
 		entityData.RoleShortName = getRoleShortName
 		entityData.CreatedAt = time.Now().UTC()
@@ -216,9 +214,25 @@ func ensureUserEntry(collection *mongo.Collection, firstName, lastName, email, p
 	} else {
 		filter = bson.M{"masterAgent.firstName": firstName, "masterAgent.lastName": lastName, "masterAgent.contactNumbers": phone, "role": role}
 		getRoleShortName = "MA"
-
+		entityData.Login = entity.Login{
+			Email:    "",
+			Password: "",
+		}
+		registrationRequestStatus := "accepted"
 		entityData.Role = role
 		entityData.RoleShortName = getRoleShortName
+		entityData.Status = entity.Status{
+			IsDeleted: false,
+			IsBlocked: false,
+			Registration: entity.Registration{
+				RegistrationRequestStatus: &registrationRequestStatus,
+				IsRegistered:              true,
+				RegistrationAcceptedBy: &entity.RegistrationAcceptedBy{
+					// Id:   "",
+					Role: "admin",
+				},
+			},
+		}
 		entityData.CreatedAt = time.Now().UTC()
 		entityData.UpdatedAt = time.Now().UTC()
 		entityData.MasterAgent = &entity.MasterAgentRoleEntity{

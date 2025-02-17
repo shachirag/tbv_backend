@@ -17,13 +17,14 @@ type MasterAgentsPaginationResponse struct {
 }
 
 type GetMasterAgentsRes struct {
-	Id           primitive.ObjectID `json:"id" bson:"id"`
-	FirstName    string             `json:"firstName" bson:"firstName"`
-	LastName     string             `json:"lastName" bson:"lastName"`
-	Email        string             `json:"email" bson:"email"`
-	MobileNumber MobileNumber       `json:"mobileNumber" bson:"mobileNumber"`
-	NoOfStores   int64              `json:"noOfStores" bson:"noOfStores"`
-	IsRegistered bool               `json:"isRegistered" bson:"isRegistered"`
+	Id                    primitive.ObjectID `json:"id" bson:"id"`
+	FirstName             string             `json:"firstName" bson:"firstName"`
+	LastName              string             `json:"lastName" bson:"lastName"`
+	Email                 string             `json:"email" bson:"email"`
+	MobileNumber          MobileNumber       `json:"mobileNumber" bson:"mobileNumber"`
+	NoOfStores            int64              `json:"noOfStores" bson:"noOfStores"`
+	IsRegistered          bool               `json:"isRegistered" bson:"isRegistered"`
+	IsAlreadyPasswordSend bool               `json:"isAlreadyPasswordSend" bson:"isAlreadyPasswordSend"`
 }
 
 type MobileNumber struct {

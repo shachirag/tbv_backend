@@ -262,43 +262,43 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 	switch data.Role {
 	case "dealer":
 		userFilter = bson.M{
-			"dealer.contactEmails": primitive.Regex{Pattern: data.Email, Options: "i"},
+			"dealer.contactEmails": storeEmail,
 			"status.isDeleted":     false,
 			"status.isBlocked":     false,
 		}
 	case "masterAgent":
 		userFilter = bson.M{
-			"masterAgent.contactEmails": primitive.Regex{Pattern: data.Email, Options: "i"},
+			"masterAgent.contactEmails": storeEmail,
 			"status.isDeleted":          false,
 			"status.isBlocked":          false,
 		}
 	case "districtManager":
 		userFilter = bson.M{
-			"districtManager.contactEmails": primitive.Regex{Pattern: data.Email, Options: "i"},
+			"districtManager.contactEmails": storeEmail,
 			"status.isDeleted":              false,
 			"status.isBlocked":              false,
 		}
 	case "storeManager":
 		userFilter = bson.M{
-			"storeManager.contactEmails": primitive.Regex{Pattern: data.Email, Options: "i"},
+			"storeManager.contactEmails": storeEmail,
 			"status.isDeleted":           false,
 			"status.isBlocked":           false,
 		}
 	case "storeAssistantManager":
 		userFilter = bson.M{
-			"storeAssistantManager.contactEmails": primitive.Regex{Pattern: data.Email, Options: "i"},
+			"storeAssistantManager.contactEmails": storeEmail,
 			"status.isDeleted":                    false,
 			"status.isBlocked":                    false,
 		}
 	case "storeAssociate":
 		userFilter = bson.M{
-			"storeAssociate.contactEmails": primitive.Regex{Pattern: data.Email, Options: "i"},
+			"storeAssociate.contactEmails": storeEmail,
 			"status.isDeleted":             false,
 			"status.isBlocked":             false,
 		}
 	case "operation":
 		userFilter = bson.M{
-			"operation.contactEmails": primitive.Regex{Pattern: data.Email, Options: "i"},
+			"operation.contactEmails": storeEmail,
 			"status.isDeleted":        false,
 			"status.isBlocked":        false,
 		}

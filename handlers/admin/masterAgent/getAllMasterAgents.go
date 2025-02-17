@@ -36,29 +36,30 @@ func FetchMasterAgentsWithPagination(c *fiber.Ctx) error {
 	page, _ := strconv.Atoi(c.Query("page", "1"))
 	limit, _ := strconv.Atoi(c.Query("perPage", "10"))
 	search := c.Query("search", "")
-	isRegistered := c.Query("isRegistered", "")
-	if isRegistered == "" {
-		return c.Status(fiber.StatusBadRequest).JSON(masterAgent.GetMasterAgentsPaginationRes{
-			Status:  false,
-			Message: "isRegistered parameter is mandatory",
-		})
-	}
+	// isRegistered := c.Query("isRegistered", "")
+	// if isRegistered == "" {
+	// 	return c.Status(fiber.StatusBadRequest).JSON(masterAgent.GetMasterAgentsPaginationRes{
+	// 		Status:  false,
+	// 		Message: "isRegistered parameter is mandatory",
+	// 	})
+	// }
 
 	userColl := database.GetCollection("user")
 
-	isRegisteredBool, err := strconv.ParseBool(isRegistered)
-	if err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(masterAgent.GetMasterAgentsPaginationRes{
-			Status:  false,
-			Message: "Invalid isRegistered value. Expected 'true' or 'false'.",
-		})
-	}
+	// isRegisteredBool, err := strconv.ParseBool(isRegistered)
+	// if err != nil {
+	// 	return c.Status(fiber.StatusBadRequest).JSON(masterAgent.GetMasterAgentsPaginationRes{
+	// 		Status:  false,
+	// 		Message: "Invalid isRegistered value. Expected 'true' or 'false'.",
+	// 	})
+	// }
 
 	filter := bson.M{
-		"role":                             "masterAgent",
-		"status.registration.isRegistered": isRegisteredBool,
-		"status.isDeleted":                 false,
-		"status.isBlocked":                 false,
+		"role": "masterAgent",
+		// "status.registration.isRegistered": isRegisteredBool,
+		"status.registration.registrationRequestStatus": "accepted",
+		"status.isDeleted": false,
+		"status.isBlocked": false,
 	}
 
 	if search != "" {
@@ -141,18 +142,24 @@ func FetchMasterAgentsWithPagination(c *fiber.Ctx) error {
 	for _, masterAgentData := range masterAgents {
 		storeCount := storeCountMap[masterAgentData.Id]
 
-		email := ""
-		if isRegisteredBool {
-			email = masterAgentData.Login.Email
-		} else {
-			email = masterAgentData.MasterAgent.ContactEmails[0]
+		// email := ""
+		// if isRegisteredBool {
+		// 	email = masterAgentData.Login.Email
+		// } else {
+		// 	email = masterAgentData.MasterAgent.ContactEmails[0]
+		// }
+
+		isAlreadyPasswordSend := false
+		if masterAgentData.Login.Password != "" {
+			isAlreadyPasswordSend = true
 		}
 
 		dealerRes := masterAgent.GetMasterAgentsRes{
-			Id:        masterAgentData.Id,
-			FirstName: masterAgentData.MasterAgent.FirstName,
-			LastName:  masterAgentData.MasterAgent.LastName,
-			Email:     email,
+			Id:                    masterAgentData.Id,
+			FirstName:             masterAgentData.MasterAgent.FirstName,
+			LastName:              masterAgentData.MasterAgent.LastName,
+			Email:                 masterAgentData.Login.Email,
+			IsAlreadyPasswordSend: isAlreadyPasswordSend,
 			MobileNumber: masterAgent.MobileNumber{
 				DialCode: masterAgentData.MasterAgent.MobileNumber.DialCode,
 				Number:   masterAgentData.MasterAgent.MobileNumber.Number,
