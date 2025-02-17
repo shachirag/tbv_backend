@@ -1,6 +1,9 @@
 package storeHandlers
 
 import (
+	"encoding/base64"
+	"fmt"
+	"os"
 	"strings"
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/store"
@@ -38,6 +41,7 @@ func AddStore(c *fiber.Ctx) error {
 		})
 	}
 
+	// Check if store with same tspId exists
 	filter := bson.M{"tspId": data.TspId}
 	exists, err := storeColl.CountDocuments(ctx, filter)
 	if err != nil {
@@ -49,12 +53,176 @@ func AddStore(c *fiber.Ctx) error {
 	if exists > 0 {
 		return c.Status(400).JSON(store.AddStoreResDto{
 			Status:  false,
-			Message: "store with this tspId already exists.",
+			Message: "Store with this tspId already exists.",
 		})
 	}
 
+	if data.DealerId == nil && data.MasterAgentId == nil {
+		var newDealerId, newMasterAgentId primitive.ObjectID
+		if data.NewDealer != nil {
+			emailFilter := bson.M{
+				"dealer.contactEmails":                          primitive.Regex{Pattern: data.NewDealer.Email, Options: "i"},
+				"status.isDeleted":                              false,
+				"status.isBlocked":                              false,
+				"status.registration.registrationRequestStatus": "accpeted",
+			}
+
+			emailCounts, err := userColl.CountDocuments(ctx, emailFilter)
+			if err != nil {
+				return c.Status(500).JSON(store.AddStoreResDto{
+					Status:  false,
+					Message: "Failed to count users: " + err.Error(),
+				})
+			}
+
+			if emailCounts > 0 {
+				return c.Status(500).JSON(store.AddStoreResDto{
+					Status:  false,
+					Message: fmt.Sprintf("this email %s is already exists", data.NewDealer.Email),
+				})
+			}
+
+			numberFilter := bson.M{
+				"dealer.contactNumbers":                         data.NewDealer.ContactNumber,
+				"status.isDeleted":                              false,
+				"status.isBlocked":                              false,
+				"status.registration.registrationRequestStatus": "accpeted",
+			}
+
+			numberCounts, err := userColl.CountDocuments(ctx, numberFilter)
+			if err != nil {
+				return c.Status(500).JSON(store.AddStoreResDto{
+					Status:  false,
+					Message: "Failed to count users: " + err.Error(),
+				})
+			}
+
+			if numberCounts > 0 {
+				return c.Status(500).JSON(store.AddStoreResDto{
+					Status:  false,
+					Message: fmt.Sprintf("this number %s is already exists", data.NewDealer.ContactNumber),
+				})
+			}
+
+			newDealer := entity.VeryUserEntity{
+				Id:            primitive.NewObjectID(),
+				Role:          "dealer",
+				RoleShortName: "DLR",
+				CreatedAt:     time.Now().UTC(),
+				UpdatedAt:     time.Now().UTC(),
+				Dealer: &entity.DealerRoleEntity{
+					FirstName:      data.NewDealer.FirstName,
+					LastName:       data.NewDealer.LastName,
+					ContactNumbers: []string{data.NewDealer.ContactNumber},
+					ContactEmails:  []string{data.NewDealer.Email},
+				},
+			}
+			_, err = userColl.InsertOne(ctx, newDealer)
+			if err != nil {
+				return c.Status(500).JSON(store.AddStoreResDto{
+					Status:  false,
+					Message: "Failed to insert new dealer: " + err.Error(),
+				})
+			}
+			newDealerId = newDealer.Id
+			encodedEmail := base64.StdEncoding.EncodeToString([]byte(data.Email))
+			encodedRole := base64.StdEncoding.EncodeToString([]byte("dealer"))
+			emailLink := fmt.Sprintf("%s?email=%s&role=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole)
+			fmt.Println(emailLink)
+			// _, sendErr := utils.SendEmail(data.Email, emailLink)
+			// if sendErr != nil {
+			// 	return c.Status(500).JSON(store.AddStoreResDto{
+			// 		Status:  false,
+			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+			// 	})
+			// }
+		}
+
+		if data.NewMasterAgent != nil {
+			emailFilter := bson.M{
+				"masterAgent.contactEmails":                     primitive.Regex{Pattern: data.NewMasterAgent.Email, Options: "i"},
+				"status.isDeleted":                              false,
+				"status.isBlocked":                              false,
+				"status.registration.registrationRequestStatus": "accpeted",
+			}
+
+			emailCounts, err := userColl.CountDocuments(ctx, emailFilter)
+			if err != nil {
+				return c.Status(500).JSON(store.AddStoreResDto{
+					Status:  false,
+					Message: "Failed to count users: " + err.Error(),
+				})
+			}
+
+			if emailCounts > 0 {
+				return c.Status(500).JSON(store.AddStoreResDto{
+					Status:  false,
+					Message: fmt.Sprintf("this email %s is already exists", data.NewMasterAgent.Email),
+				})
+			}
+
+			numberFilter := bson.M{
+				"masterAgent.contactNumbers":                    data.NewDealer.ContactNumber,
+				"status.isDeleted":                              false,
+				"status.isBlocked":                              false,
+				"status.registration.registrationRequestStatus": "accpeted",
+			}
+
+			numberCounts, err := userColl.CountDocuments(ctx, numberFilter)
+			if err != nil {
+				return c.Status(500).JSON(store.AddStoreResDto{
+					Status:  false,
+					Message: "Failed to count users: " + err.Error(),
+				})
+			}
+
+			if numberCounts > 0 {
+				return c.Status(500).JSON(store.AddStoreResDto{
+					Status:  false,
+					Message: fmt.Sprintf("this number %s is already exists", data.NewDealer.ContactNumber),
+				})
+			}
+
+			newMasterAgent := entity.VeryUserEntity{
+				Id:            primitive.NewObjectID(),
+				Role:          "masterAgent",
+				RoleShortName: "MA",
+				CreatedAt:     time.Now().UTC(),
+				UpdatedAt:     time.Now().UTC(),
+				MasterAgent: &entity.MasterAgentRoleEntity{
+					FirstName:      data.NewMasterAgent.FirstName,
+					LastName:       data.NewMasterAgent.LastName,
+					ContactNumbers: []string{data.NewMasterAgent.ContactNumber},
+					ContactEmails:  []string{data.NewDealer.Email},
+				},
+			}
+			_, err = userColl.InsertOne(ctx, newMasterAgent)
+			if err != nil {
+				return c.Status(500).JSON(store.AddStoreResDto{
+					Status:  false,
+					Message: "Failed to insert new master agent: " + err.Error(),
+				})
+			}
+			encodedEmail := base64.StdEncoding.EncodeToString([]byte(data.Email))
+			encodedRole := base64.StdEncoding.EncodeToString([]byte("masterAgent"))
+			emailLink := fmt.Sprintf("%s?email=%s&role=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole)
+			// _, sendErr := utils.SendEmail(data.Email, emailLink)
+			// if sendErr != nil {
+			// 	return c.Status(500).JSON(store.AddStoreResDto{
+			// 		Status:  false,
+			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+			// 	})
+			// }
+			fmt.Println(emailLink)
+			newMasterAgentId = newMasterAgent.Id
+		}
+
+		data.DealerId = &newDealerId
+		data.MasterAgentId = &newMasterAgentId
+	}
+
 	var users []entity.VeryUserEntity
-	cursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": []primitive.ObjectID{data.DealerId, data.MasterAgentId}}})
+	cursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": []primitive.ObjectID{*data.DealerId, *data.MasterAgentId}}})
 	if err != nil {
 		return c.Status(500).JSON(store.AddStoreResDto{
 			Status:  false,
@@ -70,9 +238,9 @@ func AddStore(c *fiber.Ctx) error {
 
 	var dealerData, masterAgentData entity.VeryUserEntity
 	for _, user := range users {
-		if user.Id == data.DealerId {
+		if user.Id == *data.DealerId {
 			dealerData = user
-		} else if user.Id == data.MasterAgentId {
+		} else if user.Id == *data.MasterAgentId {
 			masterAgentData = user
 		}
 	}
@@ -90,28 +258,19 @@ func AddStore(c *fiber.Ctx) error {
 		})
 	}
 
-	dealerFirstName, dealerLastName := "", ""
-	if dealerData.Dealer != nil {
-		dealerFirstName = dealerData.Dealer.FirstName
-		dealerLastName = dealerData.Dealer.LastName
-	}
-
-	masterAgentFirstName, masterAgentLastName := "", ""
-	if masterAgentData.MasterAgent != nil {
-		masterAgentFirstName = masterAgentData.MasterAgent.FirstName
-		masterAgentLastName = masterAgentData.MasterAgent.LastName
-	}
+	dealerFirstName, dealerLastName := dealerData.Dealer.FirstName, dealerData.Dealer.LastName
+	masterAgentFirstName, masterAgentLastName := masterAgentData.MasterAgent.FirstName, masterAgentData.MasterAgent.LastName
 
 	storeData := entity.VeryNewStoreEntity{
 		Id:                  primitive.NewObjectID(),
 		StoreWhatsAppNumber: data.WhatsApp,
 		Dealer: entity.VeryDealerStoreEntity{
-			Id:        data.DealerId,
+			Id:        *data.DealerId,
 			FirstName: dealerFirstName,
 			LastName:  dealerLastName,
 		},
 		MasterAgent: entity.VeryMasterAgentStoreEntity{
-			Id:        data.MasterAgentId,
+			Id:        *data.MasterAgentId,
 			FirstName: masterAgentFirstName,
 			LastName:  masterAgentLastName,
 		},

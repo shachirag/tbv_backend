@@ -15,6 +15,7 @@ import (
 // @Tags admin
 // @Accept application/json
 // @Produce json
+// @Param dealerId query string true "dealerId"
 // @Success 200 {object} dealer.GetDistrictsAndStoresRes
 // @Router /admin/dealers/get-unused-district-and-stores [get]
 func FetchDealersDistrictsAndStores(c *fiber.Ctx) error {

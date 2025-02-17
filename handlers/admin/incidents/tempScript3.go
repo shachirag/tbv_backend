@@ -13,11 +13,11 @@ import (
 
 func UpdateDealerPermissions(c *fiber.Ctx) error {
 	var (
-		tempColl = database.GetCollection("user")
+		tempColl = database.GetCollection("users")
 	)
 
 	filter := bson.M{
-		"role": "admin",
+		"role": "masterAgent",
 	}
 
 	cursor, err := tempColl.Find(ctx, filter)
@@ -44,24 +44,29 @@ func UpdateDealerPermissions(c *fiber.Ctx) error {
 		})
 	}
 
+	// defaultPermissions := bson.M{
+	// 	"incidentReports": []string{"view"},
+	// 	"sales":           []string{"view"},
+	// }
+
 	defaultPermissions := bson.M{
 		"incidentReports": []string{"create", "update", "view", "delete", "export"},
 		"sales":           []string{"create", "update", "view", "delete"},
-		// "calculator": []bson.M{
-		// 	{
-		// 		"calculatorPerm": "view",
-		// 		"sheets": []bson.M{
-		// 			{
-		// 				"sheetNumber": "C",
-		// 				"sheetId":     "1l64xirJ-jHV4Q-szgjQAGNCxf4WfWBVXQ5oW-beup4E",
-		// 			},
-		// 			{
-		// 				"sheetNumber": "C",
-		// 				"sheetId":     "1l64xirJ-jHV4Q-szgjQAGNCxf4WfWBVXQ5oW-beup4E",
-		// 			},
-		// 		},
-		// 	},
-		// },
+		"calculator": []bson.M{
+			{
+				"calculatorPerm": "view",
+				"sheets": []bson.M{
+					{
+						"sheetNumber": "C",
+						"sheetId":     "1l64xirJ-jHV4Q-szgjQAGNCxf4WfWBVXQ5oW-beup4E",
+					},
+					{
+						"sheetNumber": "V",
+						"sheetId":     "1J_rsaJ48ylDhUS9jTEZGMTzCUWH3u2oEL-Ltt3Aa908",
+					},
+				},
+			},
+		},
 	}
 
 	var bulkUpdates []mongo.WriteModel

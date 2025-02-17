@@ -135,7 +135,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	websiteUsers.Post("/add-store", websiteUsersHandlers.AddStore)
 
 	stores := admin.Group("/stores")
-	stores.Use(jwt, middlewares.Data)
+	// stores.Use(jwt, middlewares.Data)
 	stores.Get("/get-all-stores", storeHandlers.FetchStoresWithPagination)
 	stores.Post("/add-store", storeHandlers.AddStore)
 	stores.Delete("/delete-store", storeHandlers.DeleteStore)

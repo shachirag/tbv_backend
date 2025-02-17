@@ -17,8 +17,8 @@ import (
 )
 
 func NewImportStore(c *fiber.Ctx) error {
-	userCollection := database.GetCollection("user")
-	storeCollection := database.GetCollection("store")
+	userCollection := database.GetCollection("users")
+	storeCollection := database.GetCollection("stores")
 
 	form, err := c.MultipartForm()
 	if err != nil {
@@ -168,6 +168,7 @@ func NewImportStore(c *fiber.Ctx) error {
 		Message: "Successfully imported store data.",
 	})
 }
+
 func ensureUserEntry(collection *mongo.Collection, firstName, lastName, email, phone, role string) primitive.ObjectID {
 	var filter bson.M
 	var update bson.M

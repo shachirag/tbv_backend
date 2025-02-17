@@ -12,7 +12,7 @@ import (
 
 func TempUpdateIncident(c *fiber.Ctx) error {
 	var (
-		tempColl = database.GetCollection("store")
+		tempColl = database.GetCollection("stores")
 		ctx      = context.Background()
 	)
 
@@ -28,8 +28,8 @@ func TempUpdateIncident(c *fiber.Ctx) error {
 
 	// Step 2: Identify duplicate twsNumbers
 	type Record struct {
-		ID        primitive.ObjectID `bson:"_id"`
-		TwsNumber string             `bson:"twsNumber"`
+		ID    primitive.ObjectID `bson:"_id"`
+		TspId int64              `bson:"tspId"`
 	}
 
 	var records []Record
@@ -40,20 +40,16 @@ func TempUpdateIncident(c *fiber.Ctx) error {
 		})
 	}
 
-	uniqueRecords := make(map[string]primitive.ObjectID) // Map to store unique twsNumbers and their IDs
+	uniqueRecords := make(map[int64]primitive.ObjectID) // Map to store unique twsNumbers and their IDs
 	var idsToDelete []primitive.ObjectID
 
 	for _, record := range records {
-		if record.TwsNumber == "" {
-			continue // Skip empty twsNumber records
-		}
-
-		if _, exists := uniqueRecords[record.TwsNumber]; exists {
+		if _, exists := uniqueRecords[record.TspId]; exists {
 			// If twsNumber already exists, mark this ID for deletion
 			idsToDelete = append(idsToDelete, record.ID)
 		} else {
 			// Otherwise, add it to the map
-			uniqueRecords[record.TwsNumber] = record.ID
+			uniqueRecords[record.TspId] = record.ID
 		}
 	}
 

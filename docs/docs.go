@@ -175,6 +175,15 @@ const docTemplate = `{
                     "admin"
                 ],
                 "summary": "Fetch FetchDealersDistrictsAndStores",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "dealerId",
+                        "name": "dealerId",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -7078,6 +7087,12 @@ const docTemplate = `{
                 "masterAgentId": {
                     "type": "string"
                 },
+                "newDealer": {
+                    "$ref": "#/definitions/store.NewDealer"
+                },
+                "newMasterAgent": {
+                    "$ref": "#/definitions/store.NewMasterAgent"
+                },
                 "tspId": {
                     "type": "integer"
                 },
@@ -7318,6 +7333,40 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "number": {
+                    "type": "string"
+                }
+            }
+        },
+        "store.NewDealer": {
+            "type": "object",
+            "properties": {
+                "contactNumber": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "firstName": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                }
+            }
+        },
+        "store.NewMasterAgent": {
+            "type": "object",
+            "properties": {
+                "contactNumber": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "firstName": {
+                    "type": "string"
+                },
+                "lastName": {
                     "type": "string"
                 }
             }

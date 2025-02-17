@@ -12,13 +12,13 @@ import (
 // UpdateDealerZipCodes ensures all dealer store zip codes are 5 digits
 func RemovePermissions(c *fiber.Ctx) error {
 	var (
-		tempColl = database.GetCollection("user")
+		tempColl = database.GetCollection("users")
 		ctx      = context.Background()
 	)
 
 	// Filter to get all users with role "dealer" and stores with 4-digit zip codes
 	filter := bson.M{
-		"status.isDeleted": false,
+		"role": "dealer",
 	}
 
 	update := bson.M{
