@@ -44,39 +44,44 @@ func UpdateDealerPermissions(c *fiber.Ctx) error {
 		})
 	}
 
-	// defaultPermissions := bson.M{
-	// 	"incidentReports": []string{"view"},
-	// 	"sales":           []string{"view"},
+	// defaultPermissions := []bson.M{
+	// 	{
+	// 		"toolName":    "Sale Entry",
+	// 		"tool":        "salesEntry",
+	// 		"permissions": []string{"create", "update own TSP", "view", "delete own TSP"},
+	// 	},
+	// 	{
+	// 		"toolName":    "Incident Reports",
+	// 		"tool":        "incidentReports",
+	// 		"permissions": []string{"create", "update own TSP", "view", "delete own TSP", "export"},
+	// 	},
 	// }
 
-	defaultPermissions := bson.M{
-		"incidentReports": []string{"create", "update", "view", "delete", "export"},
-		"sales":           []string{"create", "update", "view", "delete"},
-		"calculator": []bson.M{
-			{
-				"calculatorPerm": "view",
-				"sheets": []bson.M{
-					{
-						"sheetNumber": "C",
-						"sheetId":     "1l64xirJ-jHV4Q-szgjQAGNCxf4WfWBVXQ5oW-beup4E",
-					},
-					{
-						"sheetNumber": "V",
-						"sheetId":     "1J_rsaJ48ylDhUS9jTEZGMTzCUWH3u2oEL-Ltt3Aa908",
-					},
-				},
-			},
+	defaultPermissions := []bson.M{
+		{
+			"toolName":    "Sale Entry",
+			"tool":        "salesEntry",
+			"permissions": []string{"view"},
+		},
+		{
+			"toolName":    "Incident Reports",
+			"tool":        "incidentReports",
+			"permissions": []string{"view"},
 		},
 	}
 
 	var bulkUpdates []mongo.WriteModel
 	for _, dealer := range dealers {
-		// update := bson.M{
-		// 	"$set": bson.M{"permissions": defaultPermissions},
-		// }
 		update := bson.M{
 			"$set": bson.M{"permissions": defaultPermissions},
 		}
+		// update := bson.M{
+		// 	"$unset": bson.M{
+		// 		"masterAgent.contactEmails":  "",
+		// 		"masterAgent.contactNumbers": "",
+		// 		"stores":                     "",
+		// 	},
+		// }
 		bulkUpdates = append(bulkUpdates, mongo.NewUpdateOneModel().
 			SetFilter(bson.M{"_id": dealer.Id}).
 			SetUpdate(update))

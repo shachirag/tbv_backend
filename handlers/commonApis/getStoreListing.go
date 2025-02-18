@@ -1,3 +1,5 @@
+// package commonApis
+
 package commonApis
 
 import (
@@ -8,7 +10,6 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
-	"go.mongodb.org/mongo-driver/mongo"
 )
 
 // @Summary Fetch store listings
@@ -22,332 +23,69 @@ import (
 // @Router /customerAdmin/common/get-store-listings [get]
 func FetchStoreTabListing(c *fiber.Ctx) error {
 	userColl := database.GetCollection("user")
-	storeColl := database.GetCollection("store")
 	storeId := c.Query("storeId", "")
 	listingType := c.Query("listingType", "")
 
 	storeObjId, err := primitive.ObjectIDFromHex(storeId)
 	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictManagerRes{
+		return c.Status(fiber.StatusBadRequest).JSON(dealer.GetDistrictManagerRes{
 			Status:  false,
-			Message: "Failed to convert objectId",
+			Message: "Invalid store ID format",
 		})
 	}
 
-	var storeData entity.VeryNewStoreEntity
-	err = storeColl.FindOne(ctx, bson.M{"_id": storeObjId}).Decode(&storeData)
-	if err != nil {
-		if err == mongo.ErrNoDocuments {
-			return c.Status(fiber.StatusNotFound).JSON(dealer.GetDistrictManagerRes{
-				Status:  false,
-				Message: "Store not found",
-			})
-		}
-		return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictManagerRes{
-			Status:  false,
-			Message: "Failed to fetch store data: " + err.Error(),
-		})
-	}
-
-	var userIds []primitive.ObjectID
+	filter := bson.M{}
 	switch listingType {
 	case "districtManager":
-		if storeData.DistrictManagers != nil {
-			userIds = append(userIds, *storeData.DistrictManagers...)
+		filter = bson.M{
+			"role":                   "districtManager",
+			"districtManager.stores": storeObjId,
 		}
 	case "storeManager":
-		if storeData.StoreManagers != nil {
-			userIds = append(userIds, *storeData.StoreManagers...)
+		filter = bson.M{
+			"role":                "storeManager",
+			"storeManager.stores": storeObjId,
 		}
 	case "storeAssistantManager":
-		if storeData.StoreAssistantManagers != nil {
-			userIds = append(userIds, *storeData.StoreAssistantManagers...)
+		filter = bson.M{
+			"role":                         "storeAssistantManager",
+			"storeAssistantManager.stores": storeObjId,
 		}
 	case "storeAssociate":
-		if storeData.StoreAssociates != nil {
-			userIds = append(userIds, *storeData.StoreAssociates...)
+		filter = bson.M{
+			"role":                  "storeAssociate",
+			"storeAssociate.stores": storeObjId,
 		}
 	case "operation":
-		if storeData.Operations != nil {
-			userIds = append(userIds, *storeData.Operations...)
-		}
-	}
-
-	if len(userIds) == 0 {
-		return c.Status(fiber.StatusOK).JSON(dealer.GetDistrictManagerRes{
-			Status:  true,
-			Message: "No Data Found",
-			DataRes: []dealer.DistrictManagerRes{},
-		})
-	}
-
-	var storeCursor *mongo.Cursor
-	storeCountMap := make(map[primitive.ObjectID]int)
-	firstStoreMap := make(map[primitive.ObjectID]string)
-	switch listingType {
-	case "districtManager":
-		storeCursor, err = storeColl.Find(ctx, bson.M{"districtManagers": bson.M{"$in": userIds}})
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictManagerRes{
-				Status:  false,
-				Message: "Failed to fetch related stores: " + err.Error(),
-			})
-		}
-		defer storeCursor.Close(ctx)
-
-		var allStores []entity.VeryNewStoreEntity
-		if err := storeCursor.All(ctx, &allStores); err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictManagerRes{
-				Status:  false,
-				Message: "Failed to decode stores: " + err.Error(),
-			})
-		}
-
-		for _, store := range allStores {
-			if store.DistrictManagers != nil {
-				for _, managerID := range *store.DistrictManagers {
-					storeCountMap[managerID]++
-					if _, exists := firstStoreMap[managerID]; !exists {
-						firstStoreMap[managerID] = store.BusinessName
-					}
-				}
-			}
-		}
-	case "storeManager":
-		storeCursor, err = storeColl.Find(ctx, bson.M{"storeManagers": bson.M{"$in": userIds}})
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictManagerRes{
-				Status:  false,
-				Message: "Failed to fetch related stores: " + err.Error(),
-			})
-		}
-		defer storeCursor.Close(ctx)
-		var allStores []entity.VeryNewStoreEntity
-		if err := storeCursor.All(ctx, &allStores); err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictManagerRes{
-				Status:  false,
-				Message: "Failed to decode stores: " + err.Error(),
-			})
-		}
-
-		for _, store := range allStores {
-			if store.StoreManagers != nil {
-				for _, managerID := range *store.StoreManagers {
-					storeCountMap[managerID]++
-					if _, exists := firstStoreMap[managerID]; !exists {
-						firstStoreMap[managerID] = store.BusinessName
-					}
-				}
-			}
-		}
-	case "storeAssistantManager":
-		storeCursor, err = storeColl.Find(ctx, bson.M{"storeAssistantManagers": bson.M{"$in": userIds}})
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictManagerRes{
-				Status:  false,
-				Message: "Failed to fetch related stores: " + err.Error(),
-			})
-		}
-		defer storeCursor.Close(ctx)
-		var allStores []entity.VeryNewStoreEntity
-		if err := storeCursor.All(ctx, &allStores); err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictManagerRes{
-				Status:  false,
-				Message: "Failed to decode stores: " + err.Error(),
-			})
-		}
-
-		for _, store := range allStores {
-			if store.StoreAssistantManagers != nil {
-				for _, managerID := range *store.StoreAssistantManagers {
-					storeCountMap[managerID]++
-					if _, exists := firstStoreMap[managerID]; !exists {
-						firstStoreMap[managerID] = store.BusinessName
-					}
-				}
-			}
-		}
-	case "storeAssociate":
-		storeCursor, err = storeColl.Find(ctx, bson.M{"storeAssociates": bson.M{"$in": userIds}})
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictManagerRes{
-				Status:  false,
-				Message: "Failed to fetch related stores: " + err.Error(),
-			})
-		}
-		defer storeCursor.Close(ctx)
-		var allStores []entity.VeryNewStoreEntity
-		if err := storeCursor.All(ctx, &allStores); err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictManagerRes{
-				Status:  false,
-				Message: "Failed to decode stores: " + err.Error(),
-			})
-		}
-
-		for _, store := range allStores {
-			if store.StoreAssociates != nil {
-				for _, managerID := range *store.StoreAssociates {
-					storeCountMap[managerID]++
-					if _, exists := firstStoreMap[managerID]; !exists {
-						firstStoreMap[managerID] = store.BusinessName
-					}
-				}
-			}
-		}
-	case "operation":
-		storeCursor, err = storeColl.Find(ctx, bson.M{"operations": bson.M{"$in": userIds}})
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictManagerRes{
-				Status:  false,
-				Message: "Failed to fetch related stores: " + err.Error(),
-			})
-		}
-		defer storeCursor.Close(ctx)
-		var allStores []entity.VeryNewStoreEntity
-		if err := storeCursor.All(ctx, &allStores); err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictManagerRes{
-				Status:  false,
-				Message: "Failed to decode stores: " + err.Error(),
-			})
-		}
-
-		for _, store := range allStores {
-			if store.Operations != nil {
-				for _, managerID := range *store.Operations {
-					storeCountMap[managerID]++
-					if _, exists := firstStoreMap[managerID]; !exists {
-						firstStoreMap[managerID] = store.BusinessName
-					}
-				}
-			}
+		filter = bson.M{
+			"role":             "operation",
+			"operation.stores": storeObjId,
 		}
 	default:
 		return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictManagerRes{
 			Status:  false,
-			Message: "Invalid Listing Type",
+			Message: "Invalid Role",
 		})
 	}
 
-	cursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": userIds}})
+	var userData []entity.VeryUserEntity
+	cursor, err := userColl.Find(ctx, filter)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictManagerRes{
 			Status:  false,
-			Message: "Failed to fetch user data: " + err.Error(),
+			Message: "Failed to fetch users",
 		})
 	}
 	defer cursor.Close(ctx)
 
-	var users []entity.VeryUserEntity
-	if err := cursor.All(ctx, &users); err != nil {
+	if err := cursor.All(ctx, &userData); err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictManagerRes{
 			Status:  false,
-			Message: "Failed to decode user data: " + err.Error(),
+			Message: "Failed to parse user data",
 		})
 	}
 
-	var usersRes []dealer.DistrictManagerRes
-	for _, user := range users {
-		firstName, lastName, email, dialCode, number := "", "", "", "", ""
-		switch user.Role {
-		case "storeManager":
-			firstName = user.StoreManager.FirstName
-			lastName = user.StoreManager.LastName
-			email = user.Login.Email
-			dialCode = user.StoreManager.MobileNumber.DialCode
-			number = user.StoreManager.MobileNumber.Number
-			usersRes = append(usersRes, dealer.DistrictManagerRes{
-				Id:        user.Id,
-				FirstName: firstName,
-				LastName:  lastName,
-				Email:     email,
-				MobileNumber: dealer.MobileNumber{
-					DialCode: dialCode,
-					Number:   number,
-				},
-				FirstStoreName: firstStoreMap[user.Id],
-				NumbOfStores:   int64(storeCountMap[user.Id]),
-			})
-		case "storeAssistantManager":
-			firstName = user.StoreAssistantManager.FirstName
-			lastName = user.StoreAssistantManager.LastName
-			email = user.Login.Email
-			dialCode = user.StoreAssistantManager.MobileNumber.DialCode
-			number = user.StoreAssistantManager.MobileNumber.Number
-			usersRes = append(usersRes, dealer.DistrictManagerRes{
-				Id:        user.Id,
-				FirstName: firstName,
-				LastName:  lastName,
-				Email:     email,
-				MobileNumber: dealer.MobileNumber{
-					DialCode: dialCode,
-					Number:   number,
-				},
-				FirstStoreName: firstStoreMap[user.Id],
-				NumbOfStores:   int64(storeCountMap[user.Id]),
-			})
-		case "storeAssociate":
-			firstName = user.StoreAssociate.FirstName
-			lastName = user.StoreAssociate.LastName
-			email = user.Login.Email
-			dialCode = user.StoreAssociate.MobileNumber.DialCode
-			number = user.StoreAssociate.MobileNumber.Number
-			usersRes = append(usersRes, dealer.DistrictManagerRes{
-				Id:        user.Id,
-				FirstName: firstName,
-				LastName:  lastName,
-				Email:     email,
-				MobileNumber: dealer.MobileNumber{
-					DialCode: dialCode,
-					Number:   number,
-				},
-				FirstStoreName: firstStoreMap[user.Id],
-				NumbOfStores:   int64(storeCountMap[user.Id]),
-			})
-		case "districtManager":
-			firstName = user.DistrictManager.FirstName
-			lastName = user.DistrictManager.LastName
-			email = user.Login.Email
-			dialCode = user.DistrictManager.MobileNumber.DialCode
-			number = user.DistrictManager.MobileNumber.Number
-			usersRes = append(usersRes, dealer.DistrictManagerRes{
-				Id:        user.Id,
-				FirstName: firstName,
-				LastName:  lastName,
-				Email:     email,
-				MobileNumber: dealer.MobileNumber{
-					DialCode: dialCode,
-					Number:   number,
-				},
-				FirstStoreName: firstStoreMap[user.Id],
-				NumbOfStores:   int64(storeCountMap[user.Id]),
-			})
-		case "operation":
-			firstName = user.Operation.FirstName
-			lastName = user.Operation.LastName
-			email = user.Login.Email
-			dialCode = user.Operation.MobileNumber.DialCode
-			number = user.Operation.MobileNumber.Number
-			usersRes = append(usersRes, dealer.DistrictManagerRes{
-				Id:        user.Id,
-				FirstName: firstName,
-				LastName:  lastName,
-				Email:     email,
-				MobileNumber: dealer.MobileNumber{
-					DialCode: dialCode,
-					Number:   number,
-				},
-				FirstStoreName: firstStoreMap[user.Id],
-				NumbOfStores:   int64(storeCountMap[user.Id]),
-			})
-		default:
-			return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictManagerRes{
-				Status:  false,
-				Message: "Invalid Role",
-			})
-		}
-	}
-
-	if len(usersRes) == 0 {
+	if len(userData) == 0 {
 		return c.Status(fiber.StatusOK).JSON(dealer.GetDistrictManagerRes{
 			Status:  true,
 			Message: "No data found",
@@ -355,9 +93,140 @@ func FetchStoreTabListing(c *fiber.Ctx) error {
 		})
 	}
 
+	storeIds := []primitive.ObjectID{}
+	for _, user := range userData {
+		switch listingType {
+		case "districtManager":
+			if len(user.DistrictManager.Stores) > 0 {
+				storeIds = append(storeIds, user.DistrictManager.Stores[0])
+			}
+		case "storeManager":
+			if len(user.StoreManager.Stores) > 0 {
+				storeIds = append(storeIds, user.StoreManager.Stores[0])
+			}
+		case "storeAssistantManager":
+			if len(user.StoreAssistantManager.Stores) > 0 {
+				storeIds = append(storeIds, user.StoreAssistantManager.Stores[0])
+			}
+		case "storeAssociate":
+			if len(user.StoreAssociate.Stores) > 0 {
+				storeIds = append(storeIds, user.StoreAssociate.Stores[0])
+			}
+		case "operation":
+			if len(user.Operation.Stores) > 0 {
+				storeIds = append(storeIds, user.Operation.Stores[0])
+			}
+		}
+	}
+
+	storeNameMap := make(map[primitive.ObjectID]string)
+	if len(storeIds) > 0 {
+		storeFilter := bson.M{"_id": bson.M{"$in": storeIds}}
+		var storeData []entity.VeryNewStoreEntity
+		storeCursor, err := database.GetCollection("store").Find(ctx, storeFilter)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictManagerRes{
+				Status:  false,
+				Message: "Failed to fetch store details",
+			})
+		}
+		defer storeCursor.Close(ctx)
+
+		if err := storeCursor.All(ctx, &storeData); err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictManagerRes{
+				Status:  false,
+				Message: "Failed to parse store data",
+			})
+		}
+
+		for _, store := range storeData {
+			storeNameMap[store.Id] = store.BusinessName
+		}
+	}
+
+	firstName := ""
+	lastName := ""
+	email := ""
+	dialCode := ""
+	number := ""
+	var storesCount int64
+	firstStoreName := ""
+	var userRes []dealer.DistrictManagerRes
+	for _, userResponse := range userData {
+		switch listingType {
+		case "districtManager":
+			firstName = userResponse.DistrictManager.FirstName
+			lastName = userResponse.DistrictManager.LastName
+			email = userResponse.Login.Email
+			dialCode = userResponse.DistrictManager.MobileNumber.DialCode
+			number = userResponse.DistrictManager.MobileNumber.Number
+			storesCount = int64(len(userResponse.DistrictManager.Stores))
+			if len(userResponse.DistrictManager.Stores) > 0 {
+				firstStoreName = storeNameMap[userResponse.DistrictManager.Stores[0]]
+			}
+		case "storeManager":
+			firstName = userResponse.StoreManager.FirstName
+			lastName = userResponse.StoreManager.LastName
+			email = userResponse.Login.Email
+			dialCode = userResponse.StoreManager.MobileNumber.DialCode
+			number = userResponse.StoreManager.MobileNumber.Number
+			storesCount = int64(len(userResponse.StoreManager.Stores))
+			if len(userResponse.StoreManager.Stores) > 0 {
+				firstStoreName = storeNameMap[userResponse.StoreManager.Stores[0]]
+			}
+		case "storeAssistantManager":
+			firstName = userResponse.StoreAssistantManager.FirstName
+			lastName = userResponse.StoreAssistantManager.LastName
+			email = userResponse.Login.Email
+			dialCode = userResponse.StoreAssistantManager.MobileNumber.DialCode
+			number = userResponse.StoreAssistantManager.MobileNumber.Number
+			storesCount = int64(len(userResponse.StoreAssistantManager.Stores))
+			if len(userResponse.StoreAssistantManager.Stores) > 0 {
+				firstStoreName = storeNameMap[userResponse.StoreAssistantManager.Stores[0]]
+			}
+		case "storeAssociate":
+			firstName = userResponse.StoreAssociate.FirstName
+			lastName = userResponse.StoreAssociate.LastName
+			email = userResponse.Login.Email
+			dialCode = userResponse.StoreAssociate.MobileNumber.DialCode
+			number = userResponse.StoreAssociate.MobileNumber.Number
+			storesCount = int64(len(userResponse.StoreAssociate.Stores))
+			if len(userResponse.StoreAssociate.Stores) > 0 {
+				firstStoreName = storeNameMap[userResponse.StoreAssociate.Stores[0]]
+			}
+		case "operation":
+			firstName = userResponse.Operation.FirstName
+			lastName = userResponse.Operation.LastName
+			email = userResponse.Login.Email
+			dialCode = userResponse.Operation.MobileNumber.DialCode
+			number = userResponse.Operation.MobileNumber.Number
+			storesCount = int64(len(userResponse.Operation.Stores))
+			if len(userResponse.Operation.Stores) > 0 {
+				firstStoreName = storeNameMap[userResponse.Operation.Stores[0]]
+			}
+		default:
+			return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictManagerRes{
+				Status:  false,
+				Message: "Invalid Role",
+			})
+		}
+		userRes = append(userRes, dealer.DistrictManagerRes{
+			Id:        userResponse.Id,
+			FirstName: firstName,
+			LastName:  lastName,
+			Email:     email,
+			MobileNumber: dealer.MobileNumber{
+				DialCode: dialCode,
+				Number:   number,
+			},
+			NumbOfStores:   storesCount,
+			FirstStoreName: firstStoreName,
+		})
+	}
+
 	return c.Status(fiber.StatusOK).JSON(dealer.GetDistrictManagerRes{
 		Status:  true,
 		Message: "Users fetched successfully",
-		DataRes: usersRes,
+		DataRes: userRes,
 	})
 }

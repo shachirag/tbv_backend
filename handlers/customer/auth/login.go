@@ -310,55 +310,33 @@ func LoginCustomer(c *fiber.Ctx) error {
 	})
 }
 
-func mapPermissions(entityPermissions *entity.Permissions) *customerAuth.Permissions {
-	if entityPermissions == nil {
-		return nil
-	}
+// func mapSheetsDataDetail(input *[]entity.SheetsData) *[]customerAuth.SheetsData {
+// 	if input == nil {
+// 		return nil
+// 	}
 
-	var calculatorPermissions []customerAuth.CalculatorPermissions
-	for _, permission := range entityPermissions.Calculator {
-		calculatorPermissions = append(calculatorPermissions, customerAuth.CalculatorPermissions{
-			Calculator: permission.CalculatorPerm,
-			Sheets:     mapSheetsDataDetail(permission.Sheets),
-		})
-	}
-
-	customerPermissions := customerAuth.Permissions{
-		IncidentReport: entityPermissions.IncidentReport,
-		Sales:          entityPermissions.Sales,
-		Calculator:     calculatorPermissions,
-	}
-	return &customerPermissions
-}
+// 	result := make([]customerAuth.SheetsData, len(*input))
+// 	for i, sheet := range *input {
+// 		result[i] = customerAuth.SheetsData{
+// 			SheetNumber: sheet.SheetNumber,
+// 			SheetId:     sheet.SheetId,
+// 		}
+// 	}
+// 	return &result
+// }
 
 
-func mapSheetsDataDetail(input *[]entity.SheetsData) *[]customerAuth.SheetsData {
-	if input == nil {
-		return nil
-	}
+// func mapSheetsData(input *[]entity.SheetsData) *[]customerAuth.SheetsData {
+// 	if input == nil {
+// 		return nil
+// 	}
 
-	result := make([]customerAuth.SheetsData, len(*input))
-	for i, sheet := range *input {
-		result[i] = customerAuth.SheetsData{
-			SheetNumber: sheet.SheetNumber,
-			SheetId:     sheet.SheetId,
-		}
-	}
-	return &result
-}
-
-
-func mapSheetsData(input *[]entity.SheetsData) *[]customerAuth.SheetsData {
-	if input == nil {
-		return nil
-	}
-
-	result := make([]customerAuth.SheetsData, len(*input))
-	for i, sheet := range *input {
-		result[i] = customerAuth.SheetsData{
-			SheetNumber: sheet.SheetNumber,
-			SheetId:     sheet.SheetId,
-		}
-	}
-	return &result
-}
+// 	result := make([]customerAuth.SheetsData, len(*input))
+// 	for i, sheet := range *input {
+// 		result[i] = customerAuth.SheetsData{
+// 			SheetNumber: sheet.SheetNumber,
+// 			SheetId:     sheet.SheetId,
+// 		}
+// 	}
+// 	return &result
+// }

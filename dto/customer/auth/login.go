@@ -28,9 +28,8 @@ type CustomerResDto struct {
 	Landline      *string            `json:"landline,omitempty" bson:"landline,omitempty"`
 	StoreAddress  *StoreAddress      `json:"storeAddress,omitempty" bson:"storeAddress,omitempty"`
 	Listing       *[]Listing         `json:"listing" bson:"listing"`
-	Permissions   *Permissions     `json:"permissions,omitempty" bson:"permissions,omitempty"`
+	Permissions   *[]Permissions     `json:"permissions,omitempty" bson:"permissions,omitempty"`
 }
-
 
 type Listing struct {
 	Name     string `json:"name" bson:"name"`
@@ -39,18 +38,15 @@ type Listing struct {
 	IsAdd    bool   `json:"isAdd" bson:"isAdd"`
 }
 
-
 type MobileNumber struct {
 	DialCode string `json:"dialCode" bson:"dialCode"`
 	Number   string `json:"number" bson:"number"`
 }
 
 type Permissions struct {
-	IncidentReport       []string              `json:"incidentReport" bson:"incidentReport"`
-	Sales                []string              `json:"sales" bson:"sales"`
-	Calculator           []CalculatorPermissions `json:"calculator" bson:"calculator"`
-	// CalculatorPermission []string              `json:"calculatorPermission" bson:"calculatorPermission"`
-	// Other          Other                 `json:"other" bson:"other"`
+	ToolName    string   `json:"toolName" bson:"toolName"`
+	Tool        string   `json:"tool" bson:"tool"`
+	Permissions []string `json:"permissions" bson:"permissions"`
 }
 
 type Other struct {

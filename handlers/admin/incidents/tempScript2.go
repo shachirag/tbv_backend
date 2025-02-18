@@ -14,7 +14,7 @@ import (
 
 func UpdateDealerEmails(c *fiber.Ctx) error {
 	var (
-		tempColl = database.GetCollection("user")
+		tempColl = database.GetCollection("users")
 		ctx      = context.Background()
 	)
 
@@ -49,7 +49,7 @@ func UpdateDealerEmails(c *fiber.Ctx) error {
 	var bulkUpdates []mongo.WriteModel
 	for _, dealer := range dealers {
 		update := bson.M{
-			"$unset": bson.M{"stores": ""},
+			"$unset": bson.M{"permissions": ""},
 		}
 		bulkUpdates = append(bulkUpdates, mongo.NewUpdateOneModel().
 			SetFilter(bson.M{"_id": dealer.Id}).

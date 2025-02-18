@@ -8,7 +8,6 @@ import (
 	"tbvAssistant/dto/middleware"
 	"tbvAssistant/entity"
 	"tbvAssistant/utils/dataAccess"
-	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -64,7 +63,7 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 		})
 	}
 
-	permissions := getUserPermissions(userData.Permissions.IncidentReport)
+	// permissions := getUserPermissions(userData.Permissions.IncidentReport)
 
 	incidentColl := database.GetCollection("incident")
 
@@ -156,46 +155,46 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 		}
 	}
 
-	now := time.Now().UTC()
+	// now := time.Now().UTC()
 	for _, incidentData := range incidents {
-		isEdit := permissions["isEdit"]
-		isDelete := permissions["isDelete"]
+		// isEdit := permissions["isEdit"]
+		// isDelete := permissions["isDelete"]
 
-		if middlewareData.Role == "storeAssociate" && incidentData.UserId != middlewareData.Id {
-			isEdit = false
-			isDelete = false
-		}
+		// if middlewareData.Role == "storeAssociate" && incidentData.UserId != middlewareData.Id {
+		// 	isEdit = false
+		// 	isDelete = false
+		// }
 
-		if middlewareData.Role != "storeAssociate" {
-			if isEdit && contains(userData.Permissions.IncidentReport, "updateWithIn24Hours") {
-				duration := now.Sub(incidentData.CreatedAt)
-				if duration.Hours() > 24 {
-					isEdit = false
-				}
-			}
+		// if middlewareData.Role != "storeAssociate" {
+		// 	if isEdit && contains(userData.Permissions.IncidentReport, "updateWithIn24Hours") {
+		// 		duration := now.Sub(incidentData.CreatedAt)
+		// 		if duration.Hours() > 24 {
+		// 			isEdit = false
+		// 		}
+		// 	}
 
-			if isDelete && contains(userData.Permissions.IncidentReport, "deleteWithIn24Hours") {
-				duration := now.Sub(incidentData.CreatedAt)
-				if duration.Hours() > 24 {
-					isDelete = false
-				}
-			}
-		}
+		// 	if isDelete && contains(userData.Permissions.IncidentReport, "deleteWithIn24Hours") {
+		// 		duration := now.Sub(incidentData.CreatedAt)
+		// 		if duration.Hours() > 24 {
+		// 			isDelete = false
+		// 		}
+		// 	}
+		// }
 
 		incidentRes := incident.GetIncidentsRes{
-			Id:               incidentData.Id,
-			Inc:              incidentData.IncidentId,
-			Date:             incidentData.CreatedAt.Format("02-01-2006T15:04:05.347+00:00"),
-			Type:             incidentData.Type,
-			ShortDesc:        incidentData.ShortDescription,
-			LongDesc:         incidentData.LongDescription,
-			Sim:              incidentData.Sim,
-			Esn:              incidentData.Esn,
-			IsAdd:            permissions["isAdd"],
-			IsView:           permissions["isView"],
-			IsDelete:         isDelete,
-			IsExport:         permissions["isExport"],
-			IsEdit:           isEdit,
+			Id:        incidentData.Id,
+			Inc:       incidentData.IncidentId,
+			Date:      incidentData.CreatedAt.Format("02-01-2006T15:04:05.347+00:00"),
+			Type:      incidentData.Type,
+			ShortDesc: incidentData.ShortDescription,
+			LongDesc:  incidentData.LongDescription,
+			Sim:       incidentData.Sim,
+			Esn:       incidentData.Esn,
+			// IsAdd:            permissions["isAdd"],
+			// IsView:           permissions["isView"],
+			// IsDelete:         isDelete,
+			// IsExport:         permissions["isExport"],
+			// IsEdit:           isEdit,
 			UploadMedia:      incidentData.UploadMedia,
 			PasteScreenshots: incidentData.PasteScreenshots,
 			Brand:            incidentData.Brand,

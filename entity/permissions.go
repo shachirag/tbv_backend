@@ -1,5 +1,23 @@
 package entity
 
+type PermissionMiscEntity struct {
+	Id                                      string           `json:"id" bson:"_id"`
+	Permissions                             []AllPermission  `json:"allPermissions" bson:"allPermissions"`
+	DealerDefaultPermissions                *[]AllPermission `json:"dealerDefaultPermissions" bson:"dealerDefaultPermissions"`
+	MasterAgentDefaultPermissions           *[]AllPermission `json:"masterAgentDefaultPermissions" bson:"masterAgentDefaultPermissions"`
+	DistrictManagerDefaultPermissions       *[]AllPermission `json:"districtManagerDefaultPermissions" bson:"districtManagerDefaultPermissions"`
+	StoreManagerDefaultPermissions          *[]AllPermission `json:"storeManagerDefaultPermissions" bson:"storeManagerDefaultPermissions"`
+	StoreAssociateManagerDefaultPermissions *[]AllPermission `json:"storeAssistantManagerDefaultPermissions" bson:"storeAssistantManagerDefaultPermissions"`
+	StoreAssociateDefaultPermissions        *[]AllPermission `json:"storeAssociateDefaultPermissions" bson:"storeAssociateDefaultPermissions"`
+	OperationsDefaultPermissions            *[]AllPermission `json:"operationsDefaultPermissions" bson:"operationsDefaultPermissions"`
+}
+
+type AllPermission struct {
+	ToolName    string   `json:"toolName" bson:"toolName"`
+	Tool        string   `json:"tool" bson:"tool"`
+	Permissions []string `json:"permissions" bson:"permissions"`
+}
+
 type PermissionsMisc struct {
 	Id                                      string          `json:"id" bson:"_id"`
 	Permissions                             AllPermissions  `json:"permissions" bson:"permissions"`

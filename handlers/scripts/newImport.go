@@ -17,8 +17,8 @@ import (
 )
 
 func NewImportStore(c *fiber.Ctx) error {
-	userCollection := database.GetCollection("users")
-	storeCollection := database.GetCollection("stores")
+	userCollection := database.GetCollection("userss")
+	storeCollection := database.GetCollection("storess")
 
 	form, err := c.MultipartForm()
 	if err != nil {
@@ -176,7 +176,7 @@ func ensureUserEntry(collection *mongo.Collection, firstName, lastName, email, p
 	var entityData entity.VeryUserEntity
 
 	if role == "dealer" {
-		filter = bson.M{"dealer.firstName": firstName, "dealer.lastName": lastName, "dealer.contactNumbers": phone, "role": role}
+		filter = bson.M{"dealer.firstName": firstName, "dealer.lastName": lastName, "dealer.contactNumbers": phone, "dealer.contactEmails": primitive.Regex{Pattern: email, Options: "i"}, "role": role}
 		getRoleShortName = "DLR"
 		entityData.Login = entity.Login{
 			Email:    "",
@@ -212,12 +212,13 @@ func ensureUserEntry(collection *mongo.Collection, firstName, lastName, email, p
 			},
 		}
 	} else {
-		filter = bson.M{"masterAgent.firstName": firstName, "masterAgent.lastName": lastName, "masterAgent.contactNumbers": phone, "role": role}
+		filter = bson.M{"masterAgent.firstName": firstName, "masterAgent.lastName": lastName, "role": role}
 		getRoleShortName = "MA"
 		entityData.Login = entity.Login{
 			Email:    "",
 			Password: "",
 		}
+		// objId, _ := primitive.ObjectIDFromHex("")
 		registrationRequestStatus := "accepted"
 		entityData.Role = role
 		entityData.RoleShortName = getRoleShortName
@@ -228,22 +229,44 @@ func ensureUserEntry(collection *mongo.Collection, firstName, lastName, email, p
 				RegistrationRequestStatus: &registrationRequestStatus,
 				IsRegistered:              true,
 				RegistrationAcceptedBy: &entity.RegistrationAcceptedBy{
-					// Id:   "",
+					// Id:   objId,
 					Role: "admin",
 				},
 			},
 		}
+
+		emails := []string{}
+		domain := ""
+		address := ""
+		// phones := []string{}
+		if firstName == "ABMNUS" {
+			emails = []string{"info@abmnus.com"}
+			domain = "@abmnus.com"
+			address = "2660 Park Ave  Bronx, NY 10451"
+		} else if firstName == "" {
+			emails = []string{"info@adnwirelss.com"}
+			domain = "@adnwirelss.com"
+			address = "3050 Post Oak Blvd, Ste 110 Houston, Tx 77056"
+		} else {
+			domain = ""
+			emails = []string{}
+			address = ""
+		}
+
+		entityData.Login = entity.Login{
+			Email: emails[0],
+		}
+
 		entityData.CreatedAt = time.Now().UTC()
 		entityData.UpdatedAt = time.Now().UTC()
 		entityData.MasterAgent = &entity.MasterAgentRoleEntity{
-			FirstName:      firstName,
-			LastName:       lastName,
-			Image:          "",
-			ContactEmails:  []string{email},
-			ContactNumbers: []string{phone},
+			FirstName: firstName,
+			LastName:  lastName,
+			Domain:    domain,
+			Image:     "",
 			Address: entity.Address{
 				MainOfficeAddress: "",
-				Address:           "",
+				Address:           address,
 				City:              "",
 				State:             "",
 				ZipCode:           "",

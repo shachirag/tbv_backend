@@ -7,8 +7,14 @@ type GetPermissionsResDto struct {
 }
 
 type PermissionsResponse struct {
-	AllPermissions     AllPermissions `json:"allPermissions"`
-	DefaultPermissions AllPermissions `json:"defaultPermissions"`
+	AllPermissions     []AllPermission `json:"allPermissions"`
+	DefaultPermissions []AllPermission `json:"defaultPermissions"`
+}
+
+type AllPermission struct {
+	ToolName    string   `json:"toolName" bson:"toolName"`
+	Tool        string   `json:"tool" bson:"tool"`
+	Permissions []string `json:"permissions" bson:"permissions"`
 }
 
 type AllPermissions struct {

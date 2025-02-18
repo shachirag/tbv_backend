@@ -308,36 +308,52 @@ func ListingDetail(c *fiber.Ctx) error {
 		DataRes: customerRes,
 	})
 }
-func mapPermissionsDetail(entityPermissions *entity.Permissions) *commonApis.Permissions {
+// func mapPermissionsDetail(entityPermissions *entity.Permissions) *commonApis.Permissions {
+// 	if entityPermissions == nil {
+// 		return nil
+// 	}
+
+// 	var calculatorPermissions []commonApis.CalculatorPermissions
+// 	for _, permission := range entityPermissions.Calculator {
+// 		calculatorPermissions = append(calculatorPermissions, commonApis.CalculatorPermissions{
+// 			Calculator: permission.CalculatorPerm,                
+// 			Sheets:     mapSheetsDataDetail(permission.Sheets),
+// 		})
+// 	}
+
+// 	return &commonApis.Permissions{
+// 		IncidentReport: entityPermissions.IncidentReport,
+// 		Sales:          entityPermissions.Sales,
+// 		Calculator:     calculatorPermissions,
+// 	}
+// }
+
+// func mapSheetsDataDetail(input *[]entity.SheetsData) *[]commonApis.SheetsData {
+// 	if input == nil {
+// 		return nil
+// 	}
+
+// 	result := make([]commonApis.SheetsData, len(*input))
+// 	for i, sheet := range *input {
+// 		result[i] = commonApis.SheetsData{
+// 			SheetNumber: sheet.SheetNumber,
+// 			SheetId:     sheet.SheetId,
+// 		}
+// 	}
+// 	return &result
+// }
+
+func mapPermissionsDetail(entityPermissions *[]entity.PermissionsData) *[]commonApis.Permissions {
 	if entityPermissions == nil {
 		return nil
 	}
 
-	var calculatorPermissions []commonApis.CalculatorPermissions
-	for _, permission := range entityPermissions.Calculator {
-		calculatorPermissions = append(calculatorPermissions, commonApis.CalculatorPermissions{
-			Calculator: permission.CalculatorPerm,                
-			Sheets:     mapSheetsDataDetail(permission.Sheets),
-		})
-	}
-
-	return &commonApis.Permissions{
-		IncidentReport: entityPermissions.IncidentReport,
-		Sales:          entityPermissions.Sales,
-		Calculator:     calculatorPermissions,
-	}
-}
-
-func mapSheetsDataDetail(input *[]entity.SheetsData) *[]commonApis.SheetsData {
-	if input == nil {
-		return nil
-	}
-
-	result := make([]commonApis.SheetsData, len(*input))
-	for i, sheet := range *input {
-		result[i] = commonApis.SheetsData{
-			SheetNumber: sheet.SheetNumber,
-			SheetId:     sheet.SheetId,
+	result := make([]commonApis.Permissions, len(*entityPermissions))
+	for i, permission := range *entityPermissions {
+		result[i] = commonApis.Permissions{
+			ToolName:    permission.ToolName,
+			Tool:        permission.Tool,
+			Permissions: permission.Permissions,
 		}
 	}
 	return &result

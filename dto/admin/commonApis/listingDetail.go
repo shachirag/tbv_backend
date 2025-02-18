@@ -13,15 +13,13 @@ type TabDetailRes struct {
 	Role          string             `json:"role" bson:"role"`
 	RoleShortName string             `json:"roleShortName" bson:"roleShortName"`
 	Stores        []Stores           `json:"stores" bson:"stores"`
-	Permissions   *Permissions       `json:"permissions" bson:"permissions"`
+	Permissions   *[]Permissions       `json:"permissions" bson:"permissions"`
 }
 
 type Permissions struct {
-	IncidentReport []string                `json:"incidentReport" bson:"incidentReport"`
-	Sales          []string                `json:"sales" bson:"sales"`
-	Calculator     []CalculatorPermissions `json:"calculator" bson:"calculator"`
-	// CalculatorPermission []string              `json:"calculatorPermission" bson:"calculatorPermission"`
-	// Other                Other                 `json:"other" bson:"other"`
+	ToolName    string   `json:"toolName" bson:"toolName"`
+	Tool        string   `json:"tool" bson:"tool"`
+	Permissions []string `json:"permissions" bson:"permissions"`
 }
 
 type CalculatorPermissions struct {

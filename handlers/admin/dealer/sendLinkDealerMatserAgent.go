@@ -6,12 +6,9 @@ import (
 	"os"
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/dealer"
-	"tbvAssistant/dto/middleware"
 	"tbvAssistant/entity"
 	"tbvAssistant/utils"
 	"time"
-
-	"golang.org/x/crypto/bcrypt"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -34,8 +31,6 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 	var (
 		data dealer.SendEmailDealerReqDto
 	)
-
-	middlewareData := middleware.GetMiddlewareData(c)
 
 	err := c.BodyParser(&data)
 	if err != nil {
@@ -63,100 +58,46 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 	if counts > 0 {
 		return c.Status(500).JSON(dealer.SendEmailDealerResDto{
 			Status:  false,
-			Message: fmt.Sprintf("this %s is already added", data.Role),
+			Message: fmt.Sprintf("this %s is already added", data.Email),
 		})
 	}
 
 	encodedEmail := base64.StdEncoding.EncodeToString([]byte(data.Email))
-	encodedRole := base64.StdEncoding.EncodeToString([]byte(data.Role))
+	encodedRole := base64.StdEncoding.EncodeToString([]byte("dealer"))
 	emailLink := fmt.Sprintf("%s?email=%s&role=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole)
 
 	var newEntity entity.VeryUserEntity
-	var roleShortName string
 	userId := primitive.NewObjectID()
-	var randomPassword string
-	var encryptedPassword string
-	switch data.Role {
-	case "dealer":
-		defaultPermissions := entity.Permissions{
-			IncidentReport: []string{"create", "update", "view", "delete", "export"},
-			Sales:          []string{"create", "update", "view", "delete"},
-		}
-		roleShortName = "DLA"
-		newEntity = entity.VeryUserEntity{
-			Id:   userId,
-			Role: "dealer",
-			Status: entity.Status{
-				IsDeleted: false,
-				IsBlocked: false,
-				Registration: entity.Registration{
-					IsRegistered: false,
-				},
-			},
-			Dealer: &entity.DealerRoleEntity{
-				ContactEmails: []string{data.Email},
-			},
-			RoleShortName: roleShortName,
-			CreatedAt:     time.Now().UTC(),
-			UpdatedAt:     time.Now().UTC(),
-			Permissions:   &defaultPermissions,
-		}
-	case "masterAgent":
-		if data.IsSendLoginCreds != nil && *data.IsSendLoginCreds {
-			randomPassword = utils.GenerateRandomPassword(12)
-			hashedPassword, err := bcrypt.GenerateFromPassword([]byte(randomPassword), bcrypt.DefaultCost)
-			if err != nil {
-				return c.Status(fiber.StatusInternalServerError).JSON(dealer.SendEmailDealerResDto{
-					Status:  false,
-					Message: "Failed to hash the password: " + err.Error(),
-				})
-			}
-			encryptedPassword = string(hashedPassword)
-		}
-		defaultPermissions := entity.Permissions{
-			IncidentReport: []string{"view"},
-			Sales:          []string{"view"},
-		}
-		registrationRequestStatus := "accepted"
-		roleShortName = "MA"
-		newEntity = entity.VeryUserEntity{
-			Id:            userId,
-			Role:          "masterAgent",
-			RoleShortName: roleShortName,
-			Login: entity.Login{
-				Email: data.Email,
-			},
-			Status: entity.Status{
-				IsDeleted: false,
-				IsBlocked: false,
-				Registration: entity.Registration{
-					IsRegistered:              true,
-					RegistrationRequestStatus: &registrationRequestStatus,
-					RegistrationAcceptedBy: &entity.RegistrationAcceptedBy{
-						Id:   middlewareData.Id,
-						Role: middlewareData.Role,
-					},
-				},
-			},
-			StoreManager: &entity.StoreManagerRoleEntity{
-				ContactEmails: []string{data.Email},
-			},
-			CreatedAt:   time.Now().UTC(),
-			UpdatedAt:   time.Now().UTC(),
-			Permissions: &defaultPermissions,
-		}
+	defaultPermissions := []entity.PermissionsData{
+		{
+			ToolName:    "Incident Reports",
+			Tool:        "incidentReports",
+			Permissions: []string{"create", "update own TSP", "view", "delete own TSP", "export"},
+		},
+		{
+			ToolName:    "Sale Entry",
+			Tool:        "salesEntry",
+			Permissions: []string{"create", "update own TSP", "view", "delete own TSP"},
+		},
+	}
 
-		if data.IsSendLoginCreds != nil && *data.IsSendLoginCreds {
-			newEntity.Login = entity.Login{
-				Email:    data.Email,
-				Password: encryptedPassword,
-			}
-		}
-	default:
-		return c.Status(fiber.StatusInternalServerError).JSON(dealer.AcceptRejectInvitationResDto{
-			Status:  false,
-			Message: "Invalid Role",
-		})
+	newEntity = entity.VeryUserEntity{
+		Id:   userId,
+		Role: "dealer",
+		Status: entity.Status{
+			IsDeleted: false,
+			IsBlocked: false,
+			Registration: entity.Registration{
+				IsRegistered: false,
+			},
+		},
+		Dealer: &entity.DealerRoleEntity{
+			ContactEmails: []string{data.Email},
+		},
+		RoleShortName: "DLA",
+		CreatedAt:     time.Now().UTC(),
+		UpdatedAt:     time.Now().UTC(),
+		Permissions:   &defaultPermissions,
 	}
 
 	filter := bson.M{

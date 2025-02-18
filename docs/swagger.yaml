@@ -12,15 +12,6 @@ definitions:
       zipCode:
         type: string
     type: object
-  commonApis.CalculatorPermissions:
-    properties:
-      calculator:
-        type: string
-      sheets:
-        items:
-          $ref: '#/definitions/commonApis.SheetsData'
-        type: array
-    type: object
   commonApis.DeleteUserResDto:
     properties:
       message:
@@ -70,17 +61,6 @@ definitions:
       status:
         type: boolean
     type: object
-  commonApis.GetTabListingRes:
-    properties:
-      data:
-        items:
-          $ref: '#/definitions/commonApis.TabListingRes'
-        type: array
-      message:
-        type: string
-      status:
-        type: boolean
-    type: object
   commonApis.MobileNumber:
     properties:
       dialCode:
@@ -90,24 +70,13 @@ definitions:
     type: object
   commonApis.Permissions:
     properties:
-      calculator:
-        items:
-          $ref: '#/definitions/commonApis.CalculatorPermissions'
-        type: array
-      incidentReport:
+      permissions:
         items:
           type: string
         type: array
-      sales:
-        items:
-          type: string
-        type: array
-    type: object
-  commonApis.SheetsData:
-    properties:
-      sheetId:
+      tool:
         type: string
-      sheetNumber:
+      toolName:
         type: string
     type: object
   commonApis.StoreAddress:
@@ -152,7 +121,9 @@ definitions:
       mobileNumber:
         $ref: '#/definitions/commonApis.MobileNumber'
       permissions:
-        $ref: '#/definitions/commonApis.Permissions'
+        items:
+          $ref: '#/definitions/commonApis.Permissions'
+        type: array
       pinNumber:
         type: string
       role:
@@ -163,23 +134,6 @@ definitions:
         items:
           $ref: '#/definitions/commonApis.Stores'
         type: array
-    type: object
-  commonApis.TabListingRes:
-    properties:
-      email:
-        type: string
-      firstName:
-        type: string
-      firstStoreName:
-        type: string
-      id:
-        type: string
-      lastName:
-        type: string
-      mobileNumber:
-        $ref: '#/definitions/commonApis.MobileNumber'
-      numbOfStores:
-        type: integer
     type: object
   customerAuth.AddStoreReqDto:
     properties:
@@ -207,15 +161,6 @@ definitions:
         type: string
       zipCode:
         type: string
-    type: object
-  customerAuth.CalculatorPermissions:
-    properties:
-      calculator:
-        type: string
-      sheets:
-        items:
-          $ref: '#/definitions/customerAuth.SheetsData'
-        type: array
     type: object
   customerAuth.ChangeCustomerPasswordReqDto:
     properties:
@@ -266,7 +211,9 @@ definitions:
       mobileNumber:
         $ref: '#/definitions/customerAuth.MobileNumber'
       permissions:
-        $ref: '#/definitions/customerAuth.Permissions'
+        items:
+          $ref: '#/definitions/customerAuth.Permissions'
+        type: array
       pinNumber:
         type: string
       role:
@@ -337,18 +284,14 @@ definitions:
     type: object
   customerAuth.Permissions:
     properties:
-      calculator:
-        items:
-          $ref: '#/definitions/customerAuth.CalculatorPermissions'
-        type: array
-      incidentReport:
+      permissions:
         items:
           type: string
         type: array
-      sales:
-        items:
-          type: string
-        type: array
+      tool:
+        type: string
+      toolName:
+        type: string
     type: object
   customerAuth.ResendOtpReqDto:
     properties:
@@ -362,13 +305,6 @@ definitions:
       email:
         type: string
       newPassword:
-        type: string
-    type: object
-  customerAuth.SheetsData:
-    properties:
-      sheetId:
-        type: string
-      sheetNumber:
         type: string
     type: object
   customerAuth.SignupVerifyOtpReqDto:
@@ -454,22 +390,6 @@ definitions:
       otp:
         type: string
     type: object
-  dealer.AcceptRejectInvitationReqDto:
-    properties:
-      requestId:
-        type: string
-      role:
-        type: string
-      status:
-        type: string
-    type: object
-  dealer.AcceptRejectInvitationResDto:
-    properties:
-      message:
-        type: string
-      status:
-        type: boolean
-    type: object
   dealer.Address:
     properties:
       address:
@@ -483,38 +403,16 @@ definitions:
       zipCode:
         type: string
     type: object
-  dealer.AllPermissions:
+  dealer.AllPermission:
     properties:
-      calculator:
-        items:
-          $ref: '#/definitions/dealer.CalculatorData'
-        type: array
-      incidentReport:
+      permissions:
         items:
           type: string
         type: array
-      sales:
-        items:
-          type: string
-        type: array
-    type: object
-  dealer.CalculatorData:
-    properties:
-      calculator:
+      tool:
         type: string
-      sheets:
-        items:
-          $ref: '#/definitions/dealer.SheetsData'
-        type: array
-    type: object
-  dealer.CalculatorPermissions:
-    properties:
-      calculator:
+      toolName:
         type: string
-      sheets:
-        items:
-          $ref: '#/definitions/dealer.SheetsData'
-        type: array
     type: object
   dealer.Dealer:
     properties:
@@ -573,15 +471,6 @@ definitions:
         type: integer
       totalPages:
         type: integer
-    type: object
-  dealer.District:
-    properties:
-      id:
-        type: string
-      storeIds:
-        items:
-          type: string
-        type: array
     type: object
   dealer.DistrictManagerRes:
     properties:
@@ -724,35 +613,20 @@ definitions:
       number:
         type: string
     type: object
-  dealer.Permissions:
-    properties:
-      calculator:
-        items:
-          $ref: '#/definitions/dealer.CalculatorPermissions'
-        type: array
-      incidentReport:
-        items:
-          type: string
-        type: array
-      sales:
-        items:
-          type: string
-        type: array
-    type: object
   dealer.PermissionsResponse:
     properties:
       allPermissions:
-        $ref: '#/definitions/dealer.AllPermissions'
+        items:
+          $ref: '#/definitions/dealer.AllPermission'
+        type: array
       defaultPermissions:
-        $ref: '#/definitions/dealer.AllPermissions'
+        items:
+          $ref: '#/definitions/dealer.AllPermission'
+        type: array
     type: object
   dealer.SendEmailDealerReqDto:
     properties:
       email:
-        type: string
-      isSendLoginCreds:
-        type: boolean
-      role:
         type: string
     type: object
   dealer.SendEmailDealerResDto:
@@ -762,36 +636,6 @@ definitions:
       status:
         type: boolean
       url:
-        type: string
-    type: object
-  dealer.SendEmailUserReqDto:
-    properties:
-      contactNumber:
-        type: string
-      districts:
-        items:
-          $ref: '#/definitions/dealer.District'
-        type: array
-      email:
-        type: string
-      firstName:
-        type: string
-      lastName:
-        type: string
-      permissions:
-        $ref: '#/definitions/dealer.Permissions'
-      role:
-        type: string
-      storeIds:
-        items:
-          type: string
-        type: array
-    type: object
-  dealer.SheetsData:
-    properties:
-      sheetId:
-        type: string
-      sheetNumber:
         type: string
     type: object
   dealer.Stores:
@@ -913,15 +757,6 @@ definitions:
       name:
         type: string
     type: object
-  district.DistrictManagersRes:
-    properties:
-      firstName:
-        type: string
-      id:
-        type: string
-      lastName:
-        type: string
-    type: object
   district.EditDistrictReqDto:
     properties:
       districtid:
@@ -931,17 +766,6 @@ definitions:
     type: object
   district.EditDistrictResDto:
     properties:
-      message:
-        type: string
-      status:
-        type: boolean
-    type: object
-  district.GetDistrictManagersRes:
-    properties:
-      data:
-        items:
-          $ref: '#/definitions/district.DistrictManagersRes'
-        type: array
       message:
         type: string
       status:
@@ -2317,6 +2141,10 @@ definitions:
         type: string
       email:
         type: string
+      isSendLoginCreds:
+        type: boolean
+      isSendRegistrationLink:
+        type: boolean
       masterAgentId:
         type: string
       newDealer:
@@ -2400,12 +2228,41 @@ definitions:
       status:
         type: boolean
     type: object
+  store.EmailAlreadyExistsReq:
+    properties:
+      email:
+        type: string
+      role:
+        type: string
+    type: object
+  store.EmailAlreadyExistsRes:
+    properties:
+      email:
+        type: string
+      firstName:
+        type: string
+      id:
+        type: string
+      lastName:
+        type: string
+    type: object
   store.GetDealersRes:
     properties:
       data:
         items:
           $ref: '#/definitions/store.DealersRes'
         type: array
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  store.GetEmailAlreadyExistsRes:
+    properties:
+      data:
+        $ref: '#/definitions/store.EmailAlreadyExistsRes'
+      isExist:
+        type: boolean
       message:
         type: string
       status:
@@ -2446,23 +2303,6 @@ definitions:
       name:
         type: string
     type: object
-  store.Managers:
-    properties:
-      email:
-        type: string
-      firstName:
-        type: string
-      firstStoreName:
-        type: string
-      id:
-        type: string
-      lastName:
-        type: string
-      mobileNumber:
-        $ref: '#/definitions/store.MobileNumber'
-      numbOfStores:
-        type: integer
-    type: object
   store.MasterAgent:
     properties:
       firstName:
@@ -2472,13 +2312,6 @@ definitions:
       isRegistered:
         type: boolean
       lastName:
-        type: string
-    type: object
-  store.MobileNumber:
-    properties:
-      dialCode:
-        type: string
-      number:
         type: string
     type: object
   store.NewDealer:
@@ -2494,14 +2327,20 @@ definitions:
     type: object
   store.NewMasterAgent:
     properties:
-      contactNumber:
+      address:
+        type: string
+      domain:
         type: string
       email:
         type: string
       firstName:
         type: string
+      landLine:
+        type: string
       lastName:
         type: string
+      whatsapp:
+        $ref: '#/definitions/store.Whatsapp'
     type: object
   store.StoreDetailRes:
     properties:
@@ -2513,10 +2352,6 @@ definitions:
         type: string
       dealer:
         $ref: '#/definitions/store.Dealer'
-      districtManagers:
-        items:
-          $ref: '#/definitions/store.Managers'
-        type: array
       email:
         type: string
       id:
@@ -2527,22 +2362,6 @@ definitions:
         type: array
       masterAgent:
         $ref: '#/definitions/store.MasterAgent'
-      operations:
-        items:
-          $ref: '#/definitions/store.Managers'
-        type: array
-      storeAssistantManagers:
-        items:
-          $ref: '#/definitions/store.Managers'
-        type: array
-      storeAssociates:
-        items:
-          $ref: '#/definitions/store.Managers'
-        type: array
-      storeManagers:
-        items:
-          $ref: '#/definitions/store.Managers'
-        type: array
       storePhoneNumber:
         type: string
       tspId:
@@ -2573,6 +2392,13 @@ definitions:
         type: integer
       totalPages:
         type: integer
+    type: object
+  store.Whatsapp:
+    properties:
+      dialCode:
+        type: string
+      number:
+        type: string
     type: object
   tbvAssistant_dto_admin_incidents.GetIncidentsPaginationRes:
     properties:
@@ -2927,37 +2753,6 @@ info:
   title: TBV Assistant
   version: 0.0.1
 paths:
-  /admin/dealer/get-all-listings:
-    get:
-      consumes:
-      - application/json
-      description: Fetch listings
-      parameters:
-      - description: roleId
-        in: query
-        name: roleId
-        required: true
-        type: string
-      - description: role
-        in: query
-        name: role
-        required: true
-        type: string
-      - description: listingType
-        in: query
-        name: listingType
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/commonApis.GetTabListingRes'
-      summary: Fetch listings
-      tags:
-      - customer
   /admin/dealer/get-dealer-detail:
     get:
       consumes:
@@ -3851,6 +3646,28 @@ paths:
       summary: Fetch incidents
       tags:
       - admin
+  /admin/stores/get-email-already-exist:
+    post:
+      consumes:
+      - application/json
+      description: Fetch dealers
+      parameters:
+      - description: add store
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/store.EmailAlreadyExistsReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/store.GetEmailAlreadyExistsRes'
+      summary: Fetch dealers
+      tags:
+      - admin
   /admin/stores/get-unused-dealers-masterAgents:
     get:
       consumes:
@@ -4529,33 +4346,6 @@ paths:
       summary: Verify OTP for signup
       tags:
       - customer authorization
-  /customerAdmin/common/acceptOrRejectRequest:
-    post:
-      consumes:
-      - application/json
-      description: accept or reject request
-      parameters:
-      - description: Authentication header
-        in: header
-        name: Authorization
-        required: true
-        type: string
-      - description: Update data of Incident
-        in: body
-        name: admin
-        required: true
-        schema:
-          $ref: '#/definitions/dealer.AcceptRejectInvitationReqDto'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/dealer.AcceptRejectInvitationResDto'
-      summary: accept or reject request
-      tags:
-      - commonApis
   /customerAdmin/common/delete-user:
     delete:
       consumes:
@@ -4799,33 +4589,6 @@ paths:
       summary: Fetch listing detail
       tags:
       - commonApis
-  /customerAdmin/common/send-email-link:
-    post:
-      consumes:
-      - multipart/form-data
-      description: send Email link
-      parameters:
-      - description: Authentication header
-        in: header
-        name: Authorization
-        required: true
-        type: string
-      - description: dealer
-        in: body
-        name: admin
-        required: true
-        schema:
-          $ref: '#/definitions/dealer.SendEmailUserReqDto'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/dealer.SendEmailDealerResDto'
-      summary: send Email link
-      tags:
-      - commonApis
   /customerAdmin/common/send-email-link-md:
     post:
       consumes:
@@ -4926,30 +4689,6 @@ paths:
       summary: Fetch district detail
       tags:
       - admin
-  /customerAdmin/districts/get-unused-district-managers:
-    get:
-      consumes:
-      - application/json
-      description: Fetch stores
-      parameters:
-      - description: roleId
-        in: query
-        name: roleId
-        type: string
-      - description: search
-        in: query
-        name: search
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/district.GetDistrictManagersRes'
-      summary: Fetch stores
-      tags:
-      - district
   /customerAdmin/districts/get-unused-stores:
     get:
       consumes:

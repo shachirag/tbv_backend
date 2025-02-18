@@ -350,8 +350,8 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		SalesRes:    []sales.GetSalesRes{},
 	}
 
-	permissions := getUserPermissions(user.Permissions.Sales)
-	now := time.Now().UTC()
+	// permissions := getUserPermissions(user.Permissions.Sales)
+	// now := time.Now().UTC()
 	for cursor.Next(ctx) {
 		var salesData entity.SalesEntity
 		err := cursor.Decode(&salesData)
@@ -362,29 +362,29 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 			})
 		}
 
-		isEdit := permissions["isEdit"]
-		isDelete := permissions["isDelete"]
+		// isEdit := permissions["isEdit"]
+		// isDelete := permissions["isDelete"]
 
-		if middlewareData.Role == "storeAssociate" && salesData.User.Id != middlewareData.Id {
-			isEdit = false
-			isDelete = false
-		}
+		// if middlewareData.Role == "storeAssociate" && salesData.User.Id != middlewareData.Id {
+		// 	isEdit = false
+		// 	isDelete = false
+		// }
 
-		if middlewareData.Role != "storeAssociate" {
-			if isEdit && contains(user.Permissions.Sales, "updateWithIn24Hours") {
-				duration := now.Sub(salesData.CreatedAt)
-				if duration.Hours() > 24 {
-					isEdit = false
-				}
-			}
+		// if middlewareData.Role != "storeAssociate" {
+		// 	if isEdit && contains(user.Permissions.Sales, "updateWithIn24Hours") {
+		// 		duration := now.Sub(salesData.CreatedAt)
+		// 		if duration.Hours() > 24 {
+		// 			isEdit = false
+		// 		}
+		// 	}
 
-			if isDelete && contains(user.Permissions.Sales, "deleteWithIn24Hours") {
-				duration := now.Sub(salesData.CreatedAt)
-				if duration.Hours() > 24 {
-					isDelete = false
-				}
-			}
-		}
+			// if isDelete && contains(user.Permissions.Sales, "deleteWithIn24Hours") {
+			// 	duration := now.Sub(salesData.CreatedAt)
+			// 	if duration.Hours() > 24 {
+			// 		isDelete = false
+			// 	}
+			// }
+		// }
 
 		salesRes := sales.GetSalesRes{
 			Id:            salesData.Id,
@@ -397,11 +397,11 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 			},
 			RepName:      salesData.User.FirstName + " " + salesData.User.LastName,
 			RepId:        "",
-			IsEdit:       isEdit,
-			IsAdd:        permissions["isAdd"],
-			IsView:       permissions["isView"],
-			IsDelete:     isDelete,
-			IsExport:     permissions["isExport"],
+			// IsEdit:       isEdit,
+			// IsAdd:        permissions["isAdd"],
+			// IsView:       permissions["isView"],
+			// IsDelete:     isDelete,
+			// IsExport:     permissions["isExport"],
 			DateTime:     salesData.DisplayedDate,
 			Number:       salesData.Number,
 			ModelSku:     salesData.ModelSku.CommonName,

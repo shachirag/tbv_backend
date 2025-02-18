@@ -20,12 +20,16 @@ type VeryUserEntity struct {
 	StoreAssociate        *StoreAssociateRoleEntity        `json:"storeAssociate,omitempty" bson:"storeAssociate,omitempty"`
 	Operation             *OperationRoleEntity             `json:"operation,omitempty" bson:"operation,omitempty"`
 	Admin                 *AdminRoleEntity                 `json:"admin,omitempty" bson:"admin,omitempty"`
-	Stores                *[]primitive.ObjectID            `json:"stores,omitempty" bson:"stores,omitempty"`
-	DistrictStores        *[]DistrictStores                `json:"districtStores,omitempty" bson:"districtStores,omitempty"`
-	Permissions           *Permissions                     `json:"permissions,omitempty" bson:"permissions,omitempty"`
+	Permissions           *[]PermissionsData               `json:"permissions,omitempty" bson:"permissions,omitempty"`
 	MasterAgentRep        *[]MasterAgentRep                `json:"masterAgentRep,omitempty" bson:"masterAgentRep,omitempty"`
 	CreatedAt             time.Time                        `json:"createdAt" bson:"createdAt"`
 	UpdatedAt             time.Time                        `json:"updatedAt" bson:"updatedAt"`
+}
+
+type PermissionsData struct {
+	ToolName    string   `json:"toolName" bson:"toolName"`
+	Tool        string   `json:"tool" bson:"tool"`
+	Permissions []string `json:"permissions" bson:"permissions"`
 }
 
 type Login struct {
@@ -51,75 +55,81 @@ type RegistrationAcceptedBy struct {
 }
 
 type DistrictManagerRoleEntity struct {
-	FirstName      string       `json:"firstName" bson:"firstName"`
-	LastName       string       `json:"lastName" bson:"lastName"`
-	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
-	Image          string       `json:"image" bson:"image"`
-	Address        Address      `json:"address" bson:"address"`
-	Email          string       `json:"email" bson:"email"`
-	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
-	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
+	FirstName      string               `json:"firstName" bson:"firstName"`
+	LastName       string               `json:"lastName" bson:"lastName"`
+	PinNumber      *string              `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber   MobileNumber         `json:"mobileNumber" bson:"mobileNumber"`
+	Image          string               `json:"image" bson:"image"`
+	Stores         []primitive.ObjectID `json:"stores" bson:"stores"`
+	Address        Address              `json:"address" bson:"address"`
+	Email          string               `json:"email" bson:"email"`
+	ContactEmails  []string             `json:"contactEmails" bson:"contactEmails"`
+	ContactNumbers []string             `json:"contactNumbers" bson:"contactNumbers"`
 }
 
 type StoreManagerRoleEntity struct {
-	FirstName      string       `json:"firstName" bson:"firstName"`
-	LastName       string       `json:"lastName" bson:"lastName"`
-	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
-	Image          string       `json:"image" bson:"image"`
-	Email          string       `json:"email" bson:"email"`
-	Address        Address      `json:"address" bson:"address"`
-	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
-	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
+	FirstName      string               `json:"firstName" bson:"firstName"`
+	LastName       string               `json:"lastName" bson:"lastName"`
+	PinNumber      *string              `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber   MobileNumber         `json:"mobileNumber" bson:"mobileNumber"`
+	Image          string               `json:"image" bson:"image"`
+	Stores         []primitive.ObjectID `json:"stores" bson:"stores"`
+	Email          string               `json:"email" bson:"email"`
+	Address        Address              `json:"address" bson:"address"`
+	ContactEmails  []string             `json:"contactEmails" bson:"contactEmails"`
+	ContactNumbers []string             `json:"contactNumbers" bson:"contactNumbers"`
 }
 
 type StoreAssistantManagerRoleEntity struct {
-	FirstName      string       `json:"firstName" bson:"firstName"`
-	LastName       string       `json:"lastName" bson:"lastName"`
-	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
-	Image          string       `json:"image" bson:"image"`
-	Email          string       `json:"email" bson:"email"`
-	Address        Address      `json:"address" bson:"address"`
-	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
-	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
+	FirstName      string               `json:"firstName" bson:"firstName"`
+	LastName       string               `json:"lastName" bson:"lastName"`
+	PinNumber      *string              `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber   MobileNumber         `json:"mobileNumber" bson:"mobileNumber"`
+	Image          string               `json:"image" bson:"image"`
+	Stores         []primitive.ObjectID `json:"stores" bson:"stores"`
+	Email          string               `json:"email" bson:"email"`
+	Address        Address              `json:"address" bson:"address"`
+	ContactEmails  []string             `json:"contactEmails" bson:"contactEmails"`
+	ContactNumbers []string             `json:"contactNumbers" bson:"contactNumbers"`
 }
 
 type StoreAssociateRoleEntity struct {
-	FirstName      string       `json:"firstName" bson:"firstName"`
-	LastName       string       `json:"lastName" bson:"lastName"`
-	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
-	Image          string       `json:"image" bson:"image"`
-	Email          string       `json:"email" bson:"email"`
-	Address        Address      `json:"address" bson:"address"`
-	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
-	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
+	FirstName      string               `json:"firstName" bson:"firstName"`
+	LastName       string               `json:"lastName" bson:"lastName"`
+	PinNumber      *string              `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber   MobileNumber         `json:"mobileNumber" bson:"mobileNumber"`
+	Image          string               `json:"image" bson:"image"`
+	Email          string               `json:"email" bson:"email"`
+	Stores         []primitive.ObjectID `json:"stores" bson:"stores"`
+	Address        Address              `json:"address" bson:"address"`
+	ContactEmails  []string             `json:"contactEmails" bson:"contactEmails"`
+	ContactNumbers []string             `json:"contactNumbers" bson:"contactNumbers"`
 }
 
 type OperationRoleEntity struct {
-	FirstName      string       `json:"firstName" bson:"firstName"`
-	LastName       string       `json:"lastName" bson:"lastName"`
-	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
-	Image          string       `json:"image" bson:"image"`
-	Email          string       `json:"email" bson:"email"`
-	Address        Address      `json:"address" bson:"address"`
-	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
-	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
+	FirstName      string               `json:"firstName" bson:"firstName"`
+	LastName       string               `json:"lastName" bson:"lastName"`
+	PinNumber      *string              `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber   MobileNumber         `json:"mobileNumber" bson:"mobileNumber"`
+	Image          string               `json:"image" bson:"image"`
+	Stores         []primitive.ObjectID `json:"stores" bson:"stores"`
+	Email          string               `json:"email" bson:"email"`
+	Address        Address              `json:"address" bson:"address"`
+	ContactEmails  []string             `json:"contactEmails" bson:"contactEmails"`
+	ContactNumbers []string             `json:"contactNumbers" bson:"contactNumbers"`
 }
 
 type DealerRoleEntity struct {
-	FirstName      string       `json:"firstName" bson:"firstName"`
-	LastName       string       `json:"lastName" bson:"lastName"`
-	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
-	Email          string       `json:"email" bson:"email"`
-	Image          string       `json:"image" bson:"image"`
-	Address        Address      `json:"address" bson:"address"`
-	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
-	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
+	FirstName      string               `json:"firstName" bson:"firstName"`
+	LastName       string               `json:"lastName" bson:"lastName"`
+	PinNumber      *string              `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber   MobileNumber         `json:"mobileNumber" bson:"mobileNumber"`
+	Email          string               `json:"email" bson:"email"`
+	Stores         []primitive.ObjectID `json:"stores" bson:"stores"`
+	Image          string               `json:"image" bson:"image"`
+	Address        Address              `json:"address" bson:"address"`
+	ContactEmails  []string             `json:"contactEmails" bson:"contactEmails"`
+	ContactNumbers []string             `json:"contactNumbers" bson:"contactNumbers"`
 }
 
 type AdminRoleEntity struct {
@@ -135,14 +145,16 @@ type MobileNumber struct {
 }
 
 type MasterAgentRoleEntity struct {
-	FirstName      string       `json:"firstName" bson:"firstName"`
-	LastName       string       `json:"lastName" bson:"lastName"`
-	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
-	Landline       string       `json:"landline" bson:"landline"`
-	Email          string       `json:"email" bson:"email"`
-	Image          string       `json:"image" bson:"image"`
-	Address        Address      `json:"address" bson:"address"`
-	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
-	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
+	FirstName      string               `json:"firstName" bson:"firstName"`
+	LastName       string               `json:"lastName" bson:"lastName"`
+	PinNumber      *string              `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber   MobileNumber         `json:"mobileNumber" bson:"mobileNumber"`
+	Landline       string               `json:"landline" bson:"landline"`
+	Stores         []primitive.ObjectID `json:"stores" bson:"stores"`
+	Domain         string               `json:"domain" bson:"domain"`
+	Email          string               `json:"email" bson:"email"`
+	Image          string               `json:"image" bson:"image"`
+	Address        Address              `json:"address" bson:"address"`
+	ContactEmails  *[]string            `json:"contactEmails,omitempty" bson:"contactEmails,omitempty"`
+	ContactNumbers *[]string            `json:"contactNumbers,omitempty" bson:"contactNumbers,omitempty"`
 }

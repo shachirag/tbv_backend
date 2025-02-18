@@ -67,6 +67,14 @@ func SendLoginCredsToMasterAgent(c *fiber.Ctx) error {
 		})
 	}
 
+	sendErr := utils.SendInvitationUrlEmail(data.Email, string(hashedPassword))
+	if sendErr != nil {
+		return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
+			Status:  false,
+			Message: "Internal server error, while sending email: " + sendErr.Error(),
+		})
+	}
+
 	return c.Status(200).JSON(masterAgent.AddMasterAgentRepResDto{
 		Status:  true,
 		Message: "Master Agent representative added successfully.",

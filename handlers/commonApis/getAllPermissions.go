@@ -1,10 +1,11 @@
 package commonApis
 
 import (
+	"context"
 	"tbvAssistant/database"
 	dealer "tbvAssistant/dto/admin/dealer"
-
 	"tbvAssistant/entity"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -19,9 +20,12 @@ import (
 // @Success 200 {object} dealer.GetPermissionsResDto
 // @Router /customerAdmin/common/get-permissions [get]
 func FetchPermissions(c *fiber.Ctx) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
 	role := c.Query("role", "")
 
-	var permissionsData entity.PermissionsMisc
+	var permissionsData entity.PermissionMiscEntity
 	miscColl := database.GetCollection("misc")
 	err := miscColl.FindOne(ctx, bson.M{"_id": "permissions"}).Decode(&permissionsData)
 	if err != nil {
@@ -40,27 +44,27 @@ func FetchPermissions(c *fiber.Ctx) error {
 	})
 }
 
-func mapPermissionsToResponse(role string, permissionsData entity.PermissionsMisc) dealer.PermissionsResponse {
+func mapPermissionsToResponse(role string, permissionsData entity.PermissionMiscEntity) dealer.PermissionsResponse {
 	allPermissions := convertPermissions(permissionsData.Permissions)
 
-	var defaultPermissions dealer.AllPermissions
+	var defaultPermissions []dealer.AllPermission
 	switch role {
 	case "dealer":
-		defaultPermissions = convertDefaultPermissions(*permissionsData.DealerDefaultPermissions)
+		defaultPermissions = convertDefaultPermissions(permissionsData.DealerDefaultPermissions)
 	case "masterAgent":
-		defaultPermissions = convertDefaultPermissions(*permissionsData.MasterAgentDefaultPermissions)
+		defaultPermissions = convertDefaultPermissions(permissionsData.MasterAgentDefaultPermissions)
 	case "districtManager":
-		defaultPermissions = convertDefaultPermissions(*permissionsData.DistrictManagerDefaultPermissions)
+		defaultPermissions = convertDefaultPermissions(permissionsData.DistrictManagerDefaultPermissions)
 	case "storeManager":
-		defaultPermissions = convertDefaultPermissions(*permissionsData.StoreManagerDefaultPermissions)
-	case "storeAssociateManager":
-		defaultPermissions = convertDefaultPermissions(*permissionsData.StoreAssociateManagerDefaultPermissions)
+		defaultPermissions = convertDefaultPermissions(permissionsData.StoreManagerDefaultPermissions)
+	case "storeAssistantManager":
+		defaultPermissions = convertDefaultPermissions(permissionsData.StoreAssociateManagerDefaultPermissions)
 	case "storeAssociate":
-		defaultPermissions = convertDefaultPermissions(*permissionsData.StoreAssociateDefaultPermissions)
+		defaultPermissions = convertDefaultPermissions(permissionsData.StoreAssociateDefaultPermissions)
 	case "operation":
-		defaultPermissions = convertDefaultPermissions(*permissionsData.OperationsDefaultPermissions)
+		defaultPermissions = convertDefaultPermissions(permissionsData.OperationsDefaultPermissions)
 	default:
-		defaultPermissions = dealer.AllPermissions{}
+		defaultPermissions = []dealer.AllPermission{}
 	}
 
 	return dealer.PermissionsResponse{
@@ -69,54 +73,30 @@ func mapPermissionsToResponse(role string, permissionsData entity.PermissionsMis
 	}
 }
 
-func convertPermissions(permissions entity.AllPermissions) dealer.AllPermissions {
-
-	var calculatorPermissions []dealer.CalculatorData
-	for _, permission := range permissions.Calculator {
-		calculatorPermissions = append(calculatorPermissions, dealer.CalculatorData{
-			Calculator: permission.Calculator,
-			Sheets:     mapSheetsDataDetailRes(permission.Sheets),
+func convertPermissions(permissions []entity.AllPermission) []dealer.AllPermission {
+	var converted []dealer.AllPermission
+	for _, perm := range permissions {
+		converted = append(converted, dealer.AllPermission{
+			ToolName:    perm.ToolName,
+			Tool:        perm.Tool,
+			Permissions: perm.Permissions,
 		})
 	}
-
-	convertedPermissions := dealer.AllPermissions{
-		Calculator:     calculatorPermissions,
-		IncidentReport: permissions.IncidentReports,
-		Sales:          permissions.Sales,
-	}
-
-	return convertedPermissions
+	return converted
 }
 
-func mapSheetsDataDetailRes(input *[]entity.SheetsData) *[]dealer.SheetsData {
-	if input == nil {
+func convertDefaultPermissions(permissions *[]entity.AllPermission) []dealer.AllPermission {
+	if permissions == nil {
 		return nil
 	}
 
-	result := make([]dealer.SheetsData, len(*input))
-	for i, sheet := range *input {
-		result[i] = dealer.SheetsData{
-			SheetNumber: sheet.SheetNumber,
-			SheetId:     sheet.SheetId,
-		}
-	}
-	return &result
-}
-
-func convertDefaultPermissions(permissions entity.AllPermissions) dealer.AllPermissions {
-
-	var calculatorPermissions []dealer.CalculatorData
-	for _, permission := range permissions.Calculator {
-		calculatorPermissions = append(calculatorPermissions, dealer.CalculatorData{
-			Calculator: permission.Calculator,
-			Sheets:     mapSheetsDataDetailRes(permission.Sheets),
+	var converted []dealer.AllPermission
+	for _, perm := range *permissions {
+		converted = append(converted, dealer.AllPermission{
+			ToolName:    perm.ToolName,
+			Tool:        perm.Tool,
+			Permissions: perm.Permissions,
 		})
 	}
-
-	convertedPermissions := dealer.AllPermissions{
-		IncidentReport: permissions.IncidentReports,
-		Sales:          permissions.Sales,
-		Calculator:     calculatorPermissions,
-	}
-	return convertedPermissions
+	return converted
 }

@@ -3,7 +3,6 @@ package auth
 import (
 	"context"
 	"errors"
-	"fmt"
 	"os"
 	"tbvAssistant/database"
 	customerAuth "tbvAssistant/dto/customer/auth"
@@ -266,53 +265,15 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 			"status.isDeleted":     false,
 			"status.isBlocked":     false,
 		}
-	case "masterAgent":
-		userFilter = bson.M{
-			"masterAgent.contactEmails": storeEmail,
-			"status.isDeleted":          false,
-			"status.isBlocked":          false,
-		}
-	case "districtManager":
-		userFilter = bson.M{
-			"districtManager.contactEmails": storeEmail,
-			"status.isDeleted":              false,
-			"status.isBlocked":              false,
-		}
-	case "storeManager":
-		userFilter = bson.M{
-			"storeManager.contactEmails": storeEmail,
-			"status.isDeleted":           false,
-			"status.isBlocked":           false,
-		}
-	case "storeAssistantManager":
-		userFilter = bson.M{
-			"storeAssistantManager.contactEmails": storeEmail,
-			"status.isDeleted":                    false,
-			"status.isBlocked":                    false,
-		}
-	case "storeAssociate":
-		userFilter = bson.M{
-			"storeAssociate.contactEmails": storeEmail,
-			"status.isDeleted":             false,
-			"status.isBlocked":             false,
-		}
-	case "operation":
-		userFilter = bson.M{
-			"operation.contactEmails": storeEmail,
-			"status.isDeleted":        false,
-			"status.isBlocked":        false,
-		}
-	default:
-		return nil, "", nil, errors.New("invalid role")
-	}
 
-	counts, err := userColl.CountDocuments(sessCtx, userFilter)
-	if err != nil {
-		return nil, "", nil, errors.New("failed to count users")
-	}
+		counts, err := userColl.CountDocuments(sessCtx, userFilter)
+		if err != nil {
+			return nil, "", nil, errors.New("failed to count users")
+		}
 
-	if counts <= 0 {
-		return nil, "", nil, errors.New("your %s is incorrect" + mainTspId.Hex())
+		if counts <= 0 {
+			return nil, "", nil, errors.New("your %s is incorrect" + mainTspId.Hex())
+		}
 	}
 
 	result := userColl.FindOne(sessCtx, userFilter)
@@ -328,21 +289,21 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 		return nil, "", nil, err
 	}
 
-	if data.Role != "dealer" && data.Role != "masterAgent" {
-		tspIdFound := false
-		if userData.Stores != nil {
-			for _, storeId := range *userData.Stores {
-				if storeId == mainTspId {
-					tspIdFound = true
-					break
-				}
-			}
-		}
+	// if data.Role != "dealer" && data.Role != "masterAgent" {
+	// 	tspIdFound := false
+	// 	if userData.Stores != nil {
+	// 		for _, storeId := range *userData.Stores {
+	// 			if storeId == mainTspId {
+	// 				tspIdFound = true
+	// 				break
+	// 			}
+	// 		}
+	// 	}
 
-		if !tspIdFound {
-			return nil, "", nil, fmt.Errorf("invalid tspId: The provided tspId does not match any of your assigned store IDs. Please check your tspId")
-		}
-	}
+	// 	if !tspIdFound {
+	// 		return nil, "", nil, fmt.Errorf("invalid tspId: The provided tspId does not match any of your assigned store IDs. Please check your tspId")
+	// 	}
+	// }
 
 	var customerEntity subEntity.VeryUserEntitySubEntity
 	registrationRequestStatus := "pending"
@@ -382,9 +343,9 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 			UpdatedAt: time.Now().UTC(),
 		}
 	case "masterAgent":
-		if !isMasterAgentEmailValid(data.Email, userData.MasterAgent) {
-			return nil, "", nil, errors.New("your email is incorrect")
-		}
+		// if !isMasterAgentEmailValid(data.Email, userData.MasterAgent) {
+		// 	return nil, "", nil, errors.New("your email is incorrect")
+		// }
 		landLine := ""
 		if data.LandLine != nil {
 			landLine = *data.LandLine
@@ -416,15 +377,15 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 					DialCode: data.MobileNumber.DialCode,
 					Number:   data.MobileNumber.Number,
 				},
-				ContactEmails:  []string{data.MobileNumber.DialCode + " " + data.MobileNumber.Number},
-				ContactNumbers: []string{data.Email},
+				// ContactEmails:  []string{data.MobileNumber.DialCode + " " + data.MobileNumber.Number},
+				// ContactNumbers: []string{data.Email},
 			},
 			UpdatedAt: time.Now().UTC(),
 		}
 	case "districtManager":
-		if !isDistrictManagerEmailValid(data.Email, userData.DistrictManager) {
-			return nil, "", nil, errors.New("your email is incorrect")
-		}
+		// if !isDistrictManagerEmailValid(data.Email, userData.DistrictManager) {
+		// 	return nil, "", nil, errors.New("your email is incorrect")
+		// }
 		customerEntity = subEntity.VeryUserEntitySubEntity{
 			Login: subEntity.Login{
 				Email:    data.Email,
@@ -450,15 +411,15 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 					DialCode: data.MobileNumber.DialCode,
 					Number:   data.MobileNumber.Number,
 				},
-				ContactEmails:  []string{data.MobileNumber.DialCode + " " + data.MobileNumber.Number},
-				ContactNumbers: []string{data.Email},
+				// ContactEmails:  []string{data.MobileNumber.DialCode + " " + data.MobileNumber.Number},
+				// ContactNumbers: []string{data.Email},
 			},
 			UpdatedAt: time.Now().UTC(),
 		}
 	case "storeManager":
-		if !isStoreManagerEmailValid(data.Email, userData.StoreManager) {
-			return nil, "", nil, errors.New("your email is incorrect")
-		}
+		// if !isStoreManagerEmailValid(data.Email, userData.StoreManager) {
+		// 	return nil, "", nil, errors.New("your email is incorrect")
+		// }
 		customerEntity = subEntity.VeryUserEntitySubEntity{
 			Login: subEntity.Login{
 				Email:    data.Email,
@@ -484,15 +445,15 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 					DialCode: data.MobileNumber.DialCode,
 					Number:   data.MobileNumber.Number,
 				},
-				ContactEmails:  []string{data.MobileNumber.DialCode + " " + data.MobileNumber.Number},
-				ContactNumbers: []string{data.Email},
+				// ContactEmails:  []string{data.MobileNumber.DialCode + " " + data.MobileNumber.Number},
+				// ContactNumbers: []string{data.Email},
 			},
 			UpdatedAt: time.Now().UTC(),
 		}
 	case "storeAssistantManager":
-		if !isStoreAssistantManagerEmailValid(data.Email, userData.StoreAssistantManager) {
-			return nil, "", nil, errors.New("your email is incorrect")
-		}
+		// if !isStoreAssistantManagerEmailValid(data.Email, userData.StoreAssistantManager) {
+		// 	return nil, "", nil, errors.New("your email is incorrect")
+		// }
 		customerEntity = subEntity.VeryUserEntitySubEntity{
 			Login: subEntity.Login{
 				Email:    data.Email,
@@ -518,15 +479,15 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 					DialCode: data.MobileNumber.DialCode,
 					Number:   data.MobileNumber.Number,
 				},
-				ContactEmails:  []string{data.MobileNumber.DialCode + " " + data.MobileNumber.Number},
-				ContactNumbers: []string{data.Email},
+				// ContactEmails:  []string{data.MobileNumber.DialCode + " " + data.MobileNumber.Number},
+				// ContactNumbers: []string{data.Email},
 			},
 			UpdatedAt: time.Now().UTC(),
 		}
 	case "storeAssociate":
-		if !isStoreAssociateEmailValid(data.Email, userData.StoreAssociate) {
-			return nil, "", nil, errors.New("your email is incorrect")
-		}
+		// if !isStoreAssociateEmailValid(data.Email, userData.StoreAssociate) {
+		// 	return nil, "", nil, errors.New("your email is incorrect")
+		// }
 		customerEntity = subEntity.VeryUserEntitySubEntity{
 			Login: subEntity.Login{
 				Email:    data.Email,
@@ -552,8 +513,8 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 					DialCode: data.MobileNumber.DialCode,
 					Number:   data.MobileNumber.Number,
 				},
-				ContactEmails:  []string{data.MobileNumber.DialCode + " " + data.MobileNumber.Number},
-				ContactNumbers: []string{data.Email},
+				// ContactEmails:  []string{data.MobileNumber.DialCode + " " + data.MobileNumber.Number},
+				// ContactNumbers: []string{data.Email},
 			},
 			UpdatedAt: time.Now().UTC(),
 		}
@@ -601,12 +562,77 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 		"status.isBlocked": false,
 	}
 
-	_, err = userColl.UpdateOne(sessCtx, userUpdateFilter, bson.M{"$set": customerEntity}, options.Update().SetUpsert(true))
+	_, err := userColl.UpdateOne(sessCtx, userUpdateFilter, bson.M{"$set": customerEntity}, options.Update().SetUpsert(true))
 	if err != nil {
 		return nil, "", nil, err
 	}
 
 	return &userData.Id, userData.RoleShortName, userData.Status.Registration.RegistrationRequestStatus, nil
+}
+
+func isDealerEmailValid(email string, dealer *entity.DealerRoleEntity) bool {
+	for _, contactEmail := range dealer.ContactEmails {
+		if email == contactEmail {
+			return true
+		}
+	}
+	return false
+}
+
+func isDistrictManagerEmailValid(email string, districtManager *entity.DistrictManagerRoleEntity) bool {
+	for _, contactEmail := range districtManager.ContactEmails {
+		if email == contactEmail {
+			return true
+		}
+	}
+	return false
+}
+
+func isStoreManagerEmailValid(email string, storeManager *entity.StoreManagerRoleEntity) bool {
+	for _, contactEmail := range storeManager.ContactEmails {
+		if email == contactEmail {
+			return true
+		}
+	}
+	return false
+}
+
+func isStoreAssistantManagerEmailValid(email string, storeAssistantManager *entity.StoreAssistantManagerRoleEntity) bool {
+	for _, contactEmail := range storeAssistantManager.ContactEmails {
+		if email == contactEmail {
+			return true
+		}
+	}
+	return false
+}
+
+func isStoreAssociateEmailValid(email string, storeAssociate *entity.StoreAssociateRoleEntity) bool {
+	for _, contactEmail := range storeAssociate.ContactEmails {
+		if email == contactEmail {
+			return true
+		}
+	}
+	return false
+}
+
+func isOperationEmailValid(email string, operation *entity.OperationRoleEntity) bool {
+	for _, contactEmail := range operation.ContactEmails {
+		if email == contactEmail {
+			return true
+		}
+	}
+	return false
+}
+
+func isMasterAgentEmailValid(email string, masterAgent *entity.MasterAgentRoleEntity) bool {
+	if masterAgent.ContactEmails != nil {
+		for _, contactEmail := range *masterAgent.ContactEmails {
+			if email == contactEmail {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // func VerifyOtpForSignup(c *fiber.Ctx) error {
@@ -1122,66 +1148,3 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 
 // 	return &userData.Id, userData.RoleShortName, userData.Status.Registration.RegistrationRequestStatus, nil
 // }
-
-func isDealerEmailValid(email string, dealer *entity.DealerRoleEntity) bool {
-	for _, contactEmail := range dealer.ContactEmails {
-		if email == contactEmail {
-			return true
-		}
-	}
-	return false
-}
-
-func isDistrictManagerEmailValid(email string, districtManager *entity.DistrictManagerRoleEntity) bool {
-	for _, contactEmail := range districtManager.ContactEmails {
-		if email == contactEmail {
-			return true
-		}
-	}
-	return false
-}
-
-func isStoreManagerEmailValid(email string, storeManager *entity.StoreManagerRoleEntity) bool {
-	for _, contactEmail := range storeManager.ContactEmails {
-		if email == contactEmail {
-			return true
-		}
-	}
-	return false
-}
-
-func isStoreAssistantManagerEmailValid(email string, storeAssistantManager *entity.StoreAssistantManagerRoleEntity) bool {
-	for _, contactEmail := range storeAssistantManager.ContactEmails {
-		if email == contactEmail {
-			return true
-		}
-	}
-	return false
-}
-
-func isStoreAssociateEmailValid(email string, storeAssociate *entity.StoreAssociateRoleEntity) bool {
-	for _, contactEmail := range storeAssociate.ContactEmails {
-		if email == contactEmail {
-			return true
-		}
-	}
-	return false
-}
-
-func isOperationEmailValid(email string, operation *entity.OperationRoleEntity) bool {
-	for _, contactEmail := range operation.ContactEmails {
-		if email == contactEmail {
-			return true
-		}
-	}
-	return false
-}
-
-func isMasterAgentEmailValid(email string, masterAgent *entity.MasterAgentRoleEntity) bool {
-	for _, contactEmail := range masterAgent.ContactEmails {
-		if email == contactEmail {
-			return true
-		}
-	}
-	return false
-}
