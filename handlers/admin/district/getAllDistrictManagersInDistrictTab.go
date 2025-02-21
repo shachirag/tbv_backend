@@ -1,119 +1,104 @@
 package district
 
-// import (
-// 	"tbvAssistant/database"
-// 	"tbvAssistant/dto/admin/district"
-// 	"tbvAssistant/entity"
+import (
+	"tbvAssistant/database"
+	"tbvAssistant/dto/admin/district"
+	"tbvAssistant/entity"
 
-// 	"github.com/gofiber/fiber/v2"
-// 	"go.mongodb.org/mongo-driver/bson"
-// 	"go.mongodb.org/mongo-driver/bson/primitive"
-// )
+	"github.com/gofiber/fiber/v2"
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
+)
 
-// // @Summary Fetch stores
-// // @Description Fetch stores
-// // @Tags district
-// // @Accept application/json
-// // @Produce json
-// // @Param roleId query string false "roleId"
-// // @Param search query string false "search"
-// // @Success 200 {object} district.GetDistrictManagersRes
-// // @Router /customerAdmin/districts/get-unused-district-managers [get]
-// func FetchDistrictManagersInDistrictTab(c *fiber.Ctx) error {
-// 	storeColl := database.GetCollection("store")
+// @Summary Fetch stores
+// @Description Fetch stores
+// @Tags district
+// @Accept application/json
+// @Produce json
+// @Param roleId query string false "roleId"
+// @Param search query string false "search"
+// @Success 200 {object} district.GetDistrictManagersRes
+// @Router /customerAdmin/districts/get-unused-district-managers [get]
+func FetchDistrictManagersInDistrictTab(c *fiber.Ctx) error {
+	userColl := database.GetCollection("user")
 
-// 	roleId := c.Query("roleId", "")
-// 	// search := c.Query("search", "")
+	roleId := c.Query("roleId", "")
+	if roleId == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(district.GetDistrictManagersRes{
+			Status:  false,
+			Message: "roleId is required",
+		})
+	}
 
-// 	roleObjID, err := primitive.ObjectIDFromHex(roleId)
-// 	if err != nil {
-// 		return c.Status(fiber.StatusBadRequest).JSON(district.GetDistrictManagersRes{
-// 			Status:  false,
-// 			Message: "Invalid ID format",
-// 		})
-// 	}
+	roleObjID, err := primitive.ObjectIDFromHex(roleId)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(district.GetDistrictManagersRes{
+			Status:  false,
+			Message: "Invalid roleId format",
+		})
+	}
 
-// 	filter := bson.M{
-// 		"isDeleted": false,
-// 		"dealer.id": roleObjID,
-// 		"districtId": bson.M{
-// 			"$exists": false,
-// 		},
-// 	}
+	var user entity.VeryUserEntity
+	err = userColl.FindOne(ctx, bson.M{"_id": roleObjID}).Decode(&user)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(district.GetDistrictManagersRes{
+			Status:  false,
+			Message: "Failed to fetch user: " + err.Error(),
+		})
+	}
 
-// 	// if search != "" {
-// 	// 	filter["businessName"] = primitive.Regex{Pattern: search, Options: "i"}
-// 	// }
+	stores := []primitive.ObjectID{}
+	if user.Dealer != nil {
+		stores = user.Dealer.Stores
+	}
 
-// 	cursor, err := storeColl.Find(ctx, filter)
-// 	if err != nil {
-// 		return c.Status(fiber.StatusInternalServerError).JSON(district.GetDistrictManagersRes{
-// 			Status:  false,
-// 			Message: "Failed to fetch stores: " + err.Error(),
-// 		})
-// 	}
-// 	defer cursor.Close(ctx)
+	if len(stores) == 0 {
+		return c.Status(fiber.StatusOK).JSON(district.GetDistrictManagersRes{
+			Status:  true,
+			Message: "No stores associated with this roleId",
+		})
+	}
 
-// 	var stores []entity.VeryNewStoreEntity
-// 	if err = cursor.All(ctx, &stores); err != nil {
-// 		return c.Status(fiber.StatusInternalServerError).JSON(district.GetDistrictManagersRes{
-// 			Status:  false,
-// 			Message: "Failed to decode stores: " + err.Error(),
-// 		})
-// 	}
+	filter := bson.M{
+		"districtManager.stores": bson.M{"$in": stores},
+	}
 
-// 	// var districtManagerIds []primitive.ObjectID
-// 	// for _, store := range stores {
-// 	// 	if store.DistrictManagers != nil {
-// 	// 		districtManagerIds = append(districtManagerIds, *store.DistrictManagers...)
-// 	// 	}
-// 	// }
+	cursor, err := userColl.Find(ctx, filter)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(district.GetDistrictManagersRes{
+			Status:  false,
+			Message: "Failed to fetch district managers: " + err.Error(),
+		})
+	}
+	defer cursor.Close(ctx)
 
-// 	var districtManagers []district.DistrictManagersRes
-// 	if len(districtManagerIds) > 0 {
-// 		cur, err := database.GetCollection("user").Find(ctx, bson.M{"_id": bson.M{"$in": districtManagerIds}})
-// 		if err != nil {
-// 			return c.Status(fiber.StatusInternalServerError).JSON(district.GetDistrictManagersRes{
-// 				Status:  false,
-// 				Message: "Failed to fetch districtManagers: " + err.Error(),
-// 			})
-// 		}
-// 		defer cur.Close(ctx)
+	var districtManagers []district.DistrictManagersRes
+	for cursor.Next(ctx) {
+		var districtManager entity.VeryUserEntity
+		if err := cursor.Decode(&districtManager); err != nil {
+			return c.Status(fiber.StatusOK).JSON(district.GetDistrictManagersRes{
+				Status:  true,
+				Message: "failed to decode district managers",
+			})
+		}
 
-// 		var districtManagersData []entity.VeryUserEntity
-// 		if err = cur.All(ctx, &districtManagersData); err != nil {
-// 			return c.Status(fiber.StatusInternalServerError).JSON(district.GetDistrictManagersRes{
-// 				Status:  false,
-// 				Message: "Failed to decode districtanagers: " + err.Error(),
-// 			})
-// 		}
+		firstName := ""
+		lastName := ""
+		if districtManager.DistrictManager != nil {
+			firstName = districtManager.DistrictManager.FirstName
+			lastName = districtManager.DistrictManager.LastName
+		}
 
-// 		for _, districtManager := range districtManagersData {
-// 			firstName := ""
-// 			lastName := ""
-// 			if districtManager.Role == "districtManager" {
-// 				firstName = districtManager.DistrictManager.FirstName
-// 				lastName = districtManager.DistrictManager.LastName
-// 			}
-// 			districtManagers = append(districtManagers, district.DistrictManagersRes{
-// 				Id:        districtManager.Id,
-// 				FirstName: firstName,
-// 				LastName:  lastName,
-// 			})
-// 		}
-// 	}
+		districtManagers = append(districtManagers, district.DistrictManagersRes{
+			Id:        districtManager.Id,
+			FirstName: firstName,
+			LastName:  lastName,
+		})
+	}
 
-// 	if len(districtManagers) == 0 {
-// 		return c.Status(fiber.StatusOK).JSON(district.GetDistrictManagersRes{
-// 			Status:              true,
-// 			Message:             "No data found",
-// 			DistrictManagersRes: []district.DistrictManagersRes{},
-// 		})
-// 	}
-
-// 	return c.Status(fiber.StatusOK).JSON(district.GetDistrictManagersRes{
-// 		Status:              true,
-// 		Message:             "data fetched successfully",
-// 		DistrictManagersRes: districtManagers,
-// 	})
-// }
+	return c.Status(fiber.StatusOK).JSON(district.GetDistrictManagersRes{
+		Status:              true,
+		Message:             "Data fetched successfully",
+		DistrictManagersRes: districtManagers,
+	})
+}

@@ -482,6 +482,8 @@ definitions:
         type: string
       id:
         type: string
+      isRegistered:
+        type: boolean
       lastName:
         type: string
       mobileNumber:
@@ -757,6 +759,15 @@ definitions:
       name:
         type: string
     type: object
+  district.DistrictManagersRes:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      lastName:
+        type: string
+    type: object
   district.EditDistrictReqDto:
     properties:
       districtid:
@@ -766,6 +777,17 @@ definitions:
     type: object
   district.EditDistrictResDto:
     properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  district.GetDistrictManagersRes:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/district.DistrictManagersRes'
+        type: array
       message:
         type: string
       status:
@@ -2196,6 +2218,23 @@ definitions:
       lastName:
         type: string
     type: object
+  store.Districts:
+    properties:
+      email:
+        type: string
+      firstName:
+        type: string
+      firstStoreName:
+        type: string
+      id:
+        type: string
+      lastName:
+        type: string
+      mobileNumber:
+        $ref: '#/definitions/store.MobileNumber'
+      numbOfStores:
+        type: integer
+    type: object
   store.EditStoreReqDto:
     properties:
       businessAddress:
@@ -2314,6 +2353,13 @@ definitions:
       lastName:
         type: string
     type: object
+  store.MobileNumber:
+    properties:
+      dialCode:
+        type: string
+      number:
+        type: string
+    type: object
   store.NewDealer:
     properties:
       contactNumber:
@@ -2352,6 +2398,8 @@ definitions:
         type: string
       dealer:
         $ref: '#/definitions/store.Dealer'
+      districts:
+        $ref: '#/definitions/store.Districts'
       email:
         type: string
       id:
@@ -2815,6 +2863,32 @@ paths:
           schema:
             $ref: '#/definitions/dealer.GetDealersPaginationRes'
       summary: Fetch incidents
+      tags:
+      - admin
+  /admin/dealers/get-all-listings:
+    get:
+      consumes:
+      - application/json
+      description: Fetch dealer listings
+      parameters:
+      - description: dealerId
+        in: query
+        name: dealerId
+        required: true
+        type: string
+      - description: listingType
+        in: query
+        name: listingType
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dealer.GetDistrictManagerRes'
+      summary: Fetch dealer listings
       tags:
       - admin
   /admin/dealers/get-unused-district-and-stores:
@@ -3611,6 +3685,26 @@ paths:
           schema:
             $ref: '#/definitions/store.EditStoreResDto'
       summary: edit store
+      tags:
+      - admin
+  /admin/stores/get-all-districts:
+    get:
+      consumes:
+      - application/json
+      description: Fetch all districts with store names and user details resolved
+      parameters:
+      - description: storeId
+        in: query
+        name: storeId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/district.DistrictListingResDto'
+      summary: Fetch districts
       tags:
       - admin
   /admin/stores/get-all-stores:
@@ -4689,6 +4783,30 @@ paths:
       summary: Fetch district detail
       tags:
       - admin
+  /customerAdmin/districts/get-unused-district-managers:
+    get:
+      consumes:
+      - application/json
+      description: Fetch stores
+      parameters:
+      - description: roleId
+        in: query
+        name: roleId
+        type: string
+      - description: search
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/district.GetDistrictManagersRes'
+      summary: Fetch stores
+      tags:
+      - district
   /customerAdmin/districts/get-unused-stores:
     get:
       consumes:

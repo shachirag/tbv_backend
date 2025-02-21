@@ -21,9 +21,9 @@ import (
 // @Success 200 {object} commonApis.GetStoresRes
 // @Router /customerAdmin/common/get-unused-stores [get]
 func FetchStoresBasedOnRole(c *fiber.Ctx) error {
+	userColl := database.GetCollection("user")
 	storeColl := database.GetCollection("store")
 
-	role := c.Query("role", "")
 	roleId := c.Query("roleId", "")
 	search := c.Query("search", "")
 
@@ -31,36 +31,48 @@ func FetchStoresBasedOnRole(c *fiber.Ctx) error {
 	if err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(commonApis.GetStoresRes{
 			Status:  false,
-			Message: "Invalid ID format",
+			Message: "Invalid roleId format",
+		})
+	}
+
+	var user entity.VeryUserEntity
+	err = userColl.FindOne(ctx, bson.M{"_id": roleObjID}).Decode(&user)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(commonApis.GetStoresRes{
+			Status:  false,
+			Message: "User not found: " + err.Error(),
+		})
+	}
+
+	var storeIDs []primitive.ObjectID
+	if user.Dealer != nil {
+		storeIDs = user.Dealer.Stores
+	} else if user.MasterAgent != nil {
+		storeIDs = user.MasterAgent.Stores
+	} else if user.StoreManager != nil {
+		storeIDs = user.StoreManager.Stores
+	} else if user.StoreAssistantManager != nil {
+		storeIDs = user.StoreAssistantManager.Stores
+	} else if user.StoreAssociate != nil {
+		storeIDs = user.StoreAssociate.Stores
+	} else if user.Operation != nil {
+		storeIDs = user.Operation.Stores
+	}
+
+	if len(storeIDs) == 0 {
+		return c.Status(fiber.StatusOK).JSON(commonApis.GetStoresRes{
+			Status:    true,
+			Message:   "No stores associated with this user",
+			StoresRes: []commonApis.StoresRes{},
 		})
 	}
 
 	filter := bson.M{
-		"isDeleted": false,
+		"_id": bson.M{"$in": storeIDs},
 	}
 
 	if search != "" {
-		filter["businessName"] = primitive.Regex{Pattern: search, Options: "i"}
-	}
-
-	switch role {
-	case "dealer":
-		filter["dealer.id"] = roleObjID
-	case "masterAgent":
-		filter["masterAgent.id"] = roleObjID
-	case "storeManager":
-		filter["storeManagers"] = roleObjID
-	case "storeAssistantManager":
-		filter["storeAssistantManagers"] = roleObjID
-	case "storeAssosicate":
-		filter["storeAssosicates"] = roleObjID
-	case "operation":
-		filter["operation"] = roleObjID
-	default:
-		return c.Status(fiber.StatusBadRequest).JSON(commonApis.GetStoresRes{
-			Status:  false,
-			Message: "Invalid Role",
-		})
+		filter["businessName"] = bson.M{"$regex": search, "$options": "i"}
 	}
 
 	cursor, err := storeColl.Find(ctx, filter)
@@ -72,16 +84,15 @@ func FetchStoresBasedOnRole(c *fiber.Ctx) error {
 	}
 	defer cursor.Close(ctx)
 
-	var stores []entity.VeryNewStoreEntity
-	if err = cursor.All(ctx, &stores); err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(commonApis.GetStoresRes{
-			Status:  false,
-			Message: "Failed to decode stores: " + err.Error(),
-		})
-	}
-
 	var storesData []commonApis.StoresRes
-	for _, store := range stores {
+	for cursor.Next(ctx) {
+		var store entity.VeryNewStoreEntity
+		if err := cursor.Decode(&store); err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(commonApis.GetStoresRes{
+				Status:  false,
+				Message: "Failed to decode store data",
+			})
+		}
 		storesData = append(storesData, commonApis.StoresRes{
 			Id:   store.Id,
 			Name: store.BusinessName,
@@ -98,7 +109,7 @@ func FetchStoresBasedOnRole(c *fiber.Ctx) error {
 
 	return c.Status(fiber.StatusOK).JSON(commonApis.GetStoresRes{
 		Status:    true,
-		Message:   "data fetched successfully",
+		Message:   "Data fetched successfully",
 		StoresRes: storesData,
 	})
 }

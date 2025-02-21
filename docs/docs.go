@@ -116,6 +116,45 @@ const docTemplate = `{
                 }
             }
         },
+        "/admin/dealers/get-all-listings": {
+            "get": {
+                "description": "Fetch dealer listings",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch dealer listings",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "dealerId",
+                        "name": "dealerId",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "listingType",
+                        "name": "listingType",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dealer.GetDistrictManagerRes"
+                        }
+                    }
+                }
+            }
+        },
         "/admin/dealers/get-unused-district-and-stores": {
             "get": {
                 "description": "Fetch FetchDealersDistrictsAndStores",
@@ -1315,6 +1354,37 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/store.EditStoreResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/stores/get-all-districts": {
+            "get": {
+                "description": "Fetch all districts with store names and user details resolved",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch districts",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "storeId",
+                        "name": "storeId",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/district.DistrictListingResDto"
                         }
                     }
                 }
@@ -2942,6 +3012,43 @@ const docTemplate = `{
                 }
             }
         },
+        "/customerAdmin/districts/get-unused-district-managers": {
+            "get": {
+                "description": "Fetch stores",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "district"
+                ],
+                "summary": "Fetch stores",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "roleId",
+                        "name": "roleId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "search",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/district.GetDistrictManagersRes"
+                        }
+                    }
+                }
+            }
+        },
         "/customerAdmin/districts/get-unused-stores": {
             "get": {
                 "description": "Fetch stores",
@@ -4185,6 +4292,9 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "isRegistered": {
+                    "type": "boolean"
+                },
                 "lastName": {
                     "type": "string"
                 },
@@ -4611,6 +4721,20 @@ const docTemplate = `{
                 }
             }
         },
+        "district.DistrictManagersRes": {
+            "type": "object",
+            "properties": {
+                "firstName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                }
+            }
+        },
         "district.EditDistrictReqDto": {
             "type": "object",
             "properties": {
@@ -4625,6 +4749,23 @@ const docTemplate = `{
         "district.EditDistrictResDto": {
             "type": "object",
             "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "district.GetDistrictManagersRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/district.DistrictManagersRes"
+                    }
+                },
                 "message": {
                     "type": "string"
                 },
@@ -6822,6 +6963,32 @@ const docTemplate = `{
                 }
             }
         },
+        "store.Districts": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "firstName": {
+                    "type": "string"
+                },
+                "firstStoreName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                },
+                "mobileNumber": {
+                    "$ref": "#/definitions/store.MobileNumber"
+                },
+                "numbOfStores": {
+                    "type": "integer"
+                }
+            }
+        },
         "store.EditStoreReqDto": {
             "type": "object",
             "properties": {
@@ -7004,6 +7171,17 @@ const docTemplate = `{
                 }
             }
         },
+        "store.MobileNumber": {
+            "type": "object",
+            "properties": {
+                "dialCode": {
+                    "type": "string"
+                },
+                "number": {
+                    "type": "string"
+                }
+            }
+        },
         "store.NewDealer": {
             "type": "object",
             "properties": {
@@ -7061,6 +7239,9 @@ const docTemplate = `{
                 },
                 "dealer": {
                     "$ref": "#/definitions/store.Dealer"
+                },
+                "districts": {
+                    "$ref": "#/definitions/store.Districts"
                 },
                 "email": {
                     "type": "string"

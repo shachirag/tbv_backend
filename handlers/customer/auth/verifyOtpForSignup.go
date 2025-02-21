@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"tbvAssistant/database"
 	customerAuth "tbvAssistant/dto/customer/auth"
@@ -157,7 +158,7 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		case "storeAssociate":
 			displayedOnly = []string{"admin", "dealer", "districtManager", "storeManager", "storeAssistantManager", "operations"}
 			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
-		case "operations":
+		case "operation":
 			displayedOnly = []string{"admin", "dealer", "districtManager", "storeManager", "storeAssistantManager", "storeAssociate"}
 			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
 		default:
@@ -289,21 +290,74 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 		return nil, "", nil, err
 	}
 
-	// if data.Role != "dealer" && data.Role != "masterAgent" {
-	// 	tspIdFound := false
-	// 	if userData.Stores != nil {
-	// 		for _, storeId := range *userData.Stores {
-	// 			if storeId == mainTspId {
-	// 				tspIdFound = true
-	// 				break
-	// 			}
-	// 		}
-	// 	}
+	if data.Role != "dealer" && data.Role != "masterAgent" {
+		tspIdFound := false
+		switch data.Role {
+		case "districtManager":
+			if userData.DistrictManager != nil {
+				for _, storeId := range userData.DistrictManager.Stores {
+					if storeId == mainTspId {
+						tspIdFound = true
+						break
+					}
+				}
+			}
+			if !tspIdFound {
+				return nil, "", nil, fmt.Errorf("invalid tspId: The provided tspId does not match any of your assigned store IDs. Please check your tspId")
+			}
+		case "storeManager":
+			if userData.StoreManager != nil {
+				for _, storeId := range userData.StoreManager.Stores {
+					if storeId == mainTspId {
+						tspIdFound = true
+						break
+					}
+				}
+			}
+			if !tspIdFound {
+				return nil, "", nil, fmt.Errorf("invalid tspId: The provided tspId does not match any of your assigned store IDs. Please check your tspId")
+			}
 
-	// 	if !tspIdFound {
-	// 		return nil, "", nil, fmt.Errorf("invalid tspId: The provided tspId does not match any of your assigned store IDs. Please check your tspId")
-	// 	}
-	// }
+		case "storeAssistantManager":
+			if userData.StoreAssistantManager != nil {
+				for _, storeId := range userData.StoreAssistantManager.Stores {
+					if storeId == mainTspId {
+						tspIdFound = true
+						break
+					}
+				}
+			}
+			if !tspIdFound {
+				return nil, "", nil, fmt.Errorf("invalid tspId: The provided tspId does not match any of your assigned store IDs. Please check your tspId")
+			}
+
+		case "storeAssociate":
+			if userData.StoreAssociate != nil {
+				for _, storeId := range userData.StoreAssociate.Stores {
+					if storeId == mainTspId {
+						tspIdFound = true
+						break
+					}
+				}
+			}
+			if !tspIdFound {
+				return nil, "", nil, fmt.Errorf("invalid tspId: The provided tspId does not match any of your assigned store IDs. Please check your tspId")
+			}
+		case "operation":
+			if userData.Operation != nil {
+				for _, storeId := range userData.Operation.Stores {
+					if storeId == mainTspId {
+						tspIdFound = true
+						break
+					}
+				}
+			}
+			if !tspIdFound {
+				return nil, "", nil, fmt.Errorf("invalid tspId: The provided tspId does not match any of your assigned store IDs. Please check your tspId")
+			}
+
+		}
+	}
 
 	var customerEntity subEntity.VeryUserEntitySubEntity
 	registrationRequestStatus := "pending"

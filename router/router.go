@@ -137,6 +137,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	stores := admin.Group("/stores")
 	stores.Use(jwt, middlewares.Data)
 	stores.Get("/get-all-stores", storeHandlers.FetchStoresWithPagination)
+	stores.Get("/get-store-districts", district.FetchStoreDistricts)
 	stores.Post("/get-email-already-exist", storeHandlers.GetAlreadyEmailExistsOrNot)
 	stores.Post("/add-store", storeHandlers.AddStore)
 	stores.Delete("/delete-store", storeHandlers.DeleteStore)
@@ -144,10 +145,10 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	stores.Get("/get-unused-dealers-masterAgents", storeHandlers.FetchUnusedMasterAgentsAndDealers)
 
 	dealers := admin.Group("/dealers")
-	stores.Use(jwt, middlewares.Data)
+	dealers.Use(jwt, middlewares.Data)
 	dealers.Get("/get-all-dealers", dealer.FetchDealersWithPagination)
 	dealers.Get("/get-dealer-detail", dealer.FetchDealerById)
-	// dealers.Get("/get-all-listings", dealer.FetchDealerTabListing)
+	dealers.Get("/get-all-listings", dealer.FetchDealerTabListing)
 	dealers.Get("/get-unused-district-and-stores", dealer.FetchDealersDistrictsAndStores)
 
 	masterAgents := admin.Group("/masterAgents")
@@ -165,7 +166,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	districts.Get("/get-district-detail", district.FetchDistrictById)
 	districts.Put("/edit-district", district.EditDistrict)
 	districts.Get("/get-unused-stores", district.FetchStoresInDitrictTab)
-	// districts.Get("/get-unused-district-managers", district.FetchDistrictManagersInDistrictTab)
+	districts.Get("/get-unused-district-managers", district.FetchDistrictManagersInDistrictTab)
 
 	userRole := customerAdmin.Group("/userRole")
 	userRole.Use(jwt, middlewares.Data)

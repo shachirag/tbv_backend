@@ -39,26 +39,36 @@ func FetchStoreTabListing(c *fiber.Ctx) error {
 	case "districtManager":
 		filter = bson.M{
 			"role":                   "districtManager",
+			"status.isDeleted":       false,
+			"status.isBlocked":       false,
 			"districtManager.stores": storeObjId,
 		}
 	case "storeManager":
 		filter = bson.M{
 			"role":                "storeManager",
+			"status.isDeleted":    false,
+			"status.isBlocked":    false,
 			"storeManager.stores": storeObjId,
 		}
 	case "storeAssistantManager":
 		filter = bson.M{
 			"role":                         "storeAssistantManager",
+			"status.isDeleted":             false,
+			"status.isBlocked":             false,
 			"storeAssistantManager.stores": storeObjId,
 		}
 	case "storeAssociate":
 		filter = bson.M{
 			"role":                  "storeAssociate",
+			"status.isDeleted":      false,
+			"status.isBlocked":      false,
 			"storeAssociate.stores": storeObjId,
 		}
 	case "operation":
 		filter = bson.M{
 			"role":             "operation",
+			"status.isDeleted": false,
+			"status.isBlocked": false,
 			"operation.stores": storeObjId,
 		}
 	default:
@@ -221,6 +231,7 @@ func FetchStoreTabListing(c *fiber.Ctx) error {
 			},
 			NumbOfStores:   storesCount,
 			FirstStoreName: firstStoreName,
+			IsRegistered:   userResponse.Status.Registration.IsRegistered,
 		})
 	}
 
