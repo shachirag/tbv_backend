@@ -4,8 +4,8 @@ import "go.mongodb.org/mongo-driver/bson/primitive"
 
 type SendEmailDealerReqDto struct {
 	Email            string `json:"email" bson:"email"`
-	// IsSendLoginCreds *bool  `json:"isSendLoginCreds" bson:"isSendLoginCreds"`
-	// Role             string `json:"role" bson:"role"`
+	IsSendLoginCreds *bool  `json:"isSendLoginCreds" bson:"isSendLoginCreds"`
+	Role             string `json:"role" bson:"role"`
 }
 
 type SendEmailUserReqDto struct {
@@ -15,7 +15,7 @@ type SendEmailUserReqDto struct {
 	ContactNumber *string               `json:"contactNumber" bson:"contactNumber"`
 	Role          string                `json:"role" bson:"role"`
 	StoreIds      *[]primitive.ObjectID `json:"storeIds" bson:"storeIds"`
-	Districts     *[]District           `json:"districts" bson:"districts"`
+	DistrictId    *[]primitive.ObjectID `json:"districtId" bson:"districtId"`
 	Perimssions   *[]Permissions        `json:"permissions" bson:"permissions"`
 }
 

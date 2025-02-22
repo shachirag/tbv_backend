@@ -51,22 +51,10 @@ func LoginCustomer(c *fiber.Ctx) error {
 	err = customerColl.FindOne(ctx, filter).Decode(&selectedEntity)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
-			inboxFilter := bson.M{
-				"userId": selectedEntity.Id,
-				"status": "pending",
-			}
-
-			inboxUpdate := bson.M{
-				"updatedAt": time.Now().UTC(),
-			}
-
-			_, err = database.GetCollection("inbox").UpdateOne(ctx, inboxFilter, inboxUpdate)
-			if err != nil {
-				return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.LoginCustomerResDto{
-					Status:  false,
-					Message: "failed to update inbox",
-				})
-			}
+			return c.Status(400).JSON(customerAuth.LoginCustomerResDto{
+				Status:  false,
+				Message: "Incorrect email or user not found",
+			})
 		}
 		return c.Status(400).JSON(customerAuth.LoginCustomerResDto{
 			Status:  false,
@@ -88,6 +76,19 @@ func LoginCustomer(c *fiber.Ctx) error {
 			Message: "Invalid credentials",
 		})
 	}
+
+	inboxFilter := bson.M{
+		"userId": selectedEntity.Id,
+		"status": "pending",
+	}
+
+	inboxUpdate := bson.M{
+		"$set": bson.M{
+			"updatedAt": time.Now().UTC(),
+		},
+	}
+
+	_, _ = database.GetCollection("inbox").UpdateOne(ctx, inboxFilter, inboxUpdate)
 
 	_secret := os.Getenv("JWT_SECRET_KEY")
 	month := (time.Hour * 24) * 30
@@ -324,7 +325,6 @@ func LoginCustomer(c *fiber.Ctx) error {
 // 	}
 // 	return &result
 // }
-
 
 // func mapSheetsData(input *[]entity.SheetsData) *[]customerAuth.SheetsData {
 // 	if input == nil {

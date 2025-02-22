@@ -573,9 +573,9 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 			UpdatedAt: time.Now().UTC(),
 		}
 	case "operation":
-		if !isOperationEmailValid(data.Email, userData.Operation) {
-			return nil, "", nil, errors.New("your email is incorrect")
-		}
+		// if !isOperationEmailValid(data.Email, userData.Operation) {
+		// 	return nil, "", nil, errors.New("your email is incorrect")
+		// }
 		customerEntity = subEntity.VeryUserEntitySubEntity{
 			Login: subEntity.Login{
 				Email:    data.Email,
@@ -633,50 +633,50 @@ func isDealerEmailValid(email string, dealer *entity.DealerRoleEntity) bool {
 	return false
 }
 
-func isDistrictManagerEmailValid(email string, districtManager *entity.DistrictManagerRoleEntity) bool {
-	for _, contactEmail := range districtManager.ContactEmails {
-		if email == contactEmail {
-			return true
-		}
-	}
-	return false
-}
+// func isDistrictManagerEmailValid(email string, districtManager *entity.DistrictManagerRoleEntity) bool {
+// 	for _, contactEmail := range districtManager.ContactEmails {
+// 		if email == contactEmail {
+// 			return true
+// 		}
+// 	}
+// 	return false
+// }
 
-func isStoreManagerEmailValid(email string, storeManager *entity.StoreManagerRoleEntity) bool {
-	for _, contactEmail := range storeManager.ContactEmails {
-		if email == contactEmail {
-			return true
-		}
-	}
-	return false
-}
+// func isStoreManagerEmailValid(email string, storeManager *entity.StoreManagerRoleEntity) bool {
+// 	for _, contactEmail := range storeManager.ContactEmails {
+// 		if email == contactEmail {
+// 			return true
+// 		}
+// 	}
+// 	return false
+// }
 
-func isStoreAssistantManagerEmailValid(email string, storeAssistantManager *entity.StoreAssistantManagerRoleEntity) bool {
-	for _, contactEmail := range storeAssistantManager.ContactEmails {
-		if email == contactEmail {
-			return true
-		}
-	}
-	return false
-}
+// func isStoreAssistantManagerEmailValid(email string, storeAssistantManager *entity.StoreAssistantManagerRoleEntity) bool {
+// 	for _, contactEmail := range storeAssistantManager.ContactEmails {
+// 		if email == contactEmail {
+// 			return true
+// 		}
+// 	}
+// 	return false
+// }
 
-func isStoreAssociateEmailValid(email string, storeAssociate *entity.StoreAssociateRoleEntity) bool {
-	for _, contactEmail := range storeAssociate.ContactEmails {
-		if email == contactEmail {
-			return true
-		}
-	}
-	return false
-}
+// func isStoreAssociateEmailValid(email string, storeAssociate *entity.StoreAssociateRoleEntity) bool {
+// 	for _, contactEmail := range storeAssociate.ContactEmails {
+// 		if email == contactEmail {
+// 			return true
+// 		}
+// 	}
+// 	return false
+// }
 
-func isOperationEmailValid(email string, operation *entity.OperationRoleEntity) bool {
-	for _, contactEmail := range operation.ContactEmails {
-		if email == contactEmail {
-			return true
-		}
-	}
-	return false
-}
+// func isOperationEmailValid(email string, operation *entity.OperationRoleEntity) bool {
+// 	for _, contactEmail := range operation.ContactEmails {
+// 		if email == contactEmail {
+// 			return true
+// 		}
+// 	}
+// 	return false
+// }
 
 func isMasterAgentEmailValid(email string, masterAgent *entity.MasterAgentRoleEntity) bool {
 	if masterAgent.ContactEmails != nil {

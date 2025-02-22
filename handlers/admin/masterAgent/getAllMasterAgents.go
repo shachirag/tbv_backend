@@ -11,7 +11,6 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -104,33 +103,6 @@ func FetchMasterAgentsWithPagination(c *fiber.Ctx) error {
 		})
 	}
 
-	var masterAgentIDs []primitive.ObjectID
-	for _, masterAgentData := range masterAgents {
-		masterAgentIDs = append(masterAgentIDs, masterAgentData.Id)
-	}
-
-	storeCountMap := make(map[primitive.ObjectID]int64)
-	if len(masterAgentIDs) > 0 {
-		storeColl := database.GetCollection("store")
-		storeFilter := bson.M{"masterAgent.id": bson.M{"$in": masterAgentIDs}, "isDeleted": false}
-
-		storeCursor, err := storeColl.Find(ctx, storeFilter)
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(masterAgent.GetMasterAgentsPaginationRes{
-				Status:  false,
-				Message: "Failed to fetch store count: " + err.Error(),
-			})
-		}
-		defer storeCursor.Close(ctx)
-
-		for storeCursor.Next(ctx) {
-			var store entity.VeryNewStoreEntity
-			if err := storeCursor.Decode(&store); err == nil {
-				storeCountMap[store.Dealer.Id]++
-			}
-		}
-	}
-
 	response := masterAgent.MasterAgentsPaginationResponse{
 		Total:           0,
 		PerPage:         limit,
@@ -140,18 +112,15 @@ func FetchMasterAgentsWithPagination(c *fiber.Ctx) error {
 	}
 
 	for _, masterAgentData := range masterAgents {
-		storeCount := storeCountMap[masterAgentData.Id]
-
-		// email := ""
-		// if isRegisteredBool {
-		// 	email = masterAgentData.Login.Email
-		// } else {
-		// 	email = masterAgentData.MasterAgent.ContactEmails[0]
-		// }
 
 		isAlreadyPasswordSend := false
 		if masterAgentData.Login.Password != "" {
 			isAlreadyPasswordSend = true
+		}
+
+		var storesCount int64
+		if masterAgentData.MasterAgent != nil {
+			storesCount = int64(len(masterAgentData.MasterAgent.Stores))
 		}
 
 		dealerRes := masterAgent.GetMasterAgentsRes{
@@ -164,7 +133,7 @@ func FetchMasterAgentsWithPagination(c *fiber.Ctx) error {
 				DialCode: masterAgentData.MasterAgent.MobileNumber.DialCode,
 				Number:   masterAgentData.MasterAgent.MobileNumber.Number,
 			},
-			NoOfStores:   storeCount,
+			NoOfStores:   storesCount,
 			IsRegistered: masterAgentData.Status.Registration.IsRegistered,
 		}
 

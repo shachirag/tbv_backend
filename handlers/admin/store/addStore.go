@@ -1,16 +1,20 @@
 package storeHandlers
 
 import (
+	"encoding/base64"
 	"fmt"
+	"os"
 	"strings"
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/store"
 	"tbvAssistant/entity"
+	"tbvAssistant/utils"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"golang.org/x/crypto/bcrypt"
 )
 
 // @Summary add store
@@ -147,6 +151,19 @@ func AddStore(c *fiber.Ctx) error {
 		dealerId = result.InsertedID.(primitive.ObjectID)
 		dealerFirstName = data.NewDealer.FirstName
 		dealerLastName = data.NewDealer.LastName
+		if data.IssSendRegistrationLink != nil && *data.IssSendRegistrationLink {
+			encodedEmail := base64.StdEncoding.EncodeToString([]byte(data.Email))
+			encodedRole := base64.StdEncoding.EncodeToString([]byte("dealer"))
+			emailLink := fmt.Sprintf("%s?email=%s&role=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole)
+			fmt.Println(emailLink)
+			// _, sendErr := utils.SendEmail(data.Email, emailLink)
+			// if sendErr != nil {
+			// 	return c.Status(500).JSON(store.AddStoreResDto{
+			// 		Status:  false,
+			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+			// 	})
+			// }
+		}
 	}
 
 	if data.MasterAgentId != nil {
@@ -174,33 +191,6 @@ func AddStore(c *fiber.Ctx) error {
 			})
 		}
 
-		numberFilter := bson.M{
-			"masterAgent.contactNumbers":                    data.NewDealer.ContactNumber,
-			"status.isDeleted":                              false,
-			"status.isBlocked":                              false,
-			"status.registration.registrationRequestStatus": "accepted",
-		}
-
-		numberCounts, err := userColl.CountDocuments(ctx, numberFilter)
-		if err != nil {
-			return c.Status(500).JSON(store.AddStoreResDto{
-				Status:  false,
-				Message: "Failed to count users: " + err.Error(),
-			})
-		}
-
-		number := ""
-		if data.NewDealer.ContactNumber != nil {
-			number = *data.NewDealer.ContactNumber
-		}
-
-		if numberCounts > 0 {
-			return c.Status(500).JSON(store.AddStoreResDto{
-				Status:  false,
-				Message: fmt.Sprintf("this number %s is already exists", number),
-			})
-		}
-
 		defaultPermissions := []entity.PermissionsData{
 			{
 				ToolName:    "Incident Reports",
@@ -212,6 +202,20 @@ func AddStore(c *fiber.Ctx) error {
 				Tool:        "salesEntry",
 				Permissions: []string{"view"},
 			},
+		}
+
+		var encryptedPassword string
+		var hashedPassword []byte
+		if data.IsSendLoginCreds != nil && *data.IsSendLoginCreds {
+			randomPassword := utils.GenerateRandomPassword(12)
+			hashedPassword, err = bcrypt.GenerateFromPassword([]byte(randomPassword), bcrypt.DefaultCost)
+			if err != nil {
+				return c.Status(fiber.StatusInternalServerError).JSON(store.AddStoreResDto{
+					Status:  false,
+					Message: "Failed to hash the password: " + err.Error(),
+				})
+			}
+			encryptedPassword = string(hashedPassword)
 		}
 
 		registrationRequestStatus := "accepted"
@@ -248,6 +252,19 @@ func AddStore(c *fiber.Ctx) error {
 				// ContactEmails:  &emailData,
 			},
 			Permissions: &defaultPermissions,
+		}
+
+		if data.IsSendLoginCreds != nil && *data.IsSendLoginCreds {
+			newMasterAgent.Login = entity.Login{
+				Password: encryptedPassword,
+			}
+			sendErr := utils.SendInvitationUrlEmail(data.Email, string(hashedPassword))
+			if sendErr != nil {
+				return c.Status(500).JSON(store.AddStoreResDto{
+					Status:  false,
+					Message: "Internal server error, while sending email: " + sendErr.Error(),
+				})
+			}
 		}
 
 		result, err := userColl.InsertOne(ctx, newMasterAgent)

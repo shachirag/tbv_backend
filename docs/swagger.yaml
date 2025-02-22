@@ -390,6 +390,22 @@ definitions:
       otp:
         type: string
     type: object
+  dealer.AcceptRejectInvitationReqDto:
+    properties:
+      requestId:
+        type: string
+      role:
+        type: string
+      status:
+        type: string
+    type: object
+  dealer.AcceptRejectInvitationResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
   dealer.Address:
     properties:
       address:
@@ -615,6 +631,17 @@ definitions:
       number:
         type: string
     type: object
+  dealer.Permissions:
+    properties:
+      permissions:
+        items:
+          type: string
+        type: array
+      tool:
+        type: string
+      toolName:
+        type: string
+    type: object
   dealer.PermissionsResponse:
     properties:
       allPermissions:
@@ -630,6 +657,10 @@ definitions:
     properties:
       email:
         type: string
+      isSendLoginCreds:
+        type: boolean
+      role:
+        type: string
     type: object
   dealer.SendEmailDealerResDto:
     properties:
@@ -639,6 +670,31 @@ definitions:
         type: boolean
       url:
         type: string
+    type: object
+  dealer.SendEmailUserReqDto:
+    properties:
+      contactNumber:
+        type: string
+      districtId:
+        items:
+          type: string
+        type: array
+      email:
+        type: string
+      firstName:
+        type: string
+      lastName:
+        type: string
+      permissions:
+        items:
+          $ref: '#/definitions/dealer.Permissions'
+        type: array
+      role:
+        type: string
+      storeIds:
+        items:
+          type: string
+        type: array
     type: object
   dealer.Stores:
     properties:
@@ -761,19 +817,25 @@ definitions:
     type: object
   district.DistrictManagersRes:
     properties:
-      firstName:
-        type: string
       id:
         type: string
-      lastName:
+      name:
         type: string
     type: object
   district.EditDistrictReqDto:
     properties:
-      districtid:
+      districtId:
         type: string
+      districtManagers:
+        items:
+          type: string
+        type: array
       name:
         type: string
+      storeIds:
+        items:
+          type: string
+        type: array
     type: object
   district.EditDistrictResDto:
     properties:
@@ -3687,26 +3749,6 @@ paths:
       summary: edit store
       tags:
       - admin
-  /admin/stores/get-all-districts:
-    get:
-      consumes:
-      - application/json
-      description: Fetch all districts with store names and user details resolved
-      parameters:
-      - description: storeId
-        in: query
-        name: storeId
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/district.DistrictListingResDto'
-      summary: Fetch districts
-      tags:
-      - admin
   /admin/stores/get-all-stores:
     get:
       consumes:
@@ -4440,6 +4482,33 @@ paths:
       summary: Verify OTP for signup
       tags:
       - customer authorization
+  /customerAdmin/common/acceptOrRejectRequest:
+    post:
+      consumes:
+      - application/json
+      description: accept or reject request
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Update data of Incident
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/dealer.AcceptRejectInvitationReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dealer.AcceptRejectInvitationResDto'
+      summary: accept or reject request
+      tags:
+      - commonApis
   /customerAdmin/common/delete-user:
     delete:
       consumes:
@@ -4681,6 +4750,33 @@ paths:
           schema:
             $ref: '#/definitions/commonApis.GetTabDetailRes'
       summary: Fetch listing detail
+      tags:
+      - commonApis
+  /customerAdmin/common/send-email-link:
+    post:
+      consumes:
+      - multipart/form-data
+      description: send Email link
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: dealer
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/dealer.SendEmailUserReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dealer.SendEmailDealerResDto'
+      summary: send Email link
       tags:
       - commonApis
   /customerAdmin/common/send-email-link-md:

@@ -61,10 +61,11 @@ type DistrictManagerRoleEntity struct {
 	MobileNumber   MobileNumber         `json:"mobileNumber" bson:"mobileNumber"`
 	Image          string               `json:"image" bson:"image"`
 	Stores         []primitive.ObjectID `json:"stores" bson:"stores"`
+	Districts      []primitive.ObjectID `json:"districts" bson:"districts"`
 	Address        Address              `json:"address" bson:"address"`
 	Email          string               `json:"email" bson:"email"`
-	ContactEmails  []string             `json:"contactEmails" bson:"contactEmails"`
-	ContactNumbers []string             `json:"contactNumbers" bson:"contactNumbers"`
+	// ContactEmails  []string             `json:"contactEmails" bson:"contactEmails"`
+	// ContactNumbers []string             `json:"contactNumbers" bson:"contactNumbers"`
 }
 
 type StoreManagerRoleEntity struct {
@@ -76,8 +77,8 @@ type StoreManagerRoleEntity struct {
 	Stores         []primitive.ObjectID `json:"stores" bson:"stores"`
 	Email          string               `json:"email" bson:"email"`
 	Address        Address              `json:"address" bson:"address"`
-	ContactEmails  []string             `json:"contactEmails" bson:"contactEmails"`
-	ContactNumbers []string             `json:"contactNumbers" bson:"contactNumbers"`
+	// ContactEmails  []string             `json:"contactEmails" bson:"contactEmails"`
+	// ContactNumbers []string             `json:"contactNumbers" bson:"contactNumbers"`
 }
 
 type StoreAssistantManagerRoleEntity struct {
@@ -89,8 +90,8 @@ type StoreAssistantManagerRoleEntity struct {
 	Stores         []primitive.ObjectID `json:"stores" bson:"stores"`
 	Email          string               `json:"email" bson:"email"`
 	Address        Address              `json:"address" bson:"address"`
-	ContactEmails  []string             `json:"contactEmails" bson:"contactEmails"`
-	ContactNumbers []string             `json:"contactNumbers" bson:"contactNumbers"`
+	// ContactEmails  []string             `json:"contactEmails" bson:"contactEmails"`
+	// ContactNumbers []string             `json:"contactNumbers" bson:"contactNumbers"`
 }
 
 type StoreAssociateRoleEntity struct {
@@ -102,8 +103,8 @@ type StoreAssociateRoleEntity struct {
 	Email          string               `json:"email" bson:"email"`
 	Stores         []primitive.ObjectID `json:"stores" bson:"stores"`
 	Address        Address              `json:"address" bson:"address"`
-	ContactEmails  []string             `json:"contactEmails" bson:"contactEmails"`
-	ContactNumbers []string             `json:"contactNumbers" bson:"contactNumbers"`
+	// ContactEmails  []string             `json:"contactEmails" bson:"contactEmails"`
+	// ContactNumbers []string             `json:"contactNumbers" bson:"contactNumbers"`
 }
 
 type OperationRoleEntity struct {
@@ -115,8 +116,8 @@ type OperationRoleEntity struct {
 	Stores         []primitive.ObjectID `json:"stores" bson:"stores"`
 	Email          string               `json:"email" bson:"email"`
 	Address        Address              `json:"address" bson:"address"`
-	ContactEmails  []string             `json:"contactEmails" bson:"contactEmails"`
-	ContactNumbers []string             `json:"contactNumbers" bson:"contactNumbers"`
+	// ContactEmails  []string             `json:"contactEmails" bson:"contactEmails"`
+	// ContactNumbers []string             `json:"contactNumbers" bson:"contactNumbers"`
 }
 
 type DealerRoleEntity struct {

@@ -82,17 +82,14 @@ func FetchDistrictManagersInDistrictTab(c *fiber.Ctx) error {
 			})
 		}
 
-		firstName := ""
-		lastName := ""
+		name := ""
 		if districtManager.DistrictManager != nil {
-			firstName = districtManager.DistrictManager.FirstName
-			lastName = districtManager.DistrictManager.LastName
+			name = districtManager.DistrictManager.FirstName + " " + districtManager.DistrictManager.LastName
 		}
 
 		districtManagers = append(districtManagers, district.DistrictManagersRes{
-			Id:        districtManager.Id,
-			FirstName: firstName,
-			LastName:  lastName,
+			Id:   districtManager.Id,
+			Name: name,
 		})
 	}
 

@@ -33,19 +33,37 @@ func FetchStoresInDitrictTab(c *fiber.Ctx) error {
 		})
 	}
 
-	filter := bson.M{
-		"isDeleted": false,
-		"dealer.id": roleObjID,
-		"districtId": bson.M{
-			"$exists": false,
-		},
+	userFilter := bson.M{
+		"_id": roleObjID,
 	}
 
+	var user entity.VeryUserEntity
+	err = database.GetCollection("user").FindOne(ctx, userFilter).Decode(&user)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(commonApis.GetStoresRes{
+			Status:  false,
+			Message: "failed to get user",
+		})
+	}
+
+	var storeIds []primitive.ObjectID
+	if user.Dealer != nil && len(user.Dealer.Stores) > 0 {
+		storeIds = user.Dealer.Stores
+	} else {
+		return c.Status(fiber.StatusOK).JSON(commonApis.GetStoresRes{
+			Status:    true,
+			Message:   "No stores associated with user",
+			StoresRes: []commonApis.StoresRes{},
+		})
+	}
+
+	// Build store filter
+	storeFilter := bson.M{"_id": bson.M{"$in": storeIds}}
 	if search != "" {
-		filter["businessName"] = primitive.Regex{Pattern: search, Options: "i"}
+		storeFilter["businessName"] = bson.M{"$regex": search, "$options": "i"}
 	}
 
-	cursor, err := storeColl.Find(ctx, filter)
+	cursor, err := storeColl.Find(ctx, storeFilter)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(commonApis.GetStoresRes{
 			Status:  false,

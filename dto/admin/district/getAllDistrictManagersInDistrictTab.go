@@ -3,9 +3,8 @@ package district
 import "go.mongodb.org/mongo-driver/bson/primitive"
 
 type DistrictManagersRes struct {
-	Id        primitive.ObjectID `json:"id" bson:"id"`
-	FirstName string             `json:"firstName" bson:"firstName"`
-	LastName  string             `json:"lastName" bson:"lastName"`
+	Id   primitive.ObjectID `json:"id" bson:"id"`
+	Name string             `json:"name" bson:"name"`
 }
 
 type GetDistrictManagersRes struct {

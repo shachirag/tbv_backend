@@ -350,8 +350,9 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		SalesRes:    []sales.GetSalesRes{},
 	}
 
-	// permissions := getUserPermissions(user.Permissions.Sales)
-	// now := time.Now().UTC()
+	saleReportPermissions := getUserPermissions(user.Permissions, "Sale Entry")
+
+	now := time.Now().UTC()
 	for cursor.Next(ctx) {
 		var salesData entity.SalesEntity
 		err := cursor.Decode(&salesData)
@@ -362,29 +363,43 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 			})
 		}
 
-		// isEdit := permissions["isEdit"]
-		// isDelete := permissions["isDelete"]
+		isEdit := saleReportPermissions["isEdit"]
+		isDelete := saleReportPermissions["isDelete"]
 
-		// if middlewareData.Role == "storeAssociate" && salesData.User.Id != middlewareData.Id {
-		// 	isEdit = false
-		// 	isDelete = false
-		// }
+		if middlewareData.Role == "storeAssociate" && salesData.User.Id != middlewareData.Id {
+			isEdit = false
+			isDelete = false
+		}
 
-		// if middlewareData.Role != "storeAssociate" {
-		// 	if isEdit && contains(user.Permissions.Sales, "updateWithIn24Hours") {
-		// 		duration := now.Sub(salesData.CreatedAt)
-		// 		if duration.Hours() > 24 {
-		// 			isEdit = false
-		// 		}
-		// 	}
+		if middlewareData.Role != "storeAssociate" {
+			if isEdit {
+				if hasSpecificPermission(user.Permissions, "Incident Reports", "update own sub / 2hr") {
+					duration := now.Sub(salesData.CreatedAt)
+					if duration.Hours() > 2 {
+						isEdit = false
+					}
+				} else if hasSpecificPermission(user.Permissions, "Incident Reports", "update own sub / 24hr") {
+					duration := now.Sub(salesData.CreatedAt)
+					if duration.Hours() > 24 {
+						isEdit = false
+					}
+				}
+			}
 
-			// if isDelete && contains(user.Permissions.Sales, "deleteWithIn24Hours") {
-			// 	duration := now.Sub(salesData.CreatedAt)
-			// 	if duration.Hours() > 24 {
-			// 		isDelete = false
-			// 	}
-			// }
-		// }
+			if isDelete {
+				if hasSpecificPermission(user.Permissions, "Incident Reports", "delete own sub / 2hr") {
+					duration := now.Sub(salesData.CreatedAt)
+					if duration.Hours() > 2 {
+						isDelete = false
+					}
+				} else if hasSpecificPermission(user.Permissions, "Incident Reports", "delete own sub / 24hr") {
+					duration := now.Sub(salesData.CreatedAt)
+					if duration.Hours() > 24 {
+						isDelete = false
+					}
+				}
+			}
+		}
 
 		salesRes := sales.GetSalesRes{
 			Id:            salesData.Id,
@@ -397,11 +412,11 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 			},
 			RepName:      salesData.User.FirstName + " " + salesData.User.LastName,
 			RepId:        "",
-			// IsEdit:       isEdit,
-			// IsAdd:        permissions["isAdd"],
-			// IsView:       permissions["isView"],
-			// IsDelete:     isDelete,
-			// IsExport:     permissions["isExport"],
+			IsEdit:       isEdit,
+			IsAdd:        saleReportPermissions["isAdd"],
+			IsView:       saleReportPermissions["isView"],
+			IsDelete:     isDelete,
+			IsExport:     saleReportPermissions["isExport"],
 			DateTime:     salesData.DisplayedDate,
 			Number:       salesData.Number,
 			ModelSku:     salesData.ModelSku.CommonName,
@@ -440,32 +455,6 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusOK).JSON(finalResponse)
 }
 
-func getUserPermissions(userPermissions []string) map[string]bool {
-	permissionsMap := map[string]bool{
-		"isView":   false,
-		"isAdd":    false,
-		"isEdit":   false,
-		"isDelete": false,
-		"isExport": false,
-	}
-
-	for _, perm := range userPermissions {
-		switch perm {
-		case "view":
-			permissionsMap["isView"] = true
-		case "create":
-			permissionsMap["isAdd"] = true
-		case "update", "updateWithIn24Hours":
-			permissionsMap["isEdit"] = true
-		case "delete":
-			permissionsMap["isDelete"] = true
-		case "isExport":
-			permissionsMap["isExport"] = true
-		}
-	}
-	return permissionsMap
-}
-
 func contains(slice []string, item string) bool {
 	for _, v := range slice {
 		if v == item {
@@ -478,4 +467,56 @@ func contains(slice []string, item string) bool {
 func parseDate(dateStr string) (time.Time, error) {
 	const layout = "01/02/2006"
 	return time.Parse(layout, dateStr)
+}
+
+func getUserPermissions(userPermissions *[]entity.PermissionsData, toolName string) map[string]bool {
+	permissionsMap := map[string]bool{
+		"isView":   false,
+		"isAdd":    false,
+		"isEdit":   false,
+		"isDelete": false,
+		"isExport": false,
+	}
+
+	if userPermissions == nil {
+		return permissionsMap
+	}
+
+	for _, permData := range *userPermissions {
+		if permData.Tool == toolName {
+			for _, perm := range permData.Permissions {
+				switch perm {
+				case "view":
+					permissionsMap["isView"] = true
+				case "create":
+					permissionsMap["isAdd"] = true
+				case "update", "update own TSP", "update own sub", "update own TSP / 24hr", "update own sub / 24hr":
+					permissionsMap["isEdit"] = true
+				case "delete", "delete own TSP", "delete own sub", "delete own TSP / 24hr", "delete own sub / 24hr":
+					permissionsMap["isDelete"] = true
+				case "export":
+					permissionsMap["isExport"] = true
+				}
+			}
+			break
+		}
+	}
+	return permissionsMap
+}
+
+func hasSpecificPermission(userPermissions *[]entity.PermissionsData, toolName string, permission string) bool {
+	if userPermissions == nil {
+		return false
+	}
+
+	for _, permData := range *userPermissions {
+		if permData.Tool == toolName {
+			for _, perm := range permData.Permissions {
+				if perm == permission {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
