@@ -197,6 +197,7 @@ func createExcelFileByStore(incidents []entity.SalesEntity) (*bytes.Buffer, erro
 				fmt.Sprintf("%d", incident.Line),
 				incident.Plan.Name,
 				incident.Number,
+				// incident.Protection,
 				incident.ModelSku.CommonName,
 				fmt.Sprintf("%d", incident.Imei),
 				fmt.Sprintf("%d", incident.Sim),

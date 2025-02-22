@@ -14,6 +14,7 @@ type SalesEntity struct {
 	VpOrderNumber int64              `json:"vpOrderNumber" bson:"vpOrderNumber"`
 	User          User               `json:"user" bson:"user"`
 	Plan          Plan               `json:"plan" bson:"plan"`
+	Protection    bool               `json:"protection" bson:"protection"`
 	Number        string             `json:"number" bson:"number"`
 	DisplayedDate time.Time          `json:"displayedDate" bson:"displayedDate"`
 	ModelSku      ModelSku           `json:"modelSku" bson:"modelSku"`

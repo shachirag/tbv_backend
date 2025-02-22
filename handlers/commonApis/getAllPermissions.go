@@ -12,7 +12,7 @@ import (
 )
 
 // @Summary Fetch permissions
-// @Description Fetch permissions
+// @Description Fetch permissions based on role
 // @Tags commonApis
 // @Accept application/json
 // @Param role query string false "role"
@@ -27,20 +27,21 @@ func FetchPermissions(c *fiber.Ctx) error {
 
 	var permissionsData entity.PermissionMiscEntity
 	miscColl := database.GetCollection("misc")
+
 	err := miscColl.FindOne(ctx, bson.M{"_id": "permissions"}).Decode(&permissionsData)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetPermissionsResDto{
 			Status:  false,
-			Message: "Failed to fetch permissions from MongoDB: " + err.Error(),
+			Message: "Failed to fetch permissions: " + err.Error(),
 		})
 	}
 
-	permissions := mapPermissionsToResponse(role, permissionsData)
+	permissionsResponse := mapPermissionsToResponse(role, permissionsData)
 
 	return c.Status(fiber.StatusOK).JSON(dealer.GetPermissionsResDto{
 		Status:  true,
 		Message: "Data retrieved successfully",
-		Data:    permissions,
+		Data:    permissionsResponse,
 	})
 }
 
@@ -79,7 +80,7 @@ func convertPermissions(permissions []entity.AllPermission) []dealer.AllPermissi
 		converted = append(converted, dealer.AllPermission{
 			ToolName:    perm.ToolName,
 			Tool:        perm.Tool,
-			Permissions: perm.Permissions,
+			Permissions: convertPermissionsEntityPart(perm.Permissions),
 		})
 	}
 	return converted
@@ -87,7 +88,7 @@ func convertPermissions(permissions []entity.AllPermission) []dealer.AllPermissi
 
 func convertDefaultPermissions(permissions *[]entity.AllPermission) []dealer.AllPermission {
 	if permissions == nil {
-		return nil
+		return []dealer.AllPermission{}
 	}
 
 	var converted []dealer.AllPermission
@@ -95,7 +96,35 @@ func convertDefaultPermissions(permissions *[]entity.AllPermission) []dealer.All
 		converted = append(converted, dealer.AllPermission{
 			ToolName:    perm.ToolName,
 			Tool:        perm.Tool,
-			Permissions: perm.Permissions,
+			Permissions: convertPermissionsEntityPart(perm.Permissions),
+		})
+	}
+	return converted
+}
+
+func convertPermissionsEntityPart(parts []entity.PermissionsEntityPart) []dealer.PermissionsEntityPart {
+	var converted []dealer.PermissionsEntityPart
+
+	for _, part := range parts {
+		var subPermissions []dealer.SubPermissions
+		if part.SubPermissions != nil {
+			subPermissions = convertSubPermissions(*part.SubPermissions)
+		}
+		converted = append(converted, dealer.PermissionsEntityPart{
+			Title:          part.Title,
+			Tag:            part.Tag,
+			SubPermissions: &subPermissions,
+		})
+	}
+	return converted
+}
+
+func convertSubPermissions(subs []entity.SubPermissions) []dealer.SubPermissions {
+	var converted []dealer.SubPermissions
+	for _, sub := range subs {
+		converted = append(converted, dealer.SubPermissions{
+			Title: sub.Title,
+			Tag:   sub.Tag,
 		})
 	}
 	return converted

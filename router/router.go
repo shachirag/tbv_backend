@@ -55,7 +55,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	customerAdmin.Post("/resend-otp", auth.ResendOTP)
 
 	customerAdminCommon := customerAdmin.Group("/common")
-	customerAdminCommon.Use(jwt, middlewares.Data)
+	// customerAdminCommon.Use(jwt, middlewares.Data)
 	customerAdminCommon.Get("/get-all-inboxes", commonApis.FetchAllInboxesWithPagination)
 	customerAdminCommon.Get("/get-inbox-detail", commonApis.FetchInboxById)
 	customerAdminCommon.Post("/acceptOrRejectRequest", commonApis.AcceptOrRejectRequest)
@@ -137,7 +137,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	stores := admin.Group("/stores")
 	stores.Use(jwt, middlewares.Data)
 	stores.Get("/get-all-stores", storeHandlers.FetchStoresWithPagination)
-	// stores.Get("/get-store-districts", district.FetchStoreDistricts)
+	stores.Get("/get-store-districts", district.FetchStoreDistricts)
 	stores.Post("/get-email-already-exist", storeHandlers.GetAlreadyEmailExistsOrNot)
 	stores.Post("/add-store", storeHandlers.AddStore)
 	stores.Delete("/delete-store", storeHandlers.DeleteStore)
@@ -156,6 +156,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	masterAgents.Get("/get-all-masterAgents", masterAgent.FetchMasterAgentsWithPagination)
 	masterAgents.Post("/add-masterAgent-representative", masterAgent.AddMasterAgentRepresentative)
 	masterAgents.Delete("/delete-masterAgent-representative", masterAgent.DeleteMasterAgentRepresentative)
+	masterAgents.Post("/send-login-creds", masterAgent.SendLoginCredsToMasterAgent)
 	masterAgents.Get("/get-masterAgent-detail", masterAgent.FetchMasterAgentById)
 
 	districts := customerAdmin.Group("/districts")

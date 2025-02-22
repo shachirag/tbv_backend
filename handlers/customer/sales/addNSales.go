@@ -208,7 +208,8 @@ func AddSales(c *fiber.Ctx) error {
 				Name:  sale.Plan.Name,
 				Value: sale.Plan.Value,
 			},
-			Number: sale.Number,
+			Number:     sale.Number,
+			Protection: sale.Protection,
 			ModelSku: entity.ModelSku{
 				Id:         sale.ModelSku.Id,
 				CommonName: sale.ModelSku.Name,

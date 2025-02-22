@@ -12,9 +12,20 @@ type PermissionsResponse struct {
 }
 
 type AllPermission struct {
-	ToolName    string   `json:"toolName" bson:"toolName"`
-	Tool        string   `json:"tool" bson:"tool"`
-	Permissions []string `json:"permissions" bson:"permissions"`
+	ToolName    string                  `json:"toolName" bson:"toolName"`
+	Tool        string                  `json:"tool" bson:"tool"`
+	Permissions []PermissionsEntityPart `json:"permissions" bson:"permissions"`
+}
+
+type PermissionsEntityPart struct {
+	Title          string            `json:"title" bson:"title"`
+	Tag            string            `json:"tag" bson:"tag"`
+	SubPermissions *[]SubPermissions `json:"subPermissions,omitempty" bson:"subPermissions,omitempty"`
+}
+
+type SubPermissions struct {
+	Title string `json:"title" bson:"title"`
+	Tag   string `json:"tag" bson:"tag"`
 }
 
 type AllPermissions struct {

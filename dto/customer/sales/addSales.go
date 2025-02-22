@@ -4,7 +4,7 @@ import "go.mongodb.org/mongo-driver/bson/primitive"
 
 type AddSalesReqDto struct {
 	Type          string              `json:"type" bson:"type"`
-	StoreId       primitive.ObjectID `json:"storeId" bson:"storeId"`
+	StoreId       primitive.ObjectID  `json:"storeId" bson:"storeId"`
 	OldCustomerId *primitive.ObjectID `json:"oldCustomerId" bson:"oldCustomerId"`
 	DisplayDate   string              `json:"displayDate" bson:"displayDate"`
 	NewCustomer   *NewCustomer        `json:"newCustomer" bson:"newCustomer"`
@@ -23,7 +23,7 @@ type EditSalesReqDto struct {
 type EditSalesChiragReqDto struct {
 	Type          string               `json:"type" bson:"type"`
 	OldCustomerId *primitive.ObjectID  `json:"oldCustomerId" bson:"oldCustomerId"`
-	StoreId       primitive.ObjectID  `json:"storeId" bson:"storeId"`
+	StoreId       primitive.ObjectID   `json:"storeId" bson:"storeId"`
 	NewCustomer   *NewCustomer         `json:"newCustomer" bson:"newCustomer"`
 	DisplayDate   string               `json:"displayDate" bson:"displayDate"`
 	Sales         []Sales              `json:"sales" bson:"sales"`
@@ -36,6 +36,7 @@ type Sales struct {
 	VpOrderNumber int64               `json:"vpOrderNumber" bson:"vpOrderNumber"`
 	Plan          PlanReq             `json:"plan" bson:"plan"`
 	Number        string              `json:"number" bson:"number"`
+	Protection    bool                `json:"protection" bson:"protection"`
 	ModelSku      ModelSkuReq         `json:"modelSku" bson:"modelSku"`
 	Imei          string              `json:"imei" bson:"imei"`
 	Sim           string              `json:"sim" bson:"sim"`
