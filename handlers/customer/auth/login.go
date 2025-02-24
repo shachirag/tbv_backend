@@ -53,7 +53,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(400).JSON(customerAuth.LoginCustomerResDto{
 				Status:  false,
-				Message: "Incorrect email or user not found",
+				Message: "Invalid Email or Password",
 			})
 		}
 		return c.Status(400).JSON(customerAuth.LoginCustomerResDto{
