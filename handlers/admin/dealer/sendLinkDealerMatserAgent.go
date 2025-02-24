@@ -70,14 +70,76 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 	userId := primitive.NewObjectID()
 	defaultPermissions := []entity.PermissionsData{
 		{
-			ToolName:    "Incident Reports",
-			Tool:        "incidentReports",
-			Permissions: []string{"create", "update own TSP", "view", "delete own TSP", "export"},
+			ToolName: "Incident Reports",
+			Tool:     "incidentReports",
+			Permissions: []entity.PermissionsEntityPart{
+				{
+					Title: "Create",
+					Tag:   "create",
+				},
+				{
+					Title: "Update",
+					Tag:   "update",
+					SubPermissions: &[]entity.SubPermissions{
+						{
+							Title: "update own tsp",
+							Tag:   "updateOwnTsp",
+						},
+					},
+				},
+				{
+					Title: "View",
+					Tag:   "view",
+				},
+				{
+					Title: "Delete",
+					Tag:   "delete",
+					SubPermissions: &[]entity.SubPermissions{
+						{
+							Title: "delete own tsp",
+							Tag:   "deleteOwnTsp",
+						},
+					},
+				},
+			},
 		},
 		{
-			ToolName:    "Sale Entry",
-			Tool:        "salesEntry",
-			Permissions: []string{"create", "update own TSP", "view", "delete own TSP"},
+			ToolName: "Sale Entry",
+			Tool:     "salesEntry",
+			Permissions: []entity.PermissionsEntityPart{
+				{
+					Title: "Create",
+					Tag:   "create",
+				},
+				{
+					Title: "Update",
+					Tag:   "update",
+					SubPermissions: &[]entity.SubPermissions{
+						{
+							Title: "update own tsp",
+							Tag:   "updateOwnTsp",
+						},
+					},
+				},
+				{
+					Title: "View",
+					Tag:   "view",
+				},
+				{
+					Title: "Delete",
+					Tag:   "delete",
+					SubPermissions: &[]entity.SubPermissions{
+						{
+							Title: "delete own tsp",
+							Tag:   "deleteOwnTsp",
+						},
+					},
+				},
+				{
+					Title: "Export",
+					Tag:   "export",
+				},
+			},
 		},
 	}
 

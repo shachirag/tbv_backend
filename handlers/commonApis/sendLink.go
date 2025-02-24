@@ -20,7 +20,7 @@ import (
 // @Summary send Email link
 // @Description send Email link
 // @Tags commonApis
-// @Accept multipart/form-data
+// @Accept json
 //
 //	@Param Authorization header	string true	"Authentication header"
 //
@@ -271,70 +271,42 @@ func SendEmailLink(c *fiber.Ctx) error {
 		Url:     emailLink,
 	})
 }
-
 func mapPermissions(entityPermissions *[]dealer.Permissions) *[]entity.PermissionsData {
 	if entityPermissions == nil {
 		return nil
 	}
 
-	result := make([]entity.PermissionsData, len(*entityPermissions))
+	// Correcting the result slice type to match the return type
+	result := make([]entity.PermissionsData, len(*entityPermissions)) 
+
 	for i, permission := range *entityPermissions {
-		result[i] = entity.PermissionsData{
+		mappedPermissions := make([]entity.PermissionsEntityPart, len(permission.Permissions))
+		
+		for j, permEntity := range permission.Permissions {
+			var subPermissions []entity.SubPermissions
+			if permEntity.SubPermissions != nil {
+				subPermissions = make([]entity.SubPermissions, len(*permEntity.SubPermissions))
+				for k, subPerm := range *permEntity.SubPermissions {
+					subPermissions[k] = entity.SubPermissions{
+						Title: subPerm.Title,
+						Tag:   subPerm.Tag,
+					}
+				}
+			}
+
+			mappedPermissions[j] = entity.PermissionsEntityPart{
+				Title:          permEntity.Title,
+				Tag:            permEntity.Tag,
+				SubPermissions: &subPermissions,
+			}
+		}
+
+		result[i] = entity.PermissionsData{ // Corrected assignment
 			ToolName:    permission.ToolName,
 			Tool:        permission.Tool,
-			Permissions: permission.Permissions,
+			Permissions: mappedPermissions,
 		}
 	}
+
 	return &result
 }
-
-// func mapPermissions(input *dealer.Permissions) *entity.Permissions {
-// 	if input == nil {
-// 		return nil
-// 	}
-
-// 	var calculatorPermissions []entity.CalculatorPermissions
-// 	for _, permission := range input.Calculator {
-// 		calculatorPermissions = append(calculatorPermissions, entity.CalculatorPermissions{
-// 			CalculatorPerm: permission.Calculator,
-// 			Sheets:         mapSheetsDataDetailReq(permission.Sheets),
-// 		})
-// 	}
-
-// 	return &entity.Permissions{
-// 		IncidentReport: input.IncidentReport,
-// 		Sales:          input.Sales,
-// 		Calculator:     calculatorPermissions,
-// 	}
-
-// }
-
-// func mapSheetsDataDetailReq(input *[]dealer.SheetsData) *[]entity.SheetsData {
-// 	if input == nil {
-// 		return nil
-// 	}
-
-// 	result := make([]entity.SheetsData, len(*input))
-// 	for i, sheet := range *input {
-// 		result[i] = entity.SheetsData{
-// 			SheetNumber: sheet.SheetNumber,
-// 			SheetId:     sheet.SheetId,
-// 		}
-// 	}
-// 	return &result
-// }
-
-// func mapSheetsData(input *[]dealer.SheetsData) *[]entity.SheetsData {
-// 	if input == nil {
-// 		return nil
-// 	}
-
-// 	result := make([]entity.SheetsData, len(*input))
-// 	for i, sheet := range *input {
-// 		result[i] = entity.SheetsData{
-// 			SheetNumber: sheet.SheetNumber,
-// 			SheetId:     sheet.SheetId,
-// 		}
-// 	}
-// 	return &result
-// }

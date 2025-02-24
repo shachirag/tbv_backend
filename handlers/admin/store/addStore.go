@@ -60,6 +60,7 @@ func AddStore(c *fiber.Ctx) error {
 
 	var dealerId, masterAgentId primitive.ObjectID
 	var dealerFirstName, dealerLastName, masterAgentFirstName, masterAgentLastName string
+	storeId := primitive.NewObjectID()
 
 	if data.DealerId != nil {
 		dealerId = *data.DealerId
@@ -115,14 +116,80 @@ func AddStore(c *fiber.Ctx) error {
 
 		defaultPermissions := []entity.PermissionsData{
 			{
-				ToolName:    "Incident Reports",
-				Tool:        "incidentReports",
-				Permissions: []string{"create", "update own TSP", "view", "delete own TSP", "export"},
+				ToolName: "Incident Reports",
+				Tool:     "incidentReports",
+				Permissions: []entity.PermissionsEntityPart{
+					{
+						Title: "Create",
+						Tag:   "create",
+					},
+					{
+						Title: "Update",
+						Tag:   "update",
+						SubPermissions: &[]entity.SubPermissions{
+							{
+								Title: "update own tsp",
+								Tag:   "updateOwnTsp",
+							},
+						},
+					},
+					{
+						Title: "View",
+						Tag:   "view",
+					},
+					{
+						Title: "Delete",
+						Tag:   "delete",
+						SubPermissions: &[]entity.SubPermissions{
+							{
+								Title: "delete own tsp",
+								Tag:   "deleteOwnTsp",
+							},
+						},
+					},
+					{
+						Title: "Export",
+						Tag:   "export",
+					},
+				},
 			},
 			{
-				ToolName:    "Sale Entry",
-				Tool:        "salesEntry",
-				Permissions: []string{"create", "update own TSP", "view", "delete own TSP"},
+				ToolName: "Sale Entry",
+				Tool:     "salesEntry",
+				Permissions: []entity.PermissionsEntityPart{
+					{
+						Title: "Create",
+						Tag:   "create",
+					},
+					{
+						Title: "Update",
+						Tag:   "update",
+						SubPermissions: &[]entity.SubPermissions{
+							{
+								Title: "update own tsp",
+								Tag:   "updateOwnTsp",
+							},
+						},
+					},
+					{
+						Title: "View",
+						Tag:   "view",
+					},
+					{
+						Title: "Delete",
+						Tag:   "delete",
+						SubPermissions: &[]entity.SubPermissions{
+							{
+								Title: "delete own tsp",
+								Tag:   "deleteOwnTsp",
+							},
+						},
+					},
+					{
+						Title: "Export",
+						Tag:   "export",
+					},
+				},
 			},
 		}
 
@@ -135,6 +202,7 @@ func AddStore(c *fiber.Ctx) error {
 			Dealer: &entity.DealerRoleEntity{
 				FirstName:      data.NewDealer.FirstName,
 				LastName:       data.NewDealer.LastName,
+				Stores:         []primitive.ObjectID{storeId},
 				ContactNumbers: []string{number},
 				ContactEmails:  []string{data.NewDealer.Email},
 			},
@@ -193,14 +261,20 @@ func AddStore(c *fiber.Ctx) error {
 
 		defaultPermissions := []entity.PermissionsData{
 			{
-				ToolName:    "Incident Reports",
-				Tool:        "incidentReports",
-				Permissions: []string{"view"},
+				ToolName: "Incident Reports",
+				Tool:     "incidentReports",
+				Permissions: []entity.PermissionsEntityPart{{
+					Title: "View",
+					Tag:   "view",
+				}},
 			},
 			{
-				ToolName:    "Sale Entry",
-				Tool:        "salesEntry",
-				Permissions: []string{"view"},
+				ToolName: "Sale Entry",
+				Tool:     "salesEntry",
+				Permissions: []entity.PermissionsEntityPart{{
+					Title: "View",
+					Tag:   "view",
+				}},
 			},
 		}
 
@@ -220,7 +294,7 @@ func AddStore(c *fiber.Ctx) error {
 
 		registrationRequestStatus := "accepted"
 		newMasterAgent := entity.VeryUserEntity{
-			Id:            primitive.NewObjectID(),
+			Id:            storeId,
 			Role:          "masterAgent",
 			RoleShortName: "MA",
 			CreatedAt:     time.Now().UTC(),
@@ -246,6 +320,7 @@ func AddStore(c *fiber.Ctx) error {
 					DialCode: data.NewMasterAgent.Whatsapp.DialCode,
 					Number:   data.NewMasterAgent.Whatsapp.Number,
 				},
+				Stores:   []primitive.ObjectID{storeId},
 				Landline: data.NewMasterAgent.LandLine,
 				Domain:   data.NewMasterAgent.Domain,
 				// ContactNumbers: &numberData,

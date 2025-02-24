@@ -78,6 +78,35 @@ func DeleteStore(c *fiber.Ctx) error {
 			return nil, errors.New("failed to update district")
 		}
 
+		userFilter := bson.M{
+			"$or": []bson.M{
+				{"dealer.stores": storeObjId},
+				{"masterAgent.stores": storeObjId},
+				{"districtManager.stores": storeObjId},
+				{"storeManager.stores": storeObjId},
+				{"storeAssistantManager.stores": storeObjId},
+				{"storeAssociate.stores": storeObjId},
+				{"operation.stores": storeObjId},
+			},
+		}
+
+		userUpdate := bson.M{
+			"$pull": bson.M{
+				"dealer.stores":                storeObjId,
+				"masterAgent.stores":           storeObjId,
+				"districtManager.stores":       storeObjId,
+				"storeManager.stores":          storeObjId,
+				"storeAssistantManager.stores": storeObjId,
+				"storeAssociate.stores":        storeObjId,
+				"operation.stores":             storeObjId,
+			},
+		}
+
+		_, err = database.GetCollection("user").UpdateMany(sessCtx, userFilter, userUpdate)
+		if err != nil && err != mongo.ErrNoDocuments {
+			return nil, errors.New("failed to update user")
+		}
+
 		return nil, nil
 	}
 

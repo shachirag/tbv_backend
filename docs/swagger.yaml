@@ -72,11 +72,33 @@ definitions:
     properties:
       permissions:
         items:
-          type: string
+          $ref: '#/definitions/commonApis.PermissionsData'
         type: array
       tool:
         type: string
       toolName:
+        type: string
+    type: object
+  commonApis.PermissionsData:
+    properties:
+      permissions:
+        items:
+          $ref: '#/definitions/commonApis.PermissionsEntityPart'
+        type: array
+      tool:
+        type: string
+      toolName:
+        type: string
+    type: object
+  commonApis.PermissionsEntityPart:
+    properties:
+      subPermissions:
+        items:
+          $ref: '#/definitions/commonApis.SubPermissions'
+        type: array
+      tag:
+        type: string
+      title:
         type: string
     type: object
   commonApis.StoreAddress:
@@ -104,6 +126,13 @@ definitions:
       id:
         type: string
       name:
+        type: string
+    type: object
+  commonApis.SubPermissions:
+    properties:
+      tag:
+        type: string
+      title:
         type: string
     type: object
   commonApis.TabDetailRes:
@@ -192,6 +221,8 @@ definitions:
     type: object
   customerAuth.CustomerResDto:
     properties:
+      domain:
+        type: string
       email:
         type: string
       firstName:
@@ -286,11 +317,22 @@ definitions:
     properties:
       permissions:
         items:
-          type: string
+          $ref: '#/definitions/customerAuth.PermissionsEntityPart'
         type: array
       tool:
         type: string
       toolName:
+        type: string
+    type: object
+  customerAuth.PermissionsEntityPart:
+    properties:
+      subPermissions:
+        items:
+          $ref: '#/definitions/customerAuth.SubPermissions'
+        type: array
+      tag:
+        type: string
+      title:
         type: string
     type: object
   customerAuth.ResendOtpReqDto:
@@ -367,6 +409,13 @@ definitions:
       status:
         type: boolean
     type: object
+  customerAuth.SubPermissions:
+    properties:
+      tag:
+        type: string
+      title:
+        type: string
+    type: object
   customerAuth.UpdateCustomerResDto:
     properties:
       message:
@@ -423,7 +472,7 @@ definitions:
     properties:
       permissions:
         items:
-          type: string
+          $ref: '#/definitions/dealer.PermissionsEntityPart'
         type: array
       tool:
         type: string
@@ -635,11 +684,22 @@ definitions:
     properties:
       permissions:
         items:
-          type: string
+          $ref: '#/definitions/dealer.PermissionsEntityPart'
         type: array
       tool:
         type: string
       toolName:
+        type: string
+    type: object
+  dealer.PermissionsEntityPart:
+    properties:
+      subPermissions:
+        items:
+          $ref: '#/definitions/dealer.SubPermissions'
+        type: array
+      tag:
+        type: string
+      title:
         type: string
     type: object
   dealer.PermissionsResponse:
@@ -716,6 +776,13 @@ definitions:
       id:
         type: string
       name:
+        type: string
+    type: object
+  dealer.SubPermissions:
+    properties:
+      tag:
+        type: string
+      title:
         type: string
     type: object
   district.AddDistrictReqDto:
@@ -918,6 +985,8 @@ definitions:
     properties:
       address:
         $ref: '#/definitions/inbox.Address'
+      domain:
+        type: string
       email:
         type: string
       firstName:
@@ -1686,6 +1755,8 @@ definitions:
         $ref: '#/definitions/sales.PlanReq'
       port:
         $ref: '#/definitions/sales.PortReq'
+      protection:
+        type: boolean
       sim:
         type: string
       today:
@@ -1727,6 +1798,8 @@ definitions:
         $ref: '#/definitions/sales.PlanReq'
       port:
         $ref: '#/definitions/sales.PortReq'
+      protection:
+        type: boolean
       sim:
         type: string
       today:
@@ -3804,6 +3877,26 @@ paths:
       summary: Fetch dealers
       tags:
       - admin
+  /admin/stores/get-store-districts:
+    get:
+      consumes:
+      - application/json
+      description: Fetch all districts with store names and user details resolved
+      parameters:
+      - description: storeId
+        in: query
+        name: storeId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/district.DistrictListingResDto'
+      summary: Fetch districts
+      tags:
+      - admin
   /admin/stores/get-unused-dealers-masterAgents:
     get:
       consumes:
@@ -4625,7 +4718,7 @@ paths:
     get:
       consumes:
       - application/json
-      description: Fetch permissions
+      description: Fetch permissions based on role
       parameters:
       - description: role
         in: query
@@ -4708,10 +4801,6 @@ paths:
         in: query
         name: roleId
         type: string
-      - description: role
-        in: query
-        name: role
-        type: string
       - description: search
         in: query
         name: search
@@ -4755,7 +4844,7 @@ paths:
   /customerAdmin/common/send-email-link:
     post:
       consumes:
-      - multipart/form-data
+      - application/json
       description: send Email link
       parameters:
       - description: Authentication header
@@ -5029,6 +5118,9 @@ paths:
         in: header
         name: Authorization
         required: true
+        type: string
+      - in: formData
+        name: domain
         type: string
       - in: formData
         name: firstName

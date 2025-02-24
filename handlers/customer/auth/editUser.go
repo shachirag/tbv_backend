@@ -111,6 +111,7 @@ func UpdateCustomer(c *fiber.Ctx) error {
 			"$set": bson.M{
 				"masterAgent.firstName":                 data.FirstName,
 				"masterAgent.lastName":                  data.LastName,
+				"masterAgent.domain":                    data.Domain,
 				"masterAgent.mobileNumber.number":       data.Number,
 				"masterAgent.landline":                  data.Landline,
 				"masterAgent.address.mainOfficeAddress": data.Address.MainOfficeAddress,

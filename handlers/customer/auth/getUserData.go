@@ -156,6 +156,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			Id:            userDate.Id,
 			Role:          userDate.Role,
 			Listing:       &listings,
+			Domain:        &userDate.MasterAgent.Domain,
 			RoleShortName: userDate.RoleShortName,
 			FirstName:     userDate.MasterAgent.FirstName,
 			LastName:      userDate.MasterAgent.LastName,
@@ -323,10 +324,30 @@ func mapPermissions(entityPermissions *[]entity.PermissionsData) *[]customerAuth
 
 	result := make([]customerAuth.Permissions, len(*entityPermissions))
 	for i, permission := range *entityPermissions {
+		mappedPermissions := make([]customerAuth.PermissionsEntityPart, len(permission.Permissions))
+		for j, permEntity := range permission.Permissions {
+			var subPermissions []customerAuth.SubPermissions
+			if permEntity.SubPermissions != nil {
+				subPermissions = make([]customerAuth.SubPermissions, len(*permEntity.SubPermissions))
+				for k, subPerm := range *permEntity.SubPermissions {
+					subPermissions[k] = customerAuth.SubPermissions{
+						Title: subPerm.Title,
+						Tag:   subPerm.Tag,
+					}
+				}
+			}
+
+			mappedPermissions[j] = customerAuth.PermissionsEntityPart{
+				Title:          permEntity.Title,
+				Tag:            permEntity.Tag,
+				SubPermissions: &subPermissions,
+			}
+		}
+
 		result[i] = customerAuth.Permissions{
 			ToolName:    permission.ToolName,
 			Tool:        permission.Tool,
-			Permissions: permission.Permissions,
+			Permissions: mappedPermissions,
 		}
 	}
 	return &result

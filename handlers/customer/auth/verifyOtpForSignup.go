@@ -136,31 +136,32 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 
 	var userId *primitive.ObjectID
 	var roleShortName string
+	var permissions *[]customerAuth.Permissions
 	var status *string
 	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
 		displayedOnly := []string{}
 		switch data.Role {
 		case "dealer":
 			displayedOnly = []string{"admin"}
-			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
+			userId, roleShortName, status, permissions, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
 		case "masterAgent":
 			displayedOnly = []string{"admin"}
-			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
+			userId, roleShortName, status, permissions, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
 		case "districtManager":
 			displayedOnly = []string{"admin", "dealer"}
-			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
+			userId, roleShortName, status, permissions, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
 		case "storeManager":
 			displayedOnly = []string{"admin", "dealer", "districtManager"}
-			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
+			userId, roleShortName, status, permissions, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
 		case "storeAssistantManager":
 			displayedOnly = []string{"admin", "dealer", "districtManager", "storeManager"}
-			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
+			userId, roleShortName, status, permissions, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
 		case "storeAssociate":
 			displayedOnly = []string{"admin", "dealer", "districtManager", "storeManager", "storeAssistantManager", "operations"}
-			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
+			userId, roleShortName, status, permissions, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
 		case "operation":
 			displayedOnly = []string{"admin", "dealer", "districtManager", "storeManager", "storeAssistantManager", "storeAssociate"}
-			userId, roleShortName, status, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
+			userId, roleShortName, status, permissions, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
 		default:
 			return nil, errors.New("invalid role")
 		}
@@ -235,6 +236,7 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 			Role:          data.Role,
 			StoreAddress:  convertAddAddressRes((*customerAuth.StoreAddress)(data.BusinessAddress)),
 			RoleShortName: roleShortName,
+			Permissions:   permissions,
 		},
 	})
 }
@@ -255,7 +257,7 @@ func convertAddAddressRes(input *customerAuth.StoreAddress) *customerAuth.StoreA
 	return &keyEventsEntity
 }
 
-func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyOtpReqDto, mainTspId primitive.ObjectID, storeEmail string, hashedPassword []byte) (*primitive.ObjectID, string, *string, error) {
+func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyOtpReqDto, mainTspId primitive.ObjectID, storeEmail string, hashedPassword []byte) (*primitive.ObjectID, string, *string, *[]customerAuth.Permissions, error) {
 	userColl := database.GetCollection("user")
 
 	userFilter := bson.M{}
@@ -269,25 +271,31 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 
 		counts, err := userColl.CountDocuments(sessCtx, userFilter)
 		if err != nil {
-			return nil, "", nil, errors.New("failed to count users")
+			return nil, "", nil, nil, errors.New("failed to count users")
 		}
 
 		if counts <= 0 {
-			return nil, "", nil, errors.New("your %s is incorrect" + mainTspId.Hex())
+			return nil, "", nil, nil, errors.New("your %s is incorrect" + mainTspId.Hex())
 		}
 	}
 
-	result := userColl.FindOne(sessCtx, userFilter)
+	filter := bson.M{
+		"login.email":                      storeEmail,
+		"status.isDeleted":                 false,
+		"status.isBlocked":                 false,
+		"status.registration.isRegistered": false,
+	}
+	result := userColl.FindOne(sessCtx, filter)
 	if result.Err() != nil {
 		if result.Err() == mongo.ErrNoDocuments {
-			return nil, "", nil, result.Err()
+			return nil, "", nil, nil, result.Err()
 		}
-		return nil, "", nil, result.Err()
+		return nil, "", nil, nil, result.Err()
 	}
 
 	var userData entity.VeryUserEntity
 	if err := result.Decode(&userData); err != nil {
-		return nil, "", nil, err
+		return nil, "", nil, nil, err
 	}
 
 	if data.Role != "dealer" && data.Role != "masterAgent" {
@@ -303,7 +311,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 				}
 			}
 			if !tspIdFound {
-				return nil, "", nil, fmt.Errorf("invalid tspId: The provided tspId does not match any of your assigned store IDs. Please check your tspId")
+				return nil, "", nil, nil, fmt.Errorf("invalid tspId: The provided tspId does not match any of your assigned store IDs. Please check your tspId")
 			}
 		case "storeManager":
 			if userData.StoreManager != nil {
@@ -315,7 +323,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 				}
 			}
 			if !tspIdFound {
-				return nil, "", nil, fmt.Errorf("invalid tspId: The provided tspId does not match any of your assigned store IDs. Please check your tspId")
+				return nil, "", nil, nil, fmt.Errorf("invalid tspId: The provided tspId does not match any of your assigned store IDs. Please check your tspId")
 			}
 
 		case "storeAssistantManager":
@@ -328,7 +336,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 				}
 			}
 			if !tspIdFound {
-				return nil, "", nil, fmt.Errorf("invalid tspId: The provided tspId does not match any of your assigned store IDs. Please check your tspId")
+				return nil, "", nil, nil, fmt.Errorf("invalid tspId: The provided tspId does not match any of your assigned store IDs. Please check your tspId")
 			}
 
 		case "storeAssociate":
@@ -341,7 +349,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 				}
 			}
 			if !tspIdFound {
-				return nil, "", nil, fmt.Errorf("invalid tspId: The provided tspId does not match any of your assigned store IDs. Please check your tspId")
+				return nil, "", nil, nil, fmt.Errorf("invalid tspId: The provided tspId does not match any of your assigned store IDs. Please check your tspId")
 			}
 		case "operation":
 			if userData.Operation != nil {
@@ -353,7 +361,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 				}
 			}
 			if !tspIdFound {
-				return nil, "", nil, fmt.Errorf("invalid tspId: The provided tspId does not match any of your assigned store IDs. Please check your tspId")
+				return nil, "", nil, nil, fmt.Errorf("invalid tspId: The provided tspId does not match any of your assigned store IDs. Please check your tspId")
 			}
 
 		}
@@ -364,7 +372,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 	switch data.Role {
 	case "dealer":
 		if !isDealerEmailValid(data.Email, userData.Dealer) {
-			return nil, "", nil, errors.New("your email is incorrect")
+			return nil, "", nil, nil, errors.New("your email is incorrect")
 		}
 		customerEntity = subEntity.VeryUserEntitySubEntity{
 			Login: subEntity.Login{
@@ -607,7 +615,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 			UpdatedAt: time.Now().UTC(),
 		}
 	default:
-		return nil, "", nil, errors.New("invalid role")
+		return nil, "", nil, nil, errors.New("invalid role")
 	}
 
 	userUpdateFilter := bson.M{
@@ -618,10 +626,12 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 
 	_, err := userColl.UpdateOne(sessCtx, userUpdateFilter, bson.M{"$set": customerEntity}, options.Update().SetUpsert(true))
 	if err != nil {
-		return nil, "", nil, err
+		return nil, "", nil, nil, err
 	}
 
-	return &userData.Id, userData.RoleShortName, userData.Status.Registration.RegistrationRequestStatus, nil
+	mappedPermissions := mapPermissions(userData.Permissions)
+
+	return &userData.Id, userData.RoleShortName, userData.Status.Registration.RegistrationRequestStatus, mappedPermissions, nil
 }
 
 func isDealerEmailValid(email string, dealer *entity.DealerRoleEntity) bool {
@@ -678,16 +688,16 @@ func isDealerEmailValid(email string, dealer *entity.DealerRoleEntity) bool {
 // 	return false
 // }
 
-func isMasterAgentEmailValid(email string, masterAgent *entity.MasterAgentRoleEntity) bool {
-	if masterAgent.ContactEmails != nil {
-		for _, contactEmail := range *masterAgent.ContactEmails {
-			if email == contactEmail {
-				return true
-			}
-		}
-	}
-	return false
-}
+// func isMasterAgentEmailValid(email string, masterAgent *entity.MasterAgentRoleEntity) bool {
+// 	if masterAgent.ContactEmails != nil {
+// 		for _, contactEmail := range *masterAgent.ContactEmails {
+// 			if email == contactEmail {
+// 				return true
+// 			}
+// 		}
+// 	}
+// 	return false
+// }
 
 // func VerifyOtpForSignup(c *fiber.Ctx) error {
 

@@ -156,40 +156,40 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 		}
 	}
 
-	incidentReportPermissions := getUserPermissions(userData.Permissions, "Incident Reports")
+	incidentReportPermissions := getUserPermissions(userData.Permissions, "incidentReports")
 
 	now := time.Now().UTC()
 	for _, incidentData := range incidents {
 		isEdit := incidentReportPermissions["isEdit"]
 		isDelete := incidentReportPermissions["isDelete"]
-	
+
 		if middlewareData.Role == "storeAssociate" && incidentData.UserId != middlewareData.Id {
 			isEdit = false
 			isDelete = false
 		}
-	
+
 		if middlewareData.Role != "storeAssociate" {
 			if isEdit {
-				if hasSpecificPermission(userData.Permissions, "Incident Reports", "update own sub / 2hr") {
+				if hasSpecificPermission(userData.Permissions, "incidentReports", "updateOwnSub24hr") {
 					duration := now.Sub(incidentData.CreatedAt)
 					if duration.Hours() > 2 {
 						isEdit = false
 					}
-				} else if hasSpecificPermission(userData.Permissions, "Incident Reports", "update own sub / 24hr") {
+				} else if hasSpecificPermission(userData.Permissions, "incidentReports", "updateOwnSub24hr") {
 					duration := now.Sub(incidentData.CreatedAt)
 					if duration.Hours() > 24 {
 						isEdit = false
 					}
 				}
 			}
-	
+
 			if isDelete {
-				if hasSpecificPermission(userData.Permissions, "Incident Reports", "delete own sub / 2hr") {
+				if hasSpecificPermission(userData.Permissions, "incidentReports", "deleteOwnSub24hr") {
 					duration := now.Sub(incidentData.CreatedAt)
 					if duration.Hours() > 2 {
 						isDelete = false
 					}
-				} else if hasSpecificPermission(userData.Permissions, "Incident Reports", "delete own sub / 24hr") {
+				} else if hasSpecificPermission(userData.Permissions, "incidentReports", "deleteOwnSub24hr") {
 					duration := now.Sub(incidentData.CreatedAt)
 					if duration.Hours() > 24 {
 						isDelete = false
@@ -277,7 +277,7 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusOK).JSON(finalResponse)
 }
 
-func getUserPermissions(userPermissions *[]entity.PermissionsData, toolName string) map[string]bool {
+func getUserPermissions(userPermissions *[]entity.PermissionsData, tool string) map[string]bool {
 	permissionsMap := map[string]bool{
 		"isView":   false,
 		"isAdd":    false,
@@ -291,19 +291,30 @@ func getUserPermissions(userPermissions *[]entity.PermissionsData, toolName stri
 	}
 
 	for _, permData := range *userPermissions {
-		if permData.Tool == toolName {
-			for _, perm := range permData.Permissions {
-				switch perm {
+		if permData.Tool == tool {
+			for _, permEntity := range permData.Permissions {
+				switch permEntity.Tag {
 				case "view":
 					permissionsMap["isView"] = true
 				case "create":
 					permissionsMap["isAdd"] = true
-				case "update", "update own TSP", "update own sub", "update own TSP / 24hr", "update own sub / 24hr":
+				case "update":
 					permissionsMap["isEdit"] = true
-				case "delete", "delete own TSP", "delete own sub", "delete own TSP / 24hr", "delete own sub / 24hr":
+				case "delete":
 					permissionsMap["isDelete"] = true
 				case "export":
 					permissionsMap["isExport"] = true
+				}
+
+				if permEntity.SubPermissions != nil {
+					for _, subPerm := range *permEntity.SubPermissions {
+						switch subPerm.Tag {
+						case "updateOwnTsp", "updateOwnSub", "updateOwnTsp24hr", "updateOwnSub24hr":
+							permissionsMap["isEdit"] = true
+						case "deleteOwnTsp", "deleteOwnSub", "deleteOwnTsp24hr", "deleteOwnSub24hr":
+							permissionsMap["isDelete"] = true
+						}
+					}
 				}
 			}
 			break
@@ -319,9 +330,16 @@ func hasSpecificPermission(userPermissions *[]entity.PermissionsData, toolName s
 
 	for _, permData := range *userPermissions {
 		if permData.Tool == toolName {
-			for _, perm := range permData.Permissions {
-				if perm == permission {
+			for _, permEntity := range permData.Permissions {
+				if permEntity.Tag == permission {
 					return true
+				}
+				if permEntity.SubPermissions != nil {
+					for _, subPerm := range *permEntity.SubPermissions {
+						if subPerm.Tag == permission {
+							return true
+						}
+					}
 				}
 			}
 		}

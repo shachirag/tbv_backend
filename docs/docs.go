@@ -1443,6 +1443,37 @@ const docTemplate = `{
                 }
             }
         },
+        "/admin/stores/get-store-districts": {
+            "get": {
+                "description": "Fetch all districts with store names and user details resolved",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch districts",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "storeId",
+                        "name": "storeId",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/district.DistrictListingResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/admin/stores/get-unused-dealers-masterAgents": {
             "get": {
                 "description": "Fetch dealers",
@@ -2674,7 +2705,7 @@ const docTemplate = `{
         },
         "/customerAdmin/common/get-permissions": {
             "get": {
-                "description": "Fetch permissions",
+                "description": "Fetch permissions based on role",
                 "consumes": [
                     "application/json"
                 ],
@@ -2810,12 +2841,6 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "role",
-                        "name": "role",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
                         "description": "search",
                         "name": "search",
                         "in": "query"
@@ -2874,7 +2899,7 @@ const docTemplate = `{
             "post": {
                 "description": "send Email link",
                 "consumes": [
-                    "multipart/form-data"
+                    "application/json"
                 ],
                 "produces": [
                     "application/json"
@@ -3301,6 +3326,11 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
+                        "name": "domain",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
                         "name": "firstName",
                         "in": "formData"
                     },
@@ -3710,13 +3740,47 @@ const docTemplate = `{
                 "permissions": {
                     "type": "array",
                     "items": {
-                        "type": "string"
+                        "$ref": "#/definitions/commonApis.PermissionsData"
                     }
                 },
                 "tool": {
                     "type": "string"
                 },
                 "toolName": {
+                    "type": "string"
+                }
+            }
+        },
+        "commonApis.PermissionsData": {
+            "type": "object",
+            "properties": {
+                "permissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/commonApis.PermissionsEntityPart"
+                    }
+                },
+                "tool": {
+                    "type": "string"
+                },
+                "toolName": {
+                    "type": "string"
+                }
+            }
+        },
+        "commonApis.PermissionsEntityPart": {
+            "type": "object",
+            "properties": {
+                "subPermissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/commonApis.SubPermissions"
+                    }
+                },
+                "tag": {
+                    "type": "string"
+                },
+                "title": {
                     "type": "string"
                 }
             }
@@ -3759,6 +3823,17 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "commonApis.SubPermissions": {
+            "type": "object",
+            "properties": {
+                "tag": {
+                    "type": "string"
+                },
+                "title": {
                     "type": "string"
                 }
             }
@@ -3896,6 +3971,9 @@ const docTemplate = `{
         "customerAuth.CustomerResDto": {
             "type": "object",
             "properties": {
+                "domain": {
+                    "type": "string"
+                },
                 "email": {
                     "type": "string"
                 },
@@ -4041,13 +4119,30 @@ const docTemplate = `{
                 "permissions": {
                     "type": "array",
                     "items": {
-                        "type": "string"
+                        "$ref": "#/definitions/customerAuth.PermissionsEntityPart"
                     }
                 },
                 "tool": {
                     "type": "string"
                 },
                 "toolName": {
+                    "type": "string"
+                }
+            }
+        },
+        "customerAuth.PermissionsEntityPart": {
+            "type": "object",
+            "properties": {
+                "subPermissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/customerAuth.SubPermissions"
+                    }
+                },
+                "tag": {
+                    "type": "string"
+                },
+                "title": {
                     "type": "string"
                 }
             }
@@ -4166,6 +4261,17 @@ const docTemplate = `{
                 }
             }
         },
+        "customerAuth.SubPermissions": {
+            "type": "object",
+            "properties": {
+                "tag": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
         "customerAuth.UpdateCustomerResDto": {
             "type": "object",
             "properties": {
@@ -4253,7 +4359,7 @@ const docTemplate = `{
                 "permissions": {
                     "type": "array",
                     "items": {
-                        "type": "string"
+                        "$ref": "#/definitions/dealer.PermissionsEntityPart"
                     }
                 },
                 "tool": {
@@ -4580,13 +4686,30 @@ const docTemplate = `{
                 "permissions": {
                     "type": "array",
                     "items": {
-                        "type": "string"
+                        "$ref": "#/definitions/dealer.PermissionsEntityPart"
                     }
                 },
                 "tool": {
                     "type": "string"
                 },
                 "toolName": {
+                    "type": "string"
+                }
+            }
+        },
+        "dealer.PermissionsEntityPart": {
+            "type": "object",
+            "properties": {
+                "subPermissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dealer.SubPermissions"
+                    }
+                },
+                "tag": {
+                    "type": "string"
+                },
+                "title": {
                     "type": "string"
                 }
             }
@@ -4704,6 +4827,17 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "dealer.SubPermissions": {
+            "type": "object",
+            "properties": {
+                "tag": {
+                    "type": "string"
+                },
+                "title": {
                     "type": "string"
                 }
             }
@@ -5016,6 +5150,9 @@ const docTemplate = `{
             "properties": {
                 "address": {
                     "$ref": "#/definitions/inbox.Address"
+                },
+                "domain": {
+                    "type": "string"
                 },
                 "email": {
                     "type": "string"
@@ -6193,6 +6330,9 @@ const docTemplate = `{
                 "port": {
                     "$ref": "#/definitions/sales.PortReq"
                 },
+                "protection": {
+                    "type": "boolean"
+                },
                 "sim": {
                     "type": "string"
                 },
@@ -6254,6 +6394,9 @@ const docTemplate = `{
                 },
                 "port": {
                     "$ref": "#/definitions/sales.PortReq"
+                },
+                "protection": {
+                    "type": "boolean"
                 },
                 "sim": {
                     "type": "string"

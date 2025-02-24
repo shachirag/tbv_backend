@@ -1,7 +1,6 @@
 package commonApis
 
 import (
-	"fmt"
 	"tbvAssistant/database"
 	inbox "tbvAssistant/dto/admin/inbox"
 	"tbvAssistant/entity"
@@ -74,6 +73,8 @@ func FetchInboxById(c *fiber.Ctx) error {
 	var dialCode string
 	var number string
 	var pinCode *string
+	var domain string
+	var userStoreIds []primitive.ObjectID
 	var address inbox.Address
 	switch userData.Role {
 	case "dealer":
@@ -82,6 +83,10 @@ func FetchInboxById(c *fiber.Ctx) error {
 		email = userData.Login.Email
 		dialCode = userData.Dealer.MobileNumber.DialCode
 		number = userData.Dealer.MobileNumber.Number
+		pinCode = userData.Dealer.PinNumber
+		if userData.Dealer.Stores != nil && len(userData.Dealer.Stores) > 0 {
+			userStoreIds = append(userStoreIds, userData.Dealer.Stores...)
+		}
 		pinCode = userData.Dealer.PinNumber
 		address = inbox.Address{
 			MainOfficeAddress: userData.Dealer.Address.MainOfficeAddress,
@@ -104,6 +109,9 @@ func FetchInboxById(c *fiber.Ctx) error {
 			Address:           userData.DistrictManager.Address.Address,
 			ZipCode:           userData.DistrictManager.Address.ZipCode,
 		}
+		if userData.DistrictManager.Stores != nil && len(userData.DistrictManager.Stores) > 0 {
+			userStoreIds = append(userStoreIds, userData.DistrictManager.Stores...)
+		}
 	case "masterAgent":
 		firstName = userData.MasterAgent.FirstName
 		lastName = userData.MasterAgent.LastName
@@ -111,12 +119,16 @@ func FetchInboxById(c *fiber.Ctx) error {
 		dialCode = userData.MasterAgent.MobileNumber.DialCode
 		number = userData.MasterAgent.MobileNumber.Number
 		pinCode = userData.MasterAgent.PinNumber
+		domain = userData.MasterAgent.Domain
 		address = inbox.Address{
 			MainOfficeAddress: userData.MasterAgent.Address.MainOfficeAddress,
 			City:              userData.MasterAgent.Address.City,
 			State:             userData.MasterAgent.Address.State,
 			Address:           userData.MasterAgent.Address.Address,
 			ZipCode:           userData.MasterAgent.Address.ZipCode,
+		}
+		if userData.MasterAgent.Stores != nil && len(userData.MasterAgent.Stores) > 0 {
+			userStoreIds = append(userStoreIds, userData.MasterAgent.Stores...)
 		}
 	case "storeManager":
 		firstName = userData.StoreManager.FirstName
@@ -132,6 +144,9 @@ func FetchInboxById(c *fiber.Ctx) error {
 			Address:           userData.StoreManager.Address.Address,
 			ZipCode:           userData.StoreManager.Address.ZipCode,
 		}
+		if userData.StoreManager.Stores != nil && len(userData.StoreManager.Stores) > 0 {
+			userStoreIds = append(userStoreIds, userData.StoreManager.Stores...)
+		}
 	case "storeAssistantManager":
 		firstName = userData.StoreAssistantManager.FirstName
 		lastName = userData.StoreAssistantManager.LastName
@@ -145,6 +160,9 @@ func FetchInboxById(c *fiber.Ctx) error {
 			State:             userData.StoreAssistantManager.Address.State,
 			Address:           userData.StoreAssistantManager.Address.Address,
 			ZipCode:           userData.StoreAssistantManager.Address.ZipCode,
+		}
+		if userData.StoreAssistantManager.Stores != nil && len(userData.StoreAssistantManager.Stores) > 0 {
+			userStoreIds = append(userStoreIds, userData.StoreAssistantManager.Stores...)
 		}
 	case "storeAssociate":
 		firstName = userData.StoreAssociate.FirstName
@@ -160,6 +178,9 @@ func FetchInboxById(c *fiber.Ctx) error {
 			Address:           userData.StoreAssociate.Address.Address,
 			ZipCode:           userData.StoreAssociate.Address.ZipCode,
 		}
+		if userData.StoreAssociate.Stores != nil && len(userData.StoreAssociate.Stores) > 0 {
+			userStoreIds = append(userStoreIds, userData.StoreAssociate.Stores...)
+		}
 	case "operation":
 		firstName = userData.Operation.FirstName
 		lastName = userData.Operation.LastName
@@ -174,21 +195,23 @@ func FetchInboxById(c *fiber.Ctx) error {
 			Address:           userData.Operation.Address.Address,
 			ZipCode:           userData.Operation.Address.ZipCode,
 		}
+		if userData.Operation.Stores != nil && len(userData.Operation.Stores) > 0 {
+			userStoreIds = append(userStoreIds, userData.Operation.Stores...)
+		}
 	default:
 		return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
 			Status:  false,
 			Message: "Invalid role",
 		})
 	}
-	fmt.Println("135")
-	storeDetails, err := fetchStoresByIds(userData.Id, userData.Role)
+
+	storeDetails, err := fetchStoresByIds(userStoreIds)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
 			Status:  false,
 			Message: "Failed to fetch store details: " + err.Error(),
 		})
 	}
-	fmt.Println("143")
 
 	return c.Status(fiber.StatusOK).JSON(inbox.InboxDetailResDto{
 		Status:  true,
@@ -197,6 +220,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 			Id:        inboxData.Id,
 			UserId:    userData.Id,
 			FirstName: firstName,
+			Domain:    &domain,
 			LastName:  lastName,
 			Email:     email,
 			MobileNumber: inbox.MobileNumber{
@@ -210,29 +234,13 @@ func FetchInboxById(c *fiber.Ctx) error {
 	})
 }
 
-func fetchStoresByIds(userId primitive.ObjectID, role string) ([]inbox.Stores, error) {
+func fetchStoresByIds(userStoreIds []primitive.ObjectID) ([]inbox.Stores, error) {
 	storeColl := database.GetCollection("store")
 	userColl := database.GetCollection("user")
-	var filter bson.M
-	fmt.Println("167")
-
-	switch role {
-	case "dealer":
-		filter = bson.M{"dealer.id": userId}
-	case "masterAgent":
-		filter = bson.M{"masterAgent.id": userId}
-	case "districtManager":
-		filter = bson.M{"districtManagers": userId}
-	case "storeManager":
-		filter = bson.M{"storeManagers": userId}
-	case "storeAssistantManager":
-		filter = bson.M{"storeAssistantManagers": userId}
-	case "storeAssociate":
-		filter = bson.M{"storeAssociates": userId}
-	case "operation":
-		filter = bson.M{"operations": userId}
-	default:
-		return nil, fmt.Errorf("invalid role: %s", role)
+	filter := bson.M{
+		"_id": bson.M{
+			"$in": userStoreIds,
+		},
 	}
 
 	cursor, err := storeColl.Find(ctx, filter)
@@ -245,7 +253,7 @@ func fetchStoresByIds(userId primitive.ObjectID, role string) ([]inbox.Stores, e
 	if err := cursor.All(ctx, &stores); err != nil {
 		return nil, err
 	}
-	fmt.Println("198")
+
 	masterAgentIDs := make(map[primitive.ObjectID]bool)
 	dealerIDs := make(map[primitive.ObjectID]bool)
 
@@ -262,13 +270,11 @@ func fetchStoresByIds(userId primitive.ObjectID, role string) ([]inbox.Stores, e
 	if err != nil {
 		return nil, err
 	}
-	fmt.Println("215")
 
 	dealers, err := fetchUsersByIds(userColl, dealerIDs)
 	if err != nil {
 		return nil, err
 	}
-	fmt.Println("221")
 
 	var storeList []inbox.Stores
 	for _, store := range stores {

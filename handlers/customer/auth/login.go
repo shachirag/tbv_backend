@@ -109,12 +109,19 @@ func LoginCustomer(c *fiber.Ctx) error {
 		})
 	}
 
+	var registrationRequestStatus string
+	if selectedEntity.Status.Registration.RegistrationRequestStatus != nil {
+		registrationRequestStatus = *selectedEntity.Status.Registration.RegistrationRequestStatus
+	} else {
+		registrationRequestStatus = "pending"
+	}
+
 	var customerRes customerAuth.CustomerResDto
 	switch selectedEntity.Role {
 	case "admin":
 		customerRes = customerAuth.CustomerResDto{
 			Id:            selectedEntity.Id,
-			Status:        selectedEntity.Status.Registration.RegistrationRequestStatus,
+			Status:        &registrationRequestStatus,
 			Role:          selectedEntity.Role,
 			RoleShortName: selectedEntity.RoleShortName,
 			FirstName:     selectedEntity.Admin.FirstName,
@@ -140,7 +147,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 				DialCode: selectedEntity.Dealer.MobileNumber.DialCode,
 				Number:   selectedEntity.Dealer.MobileNumber.Number,
 			},
-			Status:    selectedEntity.Status.Registration.RegistrationRequestStatus,
+			Status:    &registrationRequestStatus,
 			PinNumber: selectedEntity.Dealer.PinNumber,
 			StoreAddress: &customerAuth.StoreAddress{
 				MainOfficeAddress: selectedEntity.Dealer.Address.MainOfficeAddress,
@@ -158,6 +165,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 			RoleShortName: selectedEntity.RoleShortName,
 			FirstName:     selectedEntity.MasterAgent.FirstName,
 			LastName:      selectedEntity.MasterAgent.LastName,
+			Domain:        &selectedEntity.MasterAgent.Domain,
 			Email:         selectedEntity.Login.Email,
 			Landline:      &selectedEntity.MasterAgent.Landline,
 			Image:         selectedEntity.MasterAgent.Image,
@@ -165,7 +173,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 				DialCode: selectedEntity.MasterAgent.MobileNumber.DialCode,
 				Number:   selectedEntity.MasterAgent.MobileNumber.Number,
 			},
-			Status:    selectedEntity.Status.Registration.RegistrationRequestStatus,
+			Status:    &registrationRequestStatus,
 			PinNumber: selectedEntity.MasterAgent.PinNumber,
 			StoreAddress: &customerAuth.StoreAddress{
 				MainOfficeAddress: selectedEntity.MasterAgent.Address.MainOfficeAddress,
@@ -184,7 +192,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 			FirstName:     selectedEntity.DistrictManager.FirstName,
 			LastName:      selectedEntity.DistrictManager.LastName,
 			Email:         selectedEntity.Login.Email,
-			Status:        selectedEntity.Status.Registration.RegistrationRequestStatus,
+			Status:        &registrationRequestStatus,
 			Image:         selectedEntity.DistrictManager.Image,
 			MobileNumber: customerAuth.MobileNumber{
 				DialCode: selectedEntity.DistrictManager.MobileNumber.DialCode,
@@ -208,7 +216,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 			FirstName:     selectedEntity.StoreManager.FirstName,
 			LastName:      selectedEntity.StoreManager.LastName,
 			Email:         selectedEntity.Login.Email,
-			Status:        selectedEntity.Status.Registration.RegistrationRequestStatus,
+			Status:        &registrationRequestStatus,
 			Image:         selectedEntity.StoreManager.Image,
 			MobileNumber: customerAuth.MobileNumber{
 				DialCode: selectedEntity.StoreManager.MobileNumber.DialCode,
@@ -237,7 +245,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 				DialCode: selectedEntity.StoreAssistantManager.MobileNumber.DialCode,
 				Number:   selectedEntity.StoreAssistantManager.MobileNumber.Number,
 			},
-			Status:    selectedEntity.Status.Registration.RegistrationRequestStatus,
+			Status:    &registrationRequestStatus,
 			PinNumber: selectedEntity.StoreAssistantManager.PinNumber,
 			StoreAddress: &customerAuth.StoreAddress{
 				MainOfficeAddress: selectedEntity.StoreAssistantManager.Address.MainOfficeAddress,
@@ -255,7 +263,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 			RoleShortName: selectedEntity.RoleShortName,
 			FirstName:     selectedEntity.StoreAssociate.FirstName,
 			LastName:      selectedEntity.StoreAssociate.LastName,
-			Status:        selectedEntity.Status.Registration.RegistrationRequestStatus,
+			Status:        &registrationRequestStatus,
 			Email:         selectedEntity.Login.Email,
 			Image:         selectedEntity.StoreAssociate.Image,
 			MobileNumber: customerAuth.MobileNumber{
@@ -280,7 +288,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 			FirstName:     selectedEntity.Operation.FirstName,
 			LastName:      selectedEntity.Operation.LastName,
 			Email:         selectedEntity.Login.Email,
-			Status:        selectedEntity.Status.Registration.RegistrationRequestStatus,
+			Status:        &registrationRequestStatus,
 			Image:         selectedEntity.Operation.Image,
 			MobileNumber: customerAuth.MobileNumber{
 				DialCode: selectedEntity.Operation.MobileNumber.DialCode,

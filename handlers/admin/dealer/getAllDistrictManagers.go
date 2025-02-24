@@ -118,7 +118,7 @@ func FetchDealerTabListing(c *fiber.Ctx) error {
 				dialCode = districtManager.StoreAssistantManager.MobileNumber.DialCode
 				number = districtManager.StoreAssistantManager.MobileNumber.Number
 				storesLenth = int64(len((districtManager.StoreAssistantManager.Stores)))
-				if len(districtManager.DistrictManager.Stores) > 0 {
+				if len(districtManager.StoreAssistantManager.Stores) > 0 {
 					firstStoreName = getStoreName(districtManager.StoreAssistantManager.Stores[0])
 				}
 			}
@@ -129,7 +129,7 @@ func FetchDealerTabListing(c *fiber.Ctx) error {
 				dialCode = districtManager.StoreAssociate.MobileNumber.DialCode
 				number = districtManager.StoreAssociate.MobileNumber.Number
 				storesLenth = int64(len((districtManager.StoreAssociate.Stores)))
-				if len(districtManager.DistrictManager.Stores) > 0 {
+				if len(districtManager.StoreAssociate.Stores) > 0 {
 					firstStoreName = getStoreName(districtManager.StoreAssociate.Stores[0])
 				}
 			}
@@ -140,7 +140,7 @@ func FetchDealerTabListing(c *fiber.Ctx) error {
 				dialCode = districtManager.Operation.MobileNumber.DialCode
 				number = districtManager.Operation.MobileNumber.Number
 				storesLenth = int64(len((districtManager.Operation.Stores)))
-				if len(districtManager.DistrictManager.Stores) > 0 {
+				if len(districtManager.Operation.Stores) > 0 {
 					firstStoreName = getStoreName(districtManager.Operation.Stores[0])
 				}
 			}
@@ -151,7 +151,7 @@ func FetchDealerTabListing(c *fiber.Ctx) error {
 				dialCode = districtManager.StoreManager.MobileNumber.DialCode
 				number = districtManager.StoreManager.MobileNumber.Number
 				storesLenth = int64(len((districtManager.StoreManager.Stores)))
-				if len(districtManager.DistrictManager.Stores) > 0 {
+				if len(districtManager.StoreManager.Stores) > 0 {
 					firstStoreName = getStoreName(districtManager.StoreManager.Stores[0])
 				}
 			}

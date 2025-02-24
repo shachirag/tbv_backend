@@ -16,7 +16,6 @@ import (
 // @Accept application/json
 // @Produce json
 // @Param roleId query string false "roleId"
-// @Param role query string false "role"
 // @Param search query string false "search"
 // @Success 200 {object} commonApis.GetStoresRes
 // @Router /customerAdmin/common/get-unused-stores [get]

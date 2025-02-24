@@ -72,19 +72,19 @@ func DeleteDistrict(c *fiber.Ctx) error {
 			return nil, errors.New("district not found")
 		}
 
-		storeFilter := bson.M{
-			"districtId": districtObjId,
+		userFilter := bson.M{
+			"districtManager.districts": districtObjId,
 		}
 
-		storeUpdate := bson.M{
-			"$unset": bson.M{
-				"districtId": "",
+		userUpdate := bson.M{
+			"$pull": bson.M{
+				"districtManager.stores": bson.M{"$in": districtData.Stores}, 
 			},
 		}
 
-		_, err = database.GetCollection("store").UpdateOne(sessCtx, storeFilter, storeUpdate)
-		if err != nil {
-			return nil, errors.New("failed to update store")
+		_, err = database.GetCollection("user").UpdateOne(sessCtx, userFilter, userUpdate)
+		if err != nil && err != mongo.ErrNoDocuments {
+			return nil, errors.New("failed to update user")
 		}
 
 		return nil, nil

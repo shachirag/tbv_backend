@@ -13,11 +13,11 @@ import (
 
 func UpdateDealerPermissions(c *fiber.Ctx) error {
 	var (
-		tempColl = database.GetCollection("users")
+		tempColl = database.GetCollection("user")
 	)
 
 	filter := bson.M{
-		"role": "masterAgent",
+		"role": "admin",
 	}
 
 	cursor, err := tempColl.Find(ctx, filter)
@@ -44,31 +44,111 @@ func UpdateDealerPermissions(c *fiber.Ctx) error {
 		})
 	}
 
+	defaultPermissions := []bson.M{
+		{
+			"toolName": "Sale Entry",
+			"tool":     "salesEntry",
+			"permissions": []bson.M{
+				{
+					"title": "Create",
+					"tag":   "create",
+				},
+				{
+					"title": "Update",
+					"tag":   "update",
+					"subPermissions": []bson.M{
+						{
+							"title": "update own tsp",
+							"tag":   "updateOwnTsp",
+						},
+					},
+				},
+				{
+					"title": "View",
+					"tag":   "view",
+				},
+				{
+					"title": "Delete",
+					"tag":   "delete",
+					"subPermissions": []bson.M{
+						{
+							"title": "delete own tsp",
+							"tag":   "deleteOwnTsp",
+						},
+					},
+				},
+				{
+					"title": "Export",
+					"tag":   "export",
+				},
+			},
+		},
+		{
+			"toolName": "Incident Reports",
+			"tool":     "incidentReports",
+			"permissions": []bson.M{
+				{
+					"title": "Create",
+					"tag":   "create",
+				},
+				{
+					"title": "Update",
+					"tag":   "update",
+					"subPermissions": []bson.M{
+						{
+							"title": "update own tsp",
+							"tag":   "updateOwnTsp",
+						},
+					},
+				},
+				{
+					"title": "View",
+					"tag":   "view",
+				},
+				{
+					"title": "Delete",
+					"tag":   "delete",
+					"subPermissions": []bson.M{
+						{
+							"title": "delete own tsp",
+							"tag":   "deleteOwnTsp",
+						},
+					},
+				},
+				{
+					"title": "Export",
+					"tag":   "export",
+				},
+			},
+		},
+	}
+
 	// defaultPermissions := []bson.M{
 	// 	{
 	// 		"toolName":    "Sale Entry",
 	// 		"tool":        "salesEntry",
-	// 		"permissions": []string{"create", "update own TSP", "view", "delete own TSP"},
+	// 		"permissions": []bson.M{
+	// 			{
+	// 				"title":"View",
+	// 				"tag":"view",
+	// 			},
+	// 		},
 	// 	},
 	// 	{
 	// 		"toolName":    "Incident Reports",
 	// 		"tool":        "incidentReports",
-	// 		"permissions": []string{"create", "update own TSP", "view", "delete own TSP", "export"},
+	// 		"permissions": []bson.M{
+	// 			{
+	// 				"title":"View",
+	// 				"tag":"view",
+	// 			},
+	// 			{
+	// 				"title":"Export",
+	// 				"tag":"export",
+	// 			},
+	// 		},
 	// 	},
 	// }
-
-	defaultPermissions := []bson.M{
-		{
-			"toolName":    "Sale Entry",
-			"tool":        "salesEntry",
-			"permissions": []string{"view"},
-		},
-		{
-			"toolName":    "Incident Reports",
-			"tool":        "incidentReports",
-			"permissions": []string{"view"},
-		},
-	}
 
 	var bulkUpdates []mongo.WriteModel
 	for _, dealer := range dealers {

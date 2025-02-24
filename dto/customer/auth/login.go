@@ -21,6 +21,7 @@ type CustomerResDto struct {
 	FirstName     string             `json:"firstName" bson:"firstName"`
 	LastName      string             `json:"lastName" bson:"lastName"`
 	Status        *string            `json:"status" bson:"status"`
+	Domain        *string            `json:"domain,omitempty" bson:"domain,omitempty"`
 	Email         string             `json:"email" bson:"email"`
 	Image         string             `json:"image" bson:"image"`
 	MobileNumber  MobileNumber       `json:"mobileNumber" bson:"mobileNumber"`
@@ -44,21 +45,20 @@ type MobileNumber struct {
 }
 
 type Permissions struct {
-	ToolName    string   `json:"toolName" bson:"toolName"`
-	Tool        string   `json:"tool" bson:"tool"`
-	Permissions []string `json:"permissions" bson:"permissions"`
+	ToolName    string                  `json:"toolName" bson:"toolName"`
+	Tool        string                  `json:"tool" bson:"tool"`
+	Permissions []PermissionsEntityPart `json:"permissions" bson:"permissions"`
 }
 
-type Other struct {
-	Store                 []string `json:"store" bson:"store"`
-	MasterAgent           []string `json:"masterAgent" bson:"masterAgent"`
-	Dealer                []string `json:"dealer" bson:"dealer"`
-	District              []string `json:"district" bson:"district"`
-	DistrictManager       []string `json:"districtManager" bson:"districtManager"`
-	StoreManager          []string `json:"storeManager" bson:"storeManager"`
-	StoreAssociateManager []string `json:"storeAssociateManager" bson:"storeAssociateManager"`
-	StoreAssociate        []string `json:"storeAssociate" bson:"storeAssociate"`
-	Operations            []string `json:"operations" bson:"operations"`
+type PermissionsEntityPart struct {
+	Title          string            `json:"title" bson:"title"`
+	Tag            string            `json:"tag" bson:"tag"`
+	SubPermissions *[]SubPermissions `json:"subPermissions,omitempty" bson:"subPermissions,omitempty"`
+}
+
+type SubPermissions struct {
+	Title string `json:"title" bson:"title"`
+	Tag   string `json:"tag" bson:"tag"`
 }
 
 type CalculatorPermissions struct {

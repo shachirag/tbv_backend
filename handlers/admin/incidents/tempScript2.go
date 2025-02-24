@@ -14,12 +14,12 @@ import (
 
 func UpdateDealerEmails(c *fiber.Ctx) error {
 	var (
-		tempColl = database.GetCollection("users")
+		tempColl = database.GetCollection("user")
 		ctx      = context.Background()
 	)
 
 	// Filter to get all users with role "dealer"
-	filter := bson.M{"role": "dealer"}
+	filter := bson.M{"role": "masterAgent"}
 
 	// Fetch all dealers
 	cursor, err := tempColl.Find(ctx, filter)

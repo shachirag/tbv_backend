@@ -59,9 +59,8 @@ func ListingDetail(c *fiber.Ctx) error {
 	var customerRes commonApis.TabDetailRes
 	switch userData.Role {
 	case "districtManager":
-
 		storeFilter := bson.M{
-			"districtManagers": objID,
+			"_id": userData.DistrictManager.Stores,
 		}
 
 		var storeDetails []commonApis.Stores
@@ -109,7 +108,7 @@ func ListingDetail(c *fiber.Ctx) error {
 		}
 	case "storeManager":
 		storeFilter := bson.M{
-			"storeManagers": objID,
+			"_id": userData.StoreManager.Stores,
 		}
 
 		var storeDetails []commonApis.Stores
@@ -156,7 +155,7 @@ func ListingDetail(c *fiber.Ctx) error {
 		}
 	case "storeAssistantManager":
 		storeFilter := bson.M{
-			"storeAssistantManagers": objID,
+			"_id": userData.StoreAssistantManager.Stores,
 		}
 
 		var storeDetails []commonApis.Stores
@@ -203,7 +202,7 @@ func ListingDetail(c *fiber.Ctx) error {
 		}
 	case "storeAssociate":
 		storeFilter := bson.M{
-			"storeAssociates": objID,
+			"_id": userData.StoreAssociate.Stores,
 		}
 
 		var storeDetails []commonApis.Stores
@@ -250,7 +249,7 @@ func ListingDetail(c *fiber.Ctx) error {
 		}
 	case "operation":
 		storeFilter := bson.M{
-			"operations": objID,
+			"_id": userData.Operation.Stores,
 		}
 
 		var storeDetails []commonApis.Stores
@@ -308,6 +307,7 @@ func ListingDetail(c *fiber.Ctx) error {
 		DataRes: customerRes,
 	})
 }
+
 // func mapPermissionsDetail(entityPermissions *entity.Permissions) *commonApis.Permissions {
 // 	if entityPermissions == nil {
 // 		return nil
@@ -316,7 +316,7 @@ func ListingDetail(c *fiber.Ctx) error {
 // 	var calculatorPermissions []commonApis.CalculatorPermissions
 // 	for _, permission := range entityPermissions.Calculator {
 // 		calculatorPermissions = append(calculatorPermissions, commonApis.CalculatorPermissions{
-// 			Calculator: permission.CalculatorPerm,                
+// 			Calculator: permission.CalculatorPerm,
 // 			Sheets:     mapSheetsDataDetail(permission.Sheets),
 // 		})
 // 	}
@@ -333,16 +333,15 @@ func ListingDetail(c *fiber.Ctx) error {
 // 		return nil
 // 	}
 
-// 	result := make([]commonApis.SheetsData, len(*input))
-// 	for i, sheet := range *input {
-// 		result[i] = commonApis.SheetsData{
-// 			SheetNumber: sheet.SheetNumber,
-// 			SheetId:     sheet.SheetId,
-// 		}
-// 	}
-// 	return &result
-// }
-
+//		result := make([]commonApis.SheetsData, len(*input))
+//		for i, sheet := range *input {
+//			result[i] = commonApis.SheetsData{
+//				SheetNumber: sheet.SheetNumber,
+//				SheetId:     sheet.SheetId,
+//			}
+//		}
+//		return &result
+//	}
 func mapPermissionsDetail(entityPermissions *[]entity.PermissionsData) *[]commonApis.Permissions {
 	if entityPermissions == nil {
 		return nil
@@ -350,10 +349,38 @@ func mapPermissionsDetail(entityPermissions *[]entity.PermissionsData) *[]common
 
 	result := make([]commonApis.Permissions, len(*entityPermissions))
 	for i, permission := range *entityPermissions {
+		mappedPermissionsData := make([]commonApis.PermissionsData, 1)
+
+		mappedPermissions := make([]commonApis.PermissionsEntityPart, len(permission.Permissions))
+		for j, permEntity := range permission.Permissions {
+			var subPermissions []commonApis.SubPermissions
+			if permEntity.SubPermissions != nil {
+				subPermissions = make([]commonApis.SubPermissions, len(*permEntity.SubPermissions))
+				for k, subPerm := range *permEntity.SubPermissions {
+					subPermissions[k] = commonApis.SubPermissions{
+						Title: subPerm.Title,
+						Tag:   subPerm.Tag,
+					}
+				}
+			}
+
+			mappedPermissions[j] = commonApis.PermissionsEntityPart{
+				Title:          permEntity.Title,
+				Tag:            permEntity.Tag,
+				SubPermissions: &subPermissions,
+			}
+		}
+
+		mappedPermissionsData[0] = commonApis.PermissionsData{
+			ToolName:    permission.ToolName,
+			Tool:        permission.Tool,
+			Permissions: mappedPermissions,
+		}
+
 		result[i] = commonApis.Permissions{
 			ToolName:    permission.ToolName,
 			Tool:        permission.Tool,
-			Permissions: permission.Permissions,
+			Permissions: mappedPermissionsData,
 		}
 	}
 	return &result

@@ -13,18 +13,30 @@ type TabDetailRes struct {
 	Role          string             `json:"role" bson:"role"`
 	RoleShortName string             `json:"roleShortName" bson:"roleShortName"`
 	Stores        []Stores           `json:"stores" bson:"stores"`
-	Permissions   *[]Permissions       `json:"permissions" bson:"permissions"`
+	Permissions   *[]Permissions     `json:"permissions" bson:"permissions"`
 }
 
 type Permissions struct {
-	ToolName    string   `json:"toolName" bson:"toolName"`
-	Tool        string   `json:"tool" bson:"tool"`
-	Permissions []string `json:"permissions" bson:"permissions"`
+	ToolName    string            `json:"toolName" bson:"toolName"`
+	Tool        string            `json:"tool" bson:"tool"`
+	Permissions []PermissionsData `json:"permissions" bson:"permissions"`
 }
 
-type CalculatorPermissions struct {
-	Calculator string        `json:"calculator" bson:"calculator"`
-	Sheets     *[]SheetsData `json:"sheets,omitempty" bson:"sheets,omitempty"`
+type PermissionsData struct {
+	ToolName    string                  `json:"toolName" bson:"toolName"`
+	Tool        string                  `json:"tool" bson:"tool"`
+	Permissions []PermissionsEntityPart `json:"permissions" bson:"permissions"`
+}
+
+type PermissionsEntityPart struct {
+	Title          string            `json:"title" bson:"title"`
+	Tag            string            `json:"tag" bson:"tag"`
+	SubPermissions *[]SubPermissions `json:"subPermissions,omitempty" bson:"subPermissions,omitempty"`
+}
+
+type SubPermissions struct {
+	Title string `json:"title" bson:"title"`
+	Tag   string `json:"tag" bson:"tag"`
 }
 
 type StoreAddress struct {

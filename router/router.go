@@ -26,7 +26,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 
 	app.Static("/", ".puplic")
 	// app.Get("/get-data", incidentsHandlers.TempUpdateIncident)
-	app.Get("/get-data", incidentsHandlers.UpdateStoreIds)
+	app.Get("/get-data", incidentsHandlers.UpdateDealerPermissions)
 
 	app.Get("/get-all-stores", auth.FetchAllStores)
 	app.Post("/import-stores", scripts.NewImportStore)
@@ -55,7 +55,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	customerAdmin.Post("/resend-otp", auth.ResendOTP)
 
 	customerAdminCommon := customerAdmin.Group("/common")
-	// customerAdminCommon.Use(jwt, middlewares.Data)
+	customerAdminCommon.Use(jwt, middlewares.Data)
 	customerAdminCommon.Get("/get-all-inboxes", commonApis.FetchAllInboxesWithPagination)
 	customerAdminCommon.Get("/get-inbox-detail", commonApis.FetchInboxById)
 	customerAdminCommon.Post("/acceptOrRejectRequest", commonApis.AcceptOrRejectRequest)
