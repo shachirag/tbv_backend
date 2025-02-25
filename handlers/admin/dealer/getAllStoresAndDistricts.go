@@ -1,8 +1,6 @@
 package dealer
 
 import (
-	"context"
-	"fmt"
 	"tbvAssistant/database"
 	dealer "tbvAssistant/dto/admin/dealer"
 	"tbvAssistant/entity"
@@ -23,7 +21,6 @@ import (
 func FetchDealersDistrictsAndStores(c *fiber.Ctx) error {
 	storeColl := database.GetCollection("store")
 	districtColl := database.GetCollection("district")
-	ctx := context.TODO()
 
 	dealerId := c.Query("dealerId", "")
 	dealerObjId, err := primitive.ObjectIDFromHex(dealerId)
@@ -102,7 +99,7 @@ func FetchDealersDistrictsAndStores(c *fiber.Ctx) error {
 	// Fetch store names for district stores
 	storeMap := make(map[primitive.ObjectID]string)
 	if len(storeIdSlice) > 0 {
-		fmt.Println(storeIdSlice) // Debugging output
+		// fmt.Println(storeIdSlice) // Debugging output
 
 		storeFilter := bson.M{"_id": bson.M{"$in": storeIdSlice}}
 		storeCursor, err := storeColl.Find(ctx, storeFilter)

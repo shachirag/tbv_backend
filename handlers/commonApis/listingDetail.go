@@ -97,6 +97,7 @@ func ListingDetail(c *fiber.Ctx) error {
 			},
 			PinNumber: userData.DistrictManager.PinNumber,
 			Stores:    storeDetails,
+			Districts: &userData.DistrictManager.Districts,
 			Address: commonApis.StoreAddress{
 				MainOfficeAddress: userData.DistrictManager.Address.MainOfficeAddress,
 				Address:           userData.DistrictManager.Address.Address,
@@ -349,7 +350,6 @@ func mapPermissionsDetail(entityPermissions *[]entity.PermissionsData) *[]common
 
 	result := make([]commonApis.Permissions, len(*entityPermissions))
 	for i, permission := range *entityPermissions {
-		mappedPermissionsData := make([]commonApis.PermissionsData, 1)
 
 		mappedPermissions := make([]commonApis.PermissionsEntityPart, len(permission.Permissions))
 		for j, permEntity := range permission.Permissions {
@@ -371,16 +371,10 @@ func mapPermissionsDetail(entityPermissions *[]entity.PermissionsData) *[]common
 			}
 		}
 
-		mappedPermissionsData[0] = commonApis.PermissionsData{
-			ToolName:    permission.ToolName,
-			Tool:        permission.Tool,
-			Permissions: mappedPermissions,
-		}
-
 		result[i] = commonApis.Permissions{
 			ToolName:    permission.ToolName,
 			Tool:        permission.Tool,
-			Permissions: mappedPermissionsData,
+			Permissions: mappedPermissions,
 		}
 	}
 	return &result

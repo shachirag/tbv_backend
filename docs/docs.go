@@ -3664,6 +3664,9 @@ const docTemplate = `{
                 "address": {
                     "$ref": "#/definitions/commonApis.Address"
                 },
+                "domain": {
+                    "type": "string"
+                },
                 "firstName": {
                     "type": "string"
                 },
@@ -3672,6 +3675,12 @@ const docTemplate = `{
                 },
                 "mobileNumber": {
                     "$ref": "#/definitions/commonApis.MobileNumber"
+                },
+                "permissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/commonApis.Permissions"
+                    }
                 },
                 "pinNumber": {
                     "type": "string"
@@ -3735,23 +3744,6 @@ const docTemplate = `{
             }
         },
         "commonApis.Permissions": {
-            "type": "object",
-            "properties": {
-                "permissions": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/commonApis.PermissionsData"
-                    }
-                },
-                "tool": {
-                    "type": "string"
-                },
-                "toolName": {
-                    "type": "string"
-                }
-            }
-        },
-        "commonApis.PermissionsData": {
             "type": "object",
             "properties": {
                 "permissions": {
@@ -4683,7 +4675,7 @@ const docTemplate = `{
         "dealer.Permissions": {
             "type": "object",
             "properties": {
-                "permissions": {
+                "defaultPermissions": {
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/dealer.PermissionsEntityPart"

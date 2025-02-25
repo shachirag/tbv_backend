@@ -9,6 +9,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
@@ -47,6 +48,11 @@ func EditUser(c *fiber.Ctx) error {
 		})
 	}
 
+	districtId := []primitive.ObjectID{}
+	if data.Districts != nil {
+		districtId = *data.Districts
+	}
+
 	update := bson.M{}
 	switch userData.Role {
 	case "districtManager":
@@ -62,6 +68,8 @@ func EditUser(c *fiber.Ctx) error {
 				"districtManager.address.state":             data.Address.State,
 				"districtManager.address.city":              data.Address.City,
 				"districtManager.address.zipCode":           data.Address.ZipCode,
+				"districtManager.stores":                    data.Stores,
+				"districtManager.districts":                 districtId,
 				"updatedAt":                                 time.Now().UTC(),
 			},
 		}
@@ -78,6 +86,8 @@ func EditUser(c *fiber.Ctx) error {
 				"storeManager.address.state":             data.Address.State,
 				"storeManager.address.city":              data.Address.City,
 				"storeManager.address.zipCode":           data.Address.ZipCode,
+				"storeManager.stores":                    data.Stores,
+				"permissions":                            mapEditPermissions(data.Perimssions),
 				"updatedAt":                              time.Now().UTC(),
 			},
 		}
@@ -94,6 +104,8 @@ func EditUser(c *fiber.Ctx) error {
 				"storeAssistantManager.address.state":             data.Address.State,
 				"storeAssistantManager.address.city":              data.Address.City,
 				"storeAssistantManager.address.zipCode":           data.Address.ZipCode,
+				"storeAssistantManager.stores":                    data.Stores,
+				"permissions":                                     mapEditPermissions(data.Perimssions),
 				"updatedAt":                                       time.Now().UTC(),
 			},
 		}
@@ -110,6 +122,8 @@ func EditUser(c *fiber.Ctx) error {
 				"storeAssociate.address.state":             data.Address.State,
 				"storeAssociate.address.city":              data.Address.City,
 				"storeAssociate.address.zipCode":           data.Address.ZipCode,
+				"storeAssociate.stores":                    data.Stores,
+				"permissions":                              mapEditPermissions(data.Perimssions),
 				"updatedAt":                                time.Now().UTC(),
 			},
 		}
@@ -126,6 +140,8 @@ func EditUser(c *fiber.Ctx) error {
 				"operation.address.state":             data.Address.State,
 				"operation.address.city":              data.Address.City,
 				"operation.address.zipCode":           data.Address.ZipCode,
+				"storeAssociate.stores":               data.Stores,
+				"permissions":                         mapEditPermissions(data.Perimssions),
 				"updatedAt":                           time.Now().UTC(),
 			},
 		}
@@ -170,4 +186,42 @@ func EditUser(c *fiber.Ctx) error {
 		Status:  true,
 		Message: "Updated successfully",
 	})
+}
+
+func mapEditPermissions(entityPermissions *[]commonApis.Permissions) *[]entity.PermissionsData {
+	if entityPermissions == nil {
+		return nil
+	}
+
+	result := make([]entity.PermissionsData, 0, len(*entityPermissions))
+
+	for _, permission := range *entityPermissions {
+		var mappedPermissions []entity.PermissionsEntityPart
+
+		for _, permEntity := range permission.Permissions {
+			var subPermissions []entity.SubPermissions
+			if permEntity.SubPermissions != nil {
+				for _, subPerm := range *permEntity.SubPermissions {
+					subPermissions = append(subPermissions, entity.SubPermissions{
+						Title: subPerm.Title,
+						Tag:   subPerm.Tag,
+					})
+				}
+			}
+
+			mappedPermissions = append(mappedPermissions, entity.PermissionsEntityPart{
+				Title:          permEntity.Title,
+				Tag:            permEntity.Tag,
+				SubPermissions: &subPermissions,
+			})
+		}
+
+		result = append(result, entity.PermissionsData{
+			ToolName:    permission.ToolName,
+			Tool:        permission.Tool,
+			Permissions: mappedPermissions,
+		})
+	}
+
+	return &result
 }

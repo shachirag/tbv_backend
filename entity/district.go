@@ -13,7 +13,7 @@ type DistrictEntity struct {
 	Stores           []primitive.ObjectID `json:"stores" bson:"stores"`
 	DistrictManagers []primitive.ObjectID `json:"districtManagers" bson:"districtManagers"`
 	IsDeleted        bool                 `json:"isDeleted" bson:"isDeleted"`
-	CreatedBy        CreatedBy            `json:"createdBy" bson:"createdBy"`
+	// CreatedBy        CreatedBy            `json:"createdBy" bson:"createdBy"`
 	CreatedAt        time.Time            `json:"createdAt" bson:"createdAt"`
 	UpdatedAt        time.Time            `json:"updatedAt" bson:"updatedAt"`
 }

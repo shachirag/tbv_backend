@@ -82,7 +82,7 @@ func DeleteDistrict(c *fiber.Ctx) error {
 			},
 		}
 
-		_, err = database.GetCollection("user").UpdateOne(sessCtx, userFilter, userUpdate)
+		_, err = database.GetCollection("user").UpdateMany(sessCtx, userFilter, userUpdate)
 		if err != nil && err != mongo.ErrNoDocuments {
 			return nil, errors.New("failed to update user")
 		}

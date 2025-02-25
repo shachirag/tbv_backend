@@ -20,9 +20,9 @@ type SendEmailUserReqDto struct {
 }
 
 type Permissions struct {
-	ToolName    string   `json:"toolName" bson:"toolName"`
-	Tool        string   `json:"tool" bson:"tool"`
-	Permissions []PermissionsEntityPart `json:"permissions" bson:"permissions"`
+	ToolName    string                  `json:"toolName" bson:"toolName"`
+	Tool        string                  `json:"tool" bson:"tool"`
+	Permissions []PermissionsEntityPart `json:"defaultPermissions" bson:"defaultPermissions"`
 }
 
 type SheetsData struct {

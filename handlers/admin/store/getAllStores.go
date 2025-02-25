@@ -41,6 +41,7 @@ func FetchStoresWithPagination(c *fiber.Ctx) error {
 	filter := bson.M{
 		"isDeleted": false,
 	}
+
 	if search != "" {
 		filter["businessName"] = bson.M{"$regex": search, "$options": "i"}
 	}

@@ -5,7 +5,6 @@ import (
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/dealer"
 	"tbvAssistant/dto/admin/district"
-	"tbvAssistant/dto/middleware"
 	"tbvAssistant/entity"
 	"time"
 
@@ -42,8 +41,6 @@ func AddDistrict(c *fiber.Ctx) error {
 		})
 	}
 
-	middlewareData := middleware.GetMiddlewareData(c)
-
 	filter := bson.M{
 		"name": primitive.Regex{Pattern: data.Name, Options: "i"},
 	}
@@ -65,15 +62,11 @@ func AddDistrict(c *fiber.Ctx) error {
 
 	districtId := primitive.NewObjectID()
 	districtData := entity.DistrictEntity{
-		Id:               primitive.NewObjectID(),
-		Name:             data.Name,
-		DealerId:         data.DealerId,
-		Stores:           data.StoreIds,
-		DistrictManagers: data.DistrictManagerIds,
-		CreatedBy: entity.CreatedBy{
-			Id:   middlewareData.Id,
-			Type: middlewareData.Role,
-		},
+		Id:       districtId,
+		Name:     data.Name,
+		DealerId: data.DealerId,
+		Stores:   data.StoreIds,
+		// DistrictManagers: data.DistrictManagerIds,
 		IsDeleted: false,
 		CreatedAt: time.Now().UTC(),
 		UpdatedAt: time.Now().UTC(),
@@ -88,29 +81,29 @@ func AddDistrict(c *fiber.Ctx) error {
 	}
 	defer session.EndSession(ctx)
 
-	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
+	callback := func(sessCtx mongo.SessionContext) (any, error) {
 		_, err = districtColl.InsertOne(sessCtx, districtData)
 		if err != nil {
 			return nil, err
 		}
 
 		var districtBulkOps []mongo.WriteModel
-		for _, storeId := range data.StoreIds {
-			storeFilter := bson.M{
-				"_id": storeId,
+		for _, districtManagerId := range data.DistrictManagerIds {
+			userFilter := bson.M{
+				"_id": districtManagerId,
 			}
 
-			storeUpdate := bson.M{
-				"$set": bson.M{
-					"districtId": districtId,
+			userUpdate := bson.M{
+				"$push": bson.M{
+					"districtManager.districts": districtId,
 				},
 			}
 
-			districtBulkOps = append(districtBulkOps, mongo.NewUpdateOneModel().SetFilter(storeFilter).SetUpdate(storeUpdate))
+			districtBulkOps = append(districtBulkOps, mongo.NewUpdateOneModel().SetFilter(userFilter).SetUpdate(userUpdate))
 		}
 
 		if len(districtBulkOps) > 0 {
-			_, err = database.GetCollection("store").BulkWrite(sessCtx, districtBulkOps)
+			_, err = database.GetCollection("user").BulkWrite(sessCtx, districtBulkOps)
 			if err != nil {
 				return nil, err
 			}

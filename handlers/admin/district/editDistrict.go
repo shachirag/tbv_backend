@@ -1,7 +1,6 @@
 package district
 
 import (
-	"context"
 	"errors"
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/district"
@@ -28,10 +27,8 @@ func EditDistrict(c *fiber.Ctx) error {
 		districtColl = database.GetCollection("district")
 		userColl     = database.GetCollection("user")
 		data         district.EditDistrictReqDto
-		ctx          = context.TODO()
 	)
 
-	// Parse request body
 	if err := c.BodyParser(&data); err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(district.EditDistrictResDto{
 			Status:  false,
@@ -39,7 +36,6 @@ func EditDistrict(c *fiber.Ctx) error {
 		})
 	}
 
-	// Find existing district data
 	filter := bson.M{"_id": data.DistrictId}
 	var districtData entity.DistrictEntity
 	if err := districtColl.FindOne(ctx, filter).Decode(&districtData); err != nil {
@@ -49,7 +45,6 @@ func EditDistrict(c *fiber.Ctx) error {
 		})
 	}
 
-	// Start MongoDB session for transaction
 	session, err := database.GetMongoClient().StartSession()
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(district.EditDistrictResDto{
@@ -60,7 +55,6 @@ func EditDistrict(c *fiber.Ctx) error {
 	defer session.EndSession(ctx)
 
 	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
-		// Update district data
 		update := bson.M{
 			"$set": bson.M{
 				"name":      data.Name,
@@ -76,7 +70,6 @@ func EditDistrict(c *fiber.Ctx) error {
 			return nil, errors.New("district not found")
 		}
 
-		// Find users who are district managers for this district
 		userFilter := bson.M{"districtManager.districts": data.DistrictId}
 		cursor, err := userColl.Find(sessCtx, userFilter)
 		if err != nil {
@@ -92,14 +85,11 @@ func EditDistrict(c *fiber.Ctx) error {
 			if user.DistrictManager == nil {
 				continue
 			}
-
-			// Stores that should be removed
+	
 			storesToRemove := findStoresToRemove(user.DistrictManager.Stores, data.StoreIds)
-			// Stores that should be added
 			storesToAdd := findStoresToAdd(user.DistrictManager.Stores, data.StoreIds)
 
 			updateQuery := bson.M{}
-
 			if len(storesToRemove) > 0 {
 				updateQuery["$pull"] = bson.M{
 					"districtManager.stores": bson.M{"$in": storesToRemove},
@@ -137,7 +127,6 @@ func EditDistrict(c *fiber.Ctx) error {
 	})
 }
 
-// Find stores that need to be removed
 func findStoresToRemove(existingStores, newStores []primitive.ObjectID) []primitive.ObjectID {
 	storeMap := make(map[primitive.ObjectID]bool)
 	for _, id := range newStores {
@@ -153,7 +142,6 @@ func findStoresToRemove(existingStores, newStores []primitive.ObjectID) []primit
 	return storesToRemove
 }
 
-// Find stores that need to be added
 func findStoresToAdd(existingStores, newStores []primitive.ObjectID) []primitive.ObjectID {
 	storeMap := make(map[primitive.ObjectID]bool)
 	for _, id := range existingStores {
@@ -184,7 +172,6 @@ func removeUnlinkedStores(existingStores, newStores []primitive.ObjectID) []prim
 	return filteredStores
 }
 
-// Ensure unique ObjectIDs in a slice
 func uniqueObjectIDs(ids []primitive.ObjectID) []primitive.ObjectID {
 	idMap := make(map[primitive.ObjectID]bool)
 	var uniqueList []primitive.ObjectID

@@ -8,7 +8,6 @@ import (
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/dealer"
 	"tbvAssistant/entity"
-	"tbvAssistant/utils"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -45,9 +44,9 @@ func SendEmailLink(c *fiber.Ctx) error {
 	encodedRole := base64.StdEncoding.EncodeToString([]byte(data.Role))
 	emailLink := fmt.Sprintf("%s?email=%s&role=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole)
 
-	var districtIds []primitive.ObjectID
+	districtIds := []primitive.ObjectID{}
 	if data.DistrictId != nil {
-		districtIds = append(districtIds, districtIds...)
+		districtIds = *data.DistrictId
 	}
 
 	storeIds := []primitive.ObjectID{}
@@ -76,10 +75,14 @@ func SendEmailLink(c *fiber.Ctx) error {
 					IsRegistered: false,
 				},
 			},
+			Login: entity.Login{
+				Email: data.Email,
+			},
 			DistrictManager: &entity.DistrictManagerRoleEntity{
 				// ContactEmails: []string{data.Email},
 				FirstName: data.FirstName,
 				Stores:    storeIds,
+				Email:     data.Email,
 				Districts: districtIds,
 				LastName:  data.LastName,
 				MobileNumber: entity.MobileNumber{
@@ -92,18 +95,15 @@ func SendEmailLink(c *fiber.Ctx) error {
 			UpdatedAt:     time.Now().UTC(),
 			Permissions:   mapPermissions(data.Perimssions),
 		}
+
 	case "storeManager":
 		roleShortName = "RSM"
 		newEntity = entity.VeryUserEntity{
 			Id:            userId,
 			Role:          "storeManager",
 			RoleShortName: roleShortName,
-			Status: entity.Status{
-				IsDeleted: false,
-				IsBlocked: false,
-				Registration: entity.Registration{
-					IsRegistered: false,
-				},
+			Login: entity.Login{
+				Email: data.Email,
 			},
 			StoreManager: &entity.StoreManagerRoleEntity{
 				// ContactEmails:  []string{data.Email},
@@ -124,8 +124,11 @@ func SendEmailLink(c *fiber.Ctx) error {
 	case "storeAssistantManager":
 		roleShortName = "RAM"
 		newEntity = entity.VeryUserEntity{
-			Id:            userId,
-			Role:          "storeAssistantManager",
+			Id:   userId,
+			Role: "storeAssistantManager",
+			Login: entity.Login{
+				Email: data.Email,
+			},
 			RoleShortName: roleShortName,
 			StoreAssistantManager: &entity.StoreAssistantManagerRoleEntity{
 				// ContactEmails:  []string{data.Email},
@@ -148,6 +151,9 @@ func SendEmailLink(c *fiber.Ctx) error {
 		newEntity = entity.VeryUserEntity{
 			Id:   userId,
 			Role: "storeAssociate",
+			Login: entity.Login{
+				Email: data.Email,
+			},
 			StoreAssociate: &entity.StoreAssociateRoleEntity{
 				// ContactEmails:  []string{data.Email},
 				FirstName: data.FirstName,
@@ -168,8 +174,11 @@ func SendEmailLink(c *fiber.Ctx) error {
 	case "operation":
 		roleShortName = "OPS"
 		newEntity = entity.VeryUserEntity{
-			Id:            userId,
-			Role:          "operation",
+			Id:   userId,
+			Role: "operation",
+			Login: entity.Login{
+				Email: data.Email,
+			},
 			RoleShortName: roleShortName,
 			Operation: &entity.OperationRoleEntity{
 				// ContactEmails:  []string{data.Email},
@@ -257,13 +266,13 @@ func SendEmailLink(c *fiber.Ctx) error {
 	// 	})
 	// }
 
-	_, sendErr := utils.SendEmail(data.Email, emailLink)
-	if sendErr != nil {
-		return c.Status(500).JSON(dealer.SendEmailDealerResDto{
-			Status:  false,
-			Message: "Internal server error, while sending email: " + sendErr.Error(),
-		})
-	}
+	// _, sendErr := utils.SendEmail(data.Email, emailLink)
+	// if sendErr != nil {
+	// 	return c.Status(500).JSON(dealer.SendEmailDealerResDto{
+	// 		Status:  false,
+	// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+	// 	})
+	// }
 
 	return c.Status(200).JSON(dealer.SendEmailDealerResDto{
 		Status:  true,
@@ -271,42 +280,41 @@ func SendEmailLink(c *fiber.Ctx) error {
 		Url:     emailLink,
 	})
 }
+
 func mapPermissions(entityPermissions *[]dealer.Permissions) *[]entity.PermissionsData {
 	if entityPermissions == nil {
 		return nil
 	}
 
-	// Correcting the result slice type to match the return type
-	result := make([]entity.PermissionsData, len(*entityPermissions)) 
+	result := make([]entity.PermissionsData, 0, len(*entityPermissions)) 
 
-	for i, permission := range *entityPermissions {
-		mappedPermissions := make([]entity.PermissionsEntityPart, len(permission.Permissions))
-		
-		for j, permEntity := range permission.Permissions {
+	for _, permission := range *entityPermissions {
+		var mappedPermissions []entity.PermissionsEntityPart
+
+		for _, permEntity := range permission.Permissions {
 			var subPermissions []entity.SubPermissions
 			if permEntity.SubPermissions != nil {
-				subPermissions = make([]entity.SubPermissions, len(*permEntity.SubPermissions))
-				for k, subPerm := range *permEntity.SubPermissions {
-					subPermissions[k] = entity.SubPermissions{
+				for _, subPerm := range *permEntity.SubPermissions {
+					subPermissions = append(subPermissions, entity.SubPermissions{
 						Title: subPerm.Title,
 						Tag:   subPerm.Tag,
-					}
+					})
 				}
 			}
 
-			mappedPermissions[j] = entity.PermissionsEntityPart{
+			mappedPermissions = append(mappedPermissions, entity.PermissionsEntityPart{
 				Title:          permEntity.Title,
 				Tag:            permEntity.Tag,
 				SubPermissions: &subPermissions,
-			}
+			})
 		}
 
-		result[i] = entity.PermissionsData{ // Corrected assignment
+		result = append(result, entity.PermissionsData{
 			ToolName:    permission.ToolName,
 			Tool:        permission.Tool,
 			Permissions: mappedPermissions,
-		}
+		})
 	}
 
-	return &result
+	return &result // Return pointer to the slice
 }

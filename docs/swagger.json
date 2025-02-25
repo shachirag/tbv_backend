@@ -3657,6 +3657,9 @@
                 "address": {
                     "$ref": "#/definitions/commonApis.Address"
                 },
+                "domain": {
+                    "type": "string"
+                },
                 "firstName": {
                     "type": "string"
                 },
@@ -3665,6 +3668,12 @@
                 },
                 "mobileNumber": {
                     "$ref": "#/definitions/commonApis.MobileNumber"
+                },
+                "permissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/commonApis.Permissions"
+                    }
                 },
                 "pinNumber": {
                     "type": "string"
@@ -3728,23 +3737,6 @@
             }
         },
         "commonApis.Permissions": {
-            "type": "object",
-            "properties": {
-                "permissions": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/commonApis.PermissionsData"
-                    }
-                },
-                "tool": {
-                    "type": "string"
-                },
-                "toolName": {
-                    "type": "string"
-                }
-            }
-        },
-        "commonApis.PermissionsData": {
             "type": "object",
             "properties": {
                 "permissions": {
@@ -4676,7 +4668,7 @@
         "dealer.Permissions": {
             "type": "object",
             "properties": {
-                "permissions": {
+                "defaultPermissions": {
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/dealer.PermissionsEntityPart"

@@ -23,12 +23,18 @@ definitions:
     properties:
       address:
         $ref: '#/definitions/commonApis.Address'
+      domain:
+        type: string
       firstName:
         type: string
       lastName:
         type: string
       mobileNumber:
         $ref: '#/definitions/commonApis.MobileNumber'
+      permissions:
+        items:
+          $ref: '#/definitions/commonApis.Permissions'
+        type: array
       pinNumber:
         type: string
       userId:
@@ -69,17 +75,6 @@ definitions:
         type: string
     type: object
   commonApis.Permissions:
-    properties:
-      permissions:
-        items:
-          $ref: '#/definitions/commonApis.PermissionsData'
-        type: array
-      tool:
-        type: string
-      toolName:
-        type: string
-    type: object
-  commonApis.PermissionsData:
     properties:
       permissions:
         items:
@@ -682,7 +677,7 @@ definitions:
     type: object
   dealer.Permissions:
     properties:
-      permissions:
+      defaultPermissions:
         items:
           $ref: '#/definitions/dealer.PermissionsEntityPart'
         type: array

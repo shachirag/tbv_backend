@@ -8,12 +8,16 @@ type EditUserResDto struct {
 }
 
 type EditUserReqDto struct {
-	UserId       primitive.ObjectID `json:"userId"`
-	FirstName    string             `json:"firstName" bson:"firstName"`
-	LastName     string             `json:"lastName" bson:"lastName"`
-	PinNumber    *string            `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	MobileNumber MobileNumber       `json:"mobileNumber" bson:"mobileNumber"`
-	Address      Address            `json:"address" bson:"address"`
+	UserId       primitive.ObjectID    `json:"userId"`
+	FirstName    string                `json:"firstName" bson:"firstName"`
+	Domain       *string               `json:"domain" bson:"domain"`
+	LastName     string                `json:"lastName" bson:"lastName"`
+	PinNumber    *string               `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber MobileNumber          `json:"mobileNumber" bson:"mobileNumber"`
+	Address      Address               `json:"address" bson:"address"`
+	Stores       []primitive.ObjectID  `json:"stores"`
+	Districts    *[]primitive.ObjectID `json:"districts"`
+	Perimssions  *[]Permissions        `json:"permissions" bson:"permissions"`
 }
 
 type Address struct {
