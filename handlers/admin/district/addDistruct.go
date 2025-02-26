@@ -2,7 +2,6 @@ package district
 
 import (
 	"context"
-	"strings"
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/dealer"
 	"tbvAssistant/dto/admin/district"
@@ -39,40 +38,6 @@ func AddDistrict(c *fiber.Ctx) error {
 		return c.Status(500).JSON(district.AddDistrictResDto{
 			Status:  false,
 			Message: err.Error(),
-		})
-	}
-
-	var existingDistrict entity.DistrictEntity
-	err = districtColl.FindOne(ctx, bson.M{"stores": bson.M{"$in": data.StoreIds}}).Decode(&existingDistrict)
-	if err == nil {
-		var storeNames []string
-		cursor, err := database.GetCollection("store").Find(ctx, bson.M{"_id": bson.M{"$in": existingDistrict.Stores}})
-		if err != nil {
-			return c.Status(500).JSON(district.AddDistrictResDto{
-				Status:  false,
-				Message: "Failed to fetch store details: " + err.Error(),
-			})
-		}
-		defer cursor.Close(ctx)
-
-		for cursor.Next(ctx) {
-			var store entity.VeryNewStoreEntity
-			if err := cursor.Decode(&store); err == nil {
-				storeNames = append(storeNames, store.BusinessName)
-			}
-		}
-
-		if len(storeNames) > 0 {
-			return c.Status(400).JSON(district.AddDistrictResDto{
-				Status: false,
-				Message: "These stores are already assigned to another district (" + existingDistrict.Name + "): " +
-					strings.Join(storeNames, ", "),
-			})
-		}
-	} else if err != mongo.ErrNoDocuments {
-		return c.Status(500).JSON(district.AddDistrictResDto{
-			Status:  false,
-			Message: "Failed to check existing districts: " + err.Error(),
 		})
 	}
 

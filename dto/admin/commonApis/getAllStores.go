@@ -3,8 +3,9 @@ package commonApis
 import "go.mongodb.org/mongo-driver/bson/primitive"
 
 type StoresRes struct {
-	Id   primitive.ObjectID `json:"id" bson:"id"`
-	Name string             `json:"name" bson:"name"`
+	Id                  primitive.ObjectID `json:"id" bson:"id"`
+	Name                string             `json:"name" bson:"name"`
+	IsAlreadyInDistrict bool               `json:"isAlreadyInDistrict" bson:"isAlreadyInDistrict"`
 }
 
 type GetStoresRes struct {

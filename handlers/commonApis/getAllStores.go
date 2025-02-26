@@ -22,6 +22,7 @@ import (
 func FetchStoresBasedOnRole(c *fiber.Ctx) error {
 	userColl := database.GetCollection("user")
 	storeColl := database.GetCollection("store")
+	districtColl := database.GetCollection("district")
 
 	roleId := c.Query("roleId", "")
 	search := c.Query("search", "")
@@ -66,10 +67,24 @@ func FetchStoresBasedOnRole(c *fiber.Ctx) error {
 		})
 	}
 
+	var districtStores []primitive.ObjectID
+	districtCursor, err := districtColl.Find(ctx, bson.M{"isDeleted": false})
+	if err == nil {
+		var districts []entity.DistrictEntity
+		if err := districtCursor.All(ctx, &districts); err == nil {
+			for _, dist := range districts {
+				districtStores = append(districtStores, dist.Stores...)
+			}
+		}
+	}
+	districtStoreMap := make(map[primitive.ObjectID]bool)
+	for _, storeID := range districtStores {
+		districtStoreMap[storeID] = true
+	}
+
 	filter := bson.M{
 		"_id": bson.M{"$in": storeIDs},
 	}
-
 	if search != "" {
 		filter["businessName"] = bson.M{"$regex": search, "$options": "i"}
 	}
@@ -92,17 +107,13 @@ func FetchStoresBasedOnRole(c *fiber.Ctx) error {
 				Message: "Failed to decode store data",
 			})
 		}
-		storesData = append(storesData, commonApis.StoresRes{
-			Id:   store.Id,
-			Name: store.BusinessName,
-		})
-	}
 
-	if len(storesData) == 0 {
-		return c.Status(fiber.StatusOK).JSON(commonApis.GetStoresRes{
-			Status:    true,
-			Message:   "No Data Found",
-			StoresRes: []commonApis.StoresRes{},
+		isAlreadyInDistrict := districtStoreMap[store.Id]
+
+		storesData = append(storesData, commonApis.StoresRes{
+			Id:                  store.Id,
+			Name:                store.BusinessName,
+			IsAlreadyInDistrict: isAlreadyInDistrict,
 		})
 	}
 

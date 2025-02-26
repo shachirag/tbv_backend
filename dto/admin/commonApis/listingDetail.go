@@ -20,7 +20,7 @@ type TabDetailRes struct {
 type Permissions struct {
 	ToolName    string                  `json:"toolName" bson:"toolName"`
 	Tool        string                  `json:"tool" bson:"tool"`
-	Permissions []PermissionsEntityPart `json:"permissions" bson:"permissions"`
+	Permissions []PermissionsEntityPart `json:"defaultPermissions" bson:"defaultPermissions"`
 }
 
 type PermissionsEntityPart struct {

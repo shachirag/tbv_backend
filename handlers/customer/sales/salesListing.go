@@ -27,6 +27,7 @@ import (
 // @Param perPage query int false "Number of records per page, default is 15"
 // @Param sortBy query string false "Field to sort by (e.g., 'createdAt', 'storeName', etc.), default is 'createdAt'"
 // @Param sortOrder query string false "Sort order ('ascending' or 'descending'), default is 'ascending'"
+// @Param storeId query string false "get by storeId"
 // @Param storeName query string false "Filter by store name (case insensitive), can include multiple values separated by commas"
 // @Param number query string false "Filter by number, can include multiple values separated by commas"
 // @Param vpOrderNumber query string false "Filter by VP order number, can include multiple values separated by commas"

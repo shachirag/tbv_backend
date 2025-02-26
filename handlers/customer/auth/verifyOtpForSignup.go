@@ -117,6 +117,8 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		})
 	}
 
+	fmt.Println(storeData.Id)
+
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(data.Password), bcrypt.DefaultCost)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
@@ -142,9 +144,6 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		displayedOnly := []string{}
 		switch data.Role {
 		case "dealer":
-			displayedOnly = []string{"admin"}
-			userId, roleShortName, status, permissions, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
-		case "masterAgent":
 			displayedOnly = []string{"admin"}
 			userId, roleShortName, status, permissions, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
 		case "districtManager":
@@ -280,7 +279,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 	}
 
 	filter := bson.M{
-		"login.email":                      storeEmail,
+		"login.email":                      data.Email,
 		"status.isDeleted":                 false,
 		"status.isBlocked":                 false,
 		"status.registration.isRegistered": false,
@@ -298,7 +297,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 		return nil, "", nil, nil, err
 	}
 
-	if data.Role != "dealer" && data.Role != "masterAgent" {
+	if data.Role != "dealer" {
 		tspIdFound := false
 		switch data.Role {
 		case "districtManager":
@@ -401,46 +400,6 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 				},
 				ContactEmails:  []string{data.MobileNumber.DialCode + " " + data.MobileNumber.Number},
 				ContactNumbers: []string{data.Email},
-			},
-			UpdatedAt: time.Now().UTC(),
-		}
-	case "masterAgent":
-		// if !isMasterAgentEmailValid(data.Email, userData.MasterAgent) {
-		// 	return nil, "", nil, errors.New("your email is incorrect")
-		// }
-		landLine := ""
-		if data.LandLine != nil {
-			landLine = *data.LandLine
-		}
-		customerEntity = subEntity.VeryUserEntitySubEntity{
-			Login: subEntity.Login{
-				Email:    data.Email,
-				Password: string(hashedPassword),
-			},
-			Status: subEntity.Status{
-				Registration: subEntity.Registration{
-					RegistrationRequestStatus: &registrationRequestStatus,
-				},
-			},
-
-			MasterAgent: &subEntity.MasterAgentRoleSubEntity{
-				FirstName: data.FirstName,
-				LastName:  data.LastName,
-				PinNumber: data.PinNumber,
-				Landline:  landLine,
-				Address: subEntity.Address{
-					MainOfficeAddress: data.BusinessAddress.MainOfficeAddress,
-					Address:           data.BusinessAddress.Address,
-					ZipCode:           data.BusinessAddress.ZipCode,
-					State:             data.BusinessAddress.State,
-					City:              data.BusinessAddress.City,
-				},
-				MobileNumber: subEntity.MobileNumber{
-					DialCode: data.MobileNumber.DialCode,
-					Number:   data.MobileNumber.Number,
-				},
-				// ContactEmails:  []string{data.MobileNumber.DialCode + " " + data.MobileNumber.Number},
-				// ContactNumbers: []string{data.Email},
 			},
 			UpdatedAt: time.Now().UTC(),
 		}
@@ -609,8 +568,8 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 					DialCode: data.MobileNumber.DialCode,
 					Number:   data.MobileNumber.Number,
 				},
-				ContactEmails:  []string{data.MobileNumber.DialCode + " " + data.MobileNumber.Number},
-				ContactNumbers: []string{data.Email},
+				// ContactEmails:  []string{data.MobileNumber.DialCode + " " + data.MobileNumber.Number},
+				// ContactNumbers: []string{data.Email},
 			},
 			UpdatedAt: time.Now().UTC(),
 		}

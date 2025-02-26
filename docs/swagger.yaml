@@ -84,7 +84,7 @@ definitions:
     type: object
   commonApis.Permissions:
     properties:
-      permissions:
+      defaultPermissions:
         items:
           $ref: '#/definitions/commonApis.PermissionsEntityPart'
         type: array
@@ -128,6 +128,8 @@ definitions:
     properties:
       id:
         type: string
+      isAlreadyInDistrict:
+        type: boolean
       name:
         type: string
     type: object
@@ -4473,6 +4475,10 @@ paths:
       - description: Sort order ('ascending' or 'descending'), default is 'ascending'
         in: query
         name: sortOrder
+        type: string
+      - description: get by storeId
+        in: query
+        name: storeId
         type: string
       - description: Filter by store name (case insensitive), can include multiple
           values separated by commas

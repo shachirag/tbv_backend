@@ -1,6 +1,7 @@
 package commonApis
 
 import (
+	"fmt"
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/commonApis"
 
@@ -116,6 +117,8 @@ func ListingDetail(c *fiber.Ctx) error {
 			},
 		}
 
+		fmt.Println( userData.StoreManager.Stores)
+
 		var storeDetails []commonApis.Stores
 		cursor, err := database.GetCollection("store").Find(ctx, storeFilter)
 		if err != nil {
@@ -164,7 +167,7 @@ func ListingDetail(c *fiber.Ctx) error {
 				"$in": userData.StoreAssistantManager.Stores,
 			},
 		}
-		
+
 		var storeDetails []commonApis.Stores
 		cursor, err := database.GetCollection("store").Find(ctx, storeFilter)
 		if err != nil {

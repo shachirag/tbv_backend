@@ -1,6 +1,7 @@
 package commonApis
 
 import (
+	"fmt"
 	"tbvAssistant/database"
 	inbox "tbvAssistant/dto/admin/inbox"
 	"tbvAssistant/entity"
@@ -83,9 +84,8 @@ func FetchInboxById(c *fiber.Ctx) error {
 		email = userData.Login.Email
 		dialCode = userData.Dealer.MobileNumber.DialCode
 		number = userData.Dealer.MobileNumber.Number
-		pinCode = userData.Dealer.PinNumber
 		if userData.Dealer.Stores != nil && len(userData.Dealer.Stores) > 0 {
-			userStoreIds = append(userStoreIds, userData.Dealer.Stores...)
+			userStoreIds = userData.Dealer.Stores
 		}
 		pinCode = userData.Dealer.PinNumber
 		address = inbox.Address{
@@ -110,7 +110,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 			ZipCode:           userData.DistrictManager.Address.ZipCode,
 		}
 		if userData.DistrictManager.Stores != nil && len(userData.DistrictManager.Stores) > 0 {
-			userStoreIds = append(userStoreIds, userData.DistrictManager.Stores...)
+			userStoreIds = userData.DistrictManager.Stores
 		}
 	case "masterAgent":
 		firstName = userData.MasterAgent.FirstName
@@ -128,7 +128,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 			ZipCode:           userData.MasterAgent.Address.ZipCode,
 		}
 		if userData.MasterAgent.Stores != nil && len(userData.MasterAgent.Stores) > 0 {
-			userStoreIds = append(userStoreIds, userData.MasterAgent.Stores...)
+			userStoreIds = userData.MasterAgent.Stores
 		}
 	case "storeManager":
 		firstName = userData.StoreManager.FirstName
@@ -145,7 +145,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 			ZipCode:           userData.StoreManager.Address.ZipCode,
 		}
 		if userData.StoreManager.Stores != nil && len(userData.StoreManager.Stores) > 0 {
-			userStoreIds = append(userStoreIds, userData.StoreManager.Stores...)
+			userStoreIds = userData.StoreManager.Stores
 		}
 	case "storeAssistantManager":
 		firstName = userData.StoreAssistantManager.FirstName
@@ -162,7 +162,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 			ZipCode:           userData.StoreAssistantManager.Address.ZipCode,
 		}
 		if userData.StoreAssistantManager.Stores != nil && len(userData.StoreAssistantManager.Stores) > 0 {
-			userStoreIds = append(userStoreIds, userData.StoreAssistantManager.Stores...)
+			userStoreIds = userData.StoreAssistantManager.Stores
 		}
 	case "storeAssociate":
 		firstName = userData.StoreAssociate.FirstName
@@ -179,7 +179,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 			ZipCode:           userData.StoreAssociate.Address.ZipCode,
 		}
 		if userData.StoreAssociate.Stores != nil && len(userData.StoreAssociate.Stores) > 0 {
-			userStoreIds = append(userStoreIds, userData.StoreAssociate.Stores...)
+			userStoreIds = userData.StoreAssociate.Stores
 		}
 	case "operation":
 		firstName = userData.Operation.FirstName
@@ -196,7 +196,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 			ZipCode:           userData.Operation.Address.ZipCode,
 		}
 		if userData.Operation.Stores != nil && len(userData.Operation.Stores) > 0 {
-			userStoreIds = append(userStoreIds, userData.Operation.Stores...)
+			userStoreIds = userData.Operation.Stores
 		}
 	default:
 		return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
@@ -205,12 +205,16 @@ func FetchInboxById(c *fiber.Ctx) error {
 		})
 	}
 
-	storeDetails, err := fetchStoresByIds(userStoreIds)
-	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
-			Status:  false,
-			Message: "Failed to fetch store details: " + err.Error(),
-		})
+	fmt.Println(userStoreIds)
+	var storeDetails []inbox.Stores
+	if len(userStoreIds) > 0 {
+		storeDetails, err = fetchStoresByIds(userStoreIds)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
+				Status:  false,
+				Message: "Failed to fetch store details: " + err.Error(),
+			})
+		}
 	}
 
 	return c.Status(fiber.StatusOK).JSON(inbox.InboxDetailResDto{

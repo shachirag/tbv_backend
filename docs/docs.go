@@ -2329,6 +2329,12 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
+                        "description": "get by storeId",
+                        "name": "storeId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
                         "description": "Filter by store name (case insensitive), can include multiple values separated by commas",
                         "name": "storeName",
                         "in": "query"
@@ -3764,7 +3770,7 @@ const docTemplate = `{
         "commonApis.Permissions": {
             "type": "object",
             "properties": {
-                "permissions": {
+                "defaultPermissions": {
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/commonApis.PermissionsEntityPart"
@@ -3831,6 +3837,9 @@ const docTemplate = `{
             "properties": {
                 "id": {
                     "type": "string"
+                },
+                "isAlreadyInDistrict": {
+                    "type": "boolean"
                 },
                 "name": {
                     "type": "string"
