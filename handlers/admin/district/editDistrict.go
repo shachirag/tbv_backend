@@ -9,8 +9,8 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 // @Summary edit district
@@ -18,7 +18,7 @@ import (
 // @Tags admin
 // @Accept json
 // @Param Authorization header string true "Authentication header"
-// @Param admin body district.EditDistrictReqDto true "Update data of Incident"
+// @Param admin body district.EditDistrictReqDto true "Update data of District"
 // @Produce json
 // @Success 200 {object} district.EditDistrictResDto
 // @Router /admin/districts/edit-district [put]
@@ -30,18 +30,18 @@ func EditDistrict(c *fiber.Ctx) error {
 	)
 
 	if err := c.BodyParser(&data); err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(district.EditDistrictResDto{
+		return c.Status(fiber.StatusBadRequest).JSON(district.EditDistrictResDto{
 			Status:  false,
-			Message: err.Error(),
+			Message: "Invalid request: " + err.Error(),
 		})
 	}
 
 	filter := bson.M{"_id": data.DistrictId}
 	var districtData entity.DistrictEntity
 	if err := districtColl.FindOne(ctx, filter).Decode(&districtData); err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(district.EditDistrictResDto{
+		return c.Status(fiber.StatusNotFound).JSON(district.EditDistrictResDto{
 			Status:  false,
-			Message: "Failed to get district data: " + err.Error(),
+			Message: "District not found: " + err.Error(),
 		})
 	}
 
@@ -55,58 +55,49 @@ func EditDistrict(c *fiber.Ctx) error {
 	defer session.EndSession(ctx)
 
 	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
-		update := bson.M{
-			"$set": bson.M{
-				"name":      data.Name,
-				"stores":    data.StoreIds,
-				"updatedAt": time.Now().UTC(),
-			},
-		}
-		updateRes, err := districtColl.UpdateOne(sessCtx, filter, update)
-		if err != nil {
-			return nil, errors.New("failed to update district")
-		}
-		if updateRes.MatchedCount == 0 {
-			return nil, errors.New("district not found")
-		}
+		var districtOps []mongo.WriteModel
+		var userOps []mongo.WriteModel
 
-		userFilter := bson.M{"districtManager.districts": data.DistrictId}
-		cursor, err := userColl.Find(sessCtx, userFilter)
-		if err != nil {
-			return nil, errors.New("failed to find district managers")
-		}
-
-		var districtManagers []entity.VeryUserEntity
-		if err = cursor.All(sessCtx, &districtManagers); err != nil {
-			return nil, errors.New("failed to parse district managers")
-		}
-
-		for _, user := range districtManagers {
-			if user.DistrictManager == nil {
-				continue
-			}
 	
-			storesToRemove := findStoresToRemove(user.DistrictManager.Stores, data.StoreIds)
-			storesToAdd := findStoresToAdd(user.DistrictManager.Stores, data.StoreIds)
+		districtOps = append(districtOps, mongo.NewUpdateOneModel().
+			SetFilter(filter).
+			SetUpdate(bson.M{
+				"$addToSet": bson.M{"stores": bson.M{"$each": data.AddStoreIds}},
+				"$pull":     bson.M{"stores": bson.M{"$in": data.RemoveStoreIds}},
+				"$set":      bson.M{"name": data.Name, "updatedAt": time.Now().UTC()},
+			}).
+			SetUpsert(false),
+		)
 
-			updateQuery := bson.M{}
-			if len(storesToRemove) > 0 {
-				updateQuery["$pull"] = bson.M{
-					"districtManager.stores": bson.M{"$in": storesToRemove},
-				}
+		if len(data.DistrictManagers) > 0 {
+			userOps = append(userOps, mongo.NewUpdateManyModel().
+				SetFilter(bson.M{"_id": bson.M{"$in": data.DistrictManagers}}).
+				SetUpdate(bson.M{
+					"$addToSet": bson.M{"districtManager.stores": bson.M{"$each": data.AddStoreIds}}, // Ensure uniqueness
+				}),
+			)
+		}
+
+		if len(data.RemoveStoreIds) > 0 {
+			userOps = append(userOps, mongo.NewUpdateManyModel().
+				SetFilter(bson.M{"districtManager.stores": bson.M{"$in": data.RemoveStoreIds}}).
+				SetUpdate(bson.M{
+					"$pull": bson.M{"districtManager.stores": bson.M{"$in": data.RemoveStoreIds}}, // Remove stores
+				}),
+			)
+		}
+
+		if len(districtOps) > 0 {
+			_, err := districtColl.BulkWrite(sessCtx, districtOps, options.BulkWrite().SetOrdered(false))
+			if err != nil {
+				return nil, errors.New("district update failed: " + err.Error())
 			}
+		}
 
-			if len(storesToAdd) > 0 {
-				updateQuery["$addToSet"] = bson.M{
-					"districtManager.stores": bson.M{"$each": storesToAdd},
-				}
-			}
-
-			if len(updateQuery) > 0 {
-				_, err := userColl.UpdateOne(sessCtx, bson.M{"_id": user.Id}, updateQuery)
-				if err != nil {
-					return nil, errors.New("failed to update district manager stores")
-				}
+		if len(userOps) > 0 {
+			_, err := userColl.BulkWrite(sessCtx, userOps, options.BulkWrite().SetOrdered(false))
+			if err != nil {
+				return nil, errors.New("user update failed: " + err.Error())
 			}
 		}
 
@@ -117,7 +108,7 @@ func EditDistrict(c *fiber.Ctx) error {
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(district.EditDistrictResDto{
 			Status:  false,
-			Message: err.Error(),
+			Message: "Transaction failed: " + err.Error(),
 		})
 	}
 
@@ -125,62 +116,4 @@ func EditDistrict(c *fiber.Ctx) error {
 		Status:  true,
 		Message: "District updated successfully",
 	})
-}
-
-func findStoresToRemove(existingStores, newStores []primitive.ObjectID) []primitive.ObjectID {
-	storeMap := make(map[primitive.ObjectID]bool)
-	for _, id := range newStores {
-		storeMap[id] = true
-	}
-
-	var storesToRemove []primitive.ObjectID
-	for _, id := range existingStores {
-		if !storeMap[id] {
-			storesToRemove = append(storesToRemove, id)
-		}
-	}
-	return storesToRemove
-}
-
-func findStoresToAdd(existingStores, newStores []primitive.ObjectID) []primitive.ObjectID {
-	storeMap := make(map[primitive.ObjectID]bool)
-	for _, id := range existingStores {
-		storeMap[id] = true
-	}
-
-	var storesToAdd []primitive.ObjectID
-	for _, id := range newStores {
-		if !storeMap[id] {
-			storesToAdd = append(storesToAdd, id)
-		}
-	}
-	return storesToAdd
-}
-
-func removeUnlinkedStores(existingStores, newStores []primitive.ObjectID) []primitive.ObjectID {
-	storeMap := make(map[primitive.ObjectID]bool)
-	for _, id := range newStores {
-		storeMap[id] = true
-	}
-
-	var filteredStores []primitive.ObjectID
-	for _, id := range existingStores {
-		if storeMap[id] {
-			filteredStores = append(filteredStores, id)
-		}
-	}
-	return filteredStores
-}
-
-func uniqueObjectIDs(ids []primitive.ObjectID) []primitive.ObjectID {
-	idMap := make(map[primitive.ObjectID]bool)
-	var uniqueList []primitive.ObjectID
-
-	for _, id := range ids {
-		if !idMap[id] {
-			idMap[id] = true
-			uniqueList = append(uniqueList, id)
-		}
-	}
-	return uniqueList
 }

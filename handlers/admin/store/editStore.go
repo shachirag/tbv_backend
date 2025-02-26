@@ -51,8 +51,11 @@ func EditStore(c *fiber.Ctx) error {
 		})
 	}
 
-	var masterAgentData, dealerData entity.VeryUserEntity
+	masterAgentFirstName := ""
+	masterAgentLastName := ""
+	masterAgentId := primitive.ObjectID{}
 	if data.MasterAgentId != nil {
+		var masterAgentData entity.VeryUserEntity
 		err = userColl.FindOne(ctx, bson.M{"_id": data.MasterAgentId}).Decode(&masterAgentData)
 		if err != nil {
 			return c.Status(500).JSON(store.EditStoreResDto{
@@ -60,9 +63,18 @@ func EditStore(c *fiber.Ctx) error {
 				Message: "Failed to get masterAgent data: " + err.Error(),
 			})
 		}
+		if masterAgentData.MasterAgent != nil {
+			masterAgentFirstName = masterAgentData.MasterAgent.FirstName
+			masterAgentLastName = masterAgentData.MasterAgent.LastName
+		}
+		masterAgentId = masterAgentData.Id
 	}
 
+	dealerFirstName := ""
+	dealerLastName := ""
+	dealerId := primitive.ObjectID{}
 	if data.DealerId != nil {
+		var dealerData entity.VeryUserEntity
 		err = userColl.FindOne(ctx, bson.M{"_id": data.DealerId}).Decode(&dealerData)
 		if err != nil {
 			return c.Status(500).JSON(store.EditStoreResDto{
@@ -70,6 +82,11 @@ func EditStore(c *fiber.Ctx) error {
 				Message: "Failed to get dealer data: " + err.Error(),
 			})
 		}
+		if dealerData.Dealer != nil {
+			dealerFirstName = dealerData.Dealer.FirstName
+			dealerLastName = dealerData.Dealer.LastName
+		}
+		dealerId = dealerData.Id
 	}
 
 	if data.NewMasterAgent != nil {
@@ -152,6 +169,7 @@ func EditStore(c *fiber.Ctx) error {
 				Address: entity.Address{
 					Address: data.NewMasterAgent.Address,
 				},
+				Email: data.NewMasterAgent.Email,
 				MobileNumber: entity.MobileNumber{
 					DialCode: data.NewMasterAgent.Whatsapp.DialCode,
 					Number:   data.NewMasterAgent.Whatsapp.Number,
@@ -192,9 +210,9 @@ func EditStore(c *fiber.Ctx) error {
 				Message: "Failed to insert new master agent: " + err.Error(),
 			})
 		}
-		masterAgentData.Id = res.InsertedID.(primitive.ObjectID)
-		masterAgentData.MasterAgent.FirstName = data.NewMasterAgent.FirstName
-		masterAgentData.MasterAgent.LastName = data.NewMasterAgent.LastName
+		masterAgentId = res.InsertedID.(primitive.ObjectID)
+		masterAgentFirstName = data.NewMasterAgent.FirstName
+		masterAgentLastName = data.NewMasterAgent.LastName
 	}
 
 	if data.NewDealer != nil {
@@ -330,12 +348,16 @@ func EditStore(c *fiber.Ctx) error {
 			Id:            primitive.NewObjectID(),
 			Role:          "dealer",
 			RoleShortName: "DLR",
-			CreatedAt:     time.Now().UTC(),
-			UpdatedAt:     time.Now().UTC(),
+			Login: entity.Login{
+				Email: data.NewDealer.Email,
+			},
+			CreatedAt: time.Now().UTC(),
+			UpdatedAt: time.Now().UTC(),
 			Dealer: &entity.DealerRoleEntity{
 				FirstName:      data.NewDealer.FirstName,
 				LastName:       data.NewDealer.LastName,
 				Stores:         []primitive.ObjectID{data.StoreId},
+				Email:          data.NewDealer.Email,
 				ContactNumbers: []string{number},
 				ContactEmails:  []string{data.NewDealer.Email},
 			},
@@ -348,9 +370,9 @@ func EditStore(c *fiber.Ctx) error {
 				Message: "Failed to insert new dealer: " + err.Error(),
 			})
 		}
-		dealerData.Id = res.InsertedID.(primitive.ObjectID)
-		dealerData.Dealer.FirstName = data.NewDealer.FirstName
-		dealerData.Dealer.LastName = data.NewDealer.LastName
+		dealerId = res.InsertedID.(primitive.ObjectID)
+		dealerFirstName = data.NewDealer.FirstName
+		dealerLastName = data.NewDealer.LastName
 	}
 
 	storeUpdate := bson.M{
@@ -362,12 +384,12 @@ func EditStore(c *fiber.Ctx) error {
 			"businessName":          data.BusinessName,
 			"dbaName":               data.DbaName,
 			"storeWhatsAppNumber":   data.StoreWhatsAppNumber,
-			"dealer.id":             dealerData.Id,
-			"dealer.firstName":      dealerData.Dealer.FirstName,
-			"dealer.lastName":       dealerData.Dealer.LastName,
-			"masterAgent.id":        masterAgentData.Id,
-			"masterAgent.firstName": masterAgentData.MasterAgent.FirstName,
-			"masterAgent.lastName":  masterAgentData.MasterAgent.LastName,
+			"dealer.id":             dealerId,
+			"dealer.firstName":      dealerFirstName,
+			"dealer.lastName":       dealerLastName,
+			"masterAgent.id":        masterAgentId,
+			"masterAgent.firstName": masterAgentFirstName,
+			"masterAgent.lastName":  masterAgentLastName,
 			"businessAddress": bson.M{
 				"mainOfficeAddress": data.StoreAddress.MainOfficeAddress,
 				"zipCode":           data.StoreAddress.ZipCode,

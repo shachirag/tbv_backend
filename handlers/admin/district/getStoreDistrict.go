@@ -62,17 +62,17 @@ func FetchStoreDistricts(c *fiber.Ctx) error {
 		}
 	}
 
-	var storeIds, userIds []primitive.ObjectID
+	var storeIdList, userIdList []primitive.ObjectID
 	for id := range storeIdsMap {
-		storeIds = append(storeIds, id)
+		storeIdList = append(storeIdList, id)
 	}
 	for id := range userIdsMap {
-		userIds = append(userIds, id)
+		userIdList = append(userIdList, id)
 	}
 
 	storeMap := make(map[primitive.ObjectID]string)
-	if len(storeIds) > 0 {
-		cursor, err = storeColl.Find(ctx, bson.M{"_id": bson.M{"$in": storeIds}})
+	if len(storeIdList) > 0 {
+		cursor, err = storeColl.Find(ctx, bson.M{"_id": bson.M{"$in": storeIdList}})
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(district.DistrictListingResDto{
 				Status:  false,
@@ -94,28 +94,18 @@ func FetchStoreDistricts(c *fiber.Ctx) error {
 	}
 
 	userMap := make(map[primitive.ObjectID]string)
-	if len(userIds) > 0 {
-		cursor, err = userColl.Find(ctx, bson.M{"_id": bson.M{"$in": userIds}})
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(district.DistrictListingResDto{
-				Status:  false,
-				Message: "Failed to fetch users: " + err.Error(),
-			})
-		}
-		defer cursor.Close(ctx)
-
-		var users []entity.VeryUserEntity
-		if err = cursor.All(ctx, &users); err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(district.DistrictListingResDto{
-				Status:  false,
-				Message: "Failed to decode users: " + err.Error(),
-			})
-		}
-		for _, user := range users {
-			if user.Role == "dealer" {
-				userMap[user.Id] = user.Dealer.FirstName + " " + user.Dealer.LastName
-			} else if user.Role == "districtManager" {
-				userMap[user.Id] = user.DistrictManager.FirstName + " " + user.DistrictManager.LastName
+	if len(userIdList) > 0 {
+		cursor, err = userColl.Find(ctx, bson.M{"_id": bson.M{"$in": userIdList}})
+		if err == nil {
+			var users []entity.VeryUserEntity
+			if err = cursor.All(ctx, &users); err == nil {
+				for _, user := range users {
+					if user.Role == "dealer" {
+						userMap[user.Id] = user.Dealer.FirstName + " " + user.Dealer.LastName
+					} else if user.Role == "districtManager" {
+						userMap[user.Id] = user.DistrictManager.FirstName + " " + user.DistrictManager.LastName
+					}
+				}
 			}
 		}
 	}

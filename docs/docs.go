@@ -157,7 +157,7 @@ const docTemplate = `{
         },
         "/admin/dealers/get-unused-district-and-stores": {
             "get": {
-                "description": "Fetch FetchDealersDistrictsAndStores",
+                "description": "Fetches stores assigned to a dealer and categorizes them based on whether they belong to a district or not.",
                 "consumes": [
                     "application/json"
                 ],
@@ -167,14 +167,20 @@ const docTemplate = `{
                 "tags": [
                     "admin"
                 ],
-                "summary": "Fetch FetchDealersDistrictsAndStores",
+                "summary": "Fetch Dealers' Districts And Stores",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "dealerId",
+                        "description": "Dealer ID",
                         "name": "dealerId",
                         "in": "query",
                         "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Search store by name",
+                        "name": "search",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -248,7 +254,7 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "Update data of Incident",
+                        "description": "Update data of District",
                         "name": "admin",
                         "in": "body",
                         "required": true,
@@ -3664,6 +3670,12 @@ const docTemplate = `{
                 "address": {
                     "$ref": "#/definitions/commonApis.Address"
                 },
+                "districts": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "domain": {
                     "type": "string"
                 },
@@ -3684,6 +3696,12 @@ const docTemplate = `{
                 },
                 "pinNumber": {
                     "type": "string"
+                },
+                "stores": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "userId": {
                     "type": "string"
@@ -3835,6 +3853,12 @@ const docTemplate = `{
             "properties": {
                 "address": {
                     "$ref": "#/definitions/commonApis.StoreAddress"
+                },
+                "districts": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "email": {
                     "type": "string"
@@ -4998,6 +5022,12 @@ const docTemplate = `{
         "district.EditDistrictReqDto": {
             "type": "object",
             "properties": {
+                "addStoreIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "districtId": {
                     "type": "string"
                 },
@@ -5010,7 +5040,7 @@ const docTemplate = `{
                 "name": {
                     "type": "string"
                 },
-                "storeIds": {
+                "removeStoreIds": {
                     "type": "array",
                     "items": {
                         "type": "string"
@@ -7285,8 +7315,20 @@ const docTemplate = `{
                 "dealerId": {
                     "type": "string"
                 },
+                "isSendLoginCreds": {
+                    "type": "boolean"
+                },
+                "isSendRegistrationLink": {
+                    "type": "boolean"
+                },
                 "masterAgentId": {
                     "type": "string"
+                },
+                "newDealer": {
+                    "$ref": "#/definitions/store.NewDealer"
+                },
+                "newMasterAgent": {
+                    "$ref": "#/definitions/store.NewMasterAgent"
                 },
                 "storeEmail": {
                     "type": "string"

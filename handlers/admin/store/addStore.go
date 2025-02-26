@@ -60,8 +60,11 @@ func AddStore(c *fiber.Ctx) error {
 
 	storeId := primitive.NewObjectID()
 
-	var dealerData entity.VeryUserEntity
+	dealerFirstName := ""
+	dealerLastName := ""
+	dealerId := primitive.ObjectID{}
 	if data.DealerId != nil {
+		var dealerData entity.VeryUserEntity
 		err = userColl.FindOne(ctx, bson.M{"_id": data.DealerId}).Decode(&dealerData)
 		if err != nil {
 			return c.Status(500).JSON(store.EditStoreResDto{
@@ -69,12 +72,18 @@ func AddStore(c *fiber.Ctx) error {
 				Message: "Failed to get dealer data: " + err.Error(),
 			})
 		}
+
+		if dealerData.Dealer != nil {
+			dealerFirstName = dealerData.Dealer.FirstName
+			dealerLastName = dealerData.Dealer.LastName
+		}
+		dealerId = dealerData.Id
 	} else if data.NewDealer != nil {
 		emailFilter := bson.M{
 			"dealer.contactEmails":                          primitive.Regex{Pattern: data.NewDealer.Email, Options: "i"},
 			"status.isDeleted":                              false,
 			"status.isBlocked":                              false,
-			"status.registration.registrationRequestStatus": "accepted",
+			// "status.registration.registrationRequestStatus": "accepted",
 		}
 
 		emailCounts, err := userColl.CountDocuments(ctx, emailFilter)
@@ -96,7 +105,7 @@ func AddStore(c *fiber.Ctx) error {
 			"dealer.contactNumbers":                         data.NewDealer.ContactNumber,
 			"status.isDeleted":                              false,
 			"status.isBlocked":                              false,
-			"status.registration.registrationRequestStatus": "accepted",
+			// "status.registration.registrationRequestStatus": "accepted",
 		}
 
 		numberCounts, err := userColl.CountDocuments(ctx, numberFilter)
@@ -108,7 +117,7 @@ func AddStore(c *fiber.Ctx) error {
 		}
 
 		number := ""
-		if data.NewDealer.ContactNumber != nil {
+		if data.NewDealer != nil && data.NewDealer.ContactNumber != nil {
 			number = *data.NewDealer.ContactNumber
 		}
 
@@ -202,11 +211,15 @@ func AddStore(c *fiber.Ctx) error {
 			Id:            primitive.NewObjectID(),
 			Role:          "dealer",
 			RoleShortName: "DLR",
-			CreatedAt:     time.Now().UTC(),
-			UpdatedAt:     time.Now().UTC(),
+			Login: entity.Login{
+				Email: data.NewDealer.Email,
+			},
+			CreatedAt: time.Now().UTC(),
+			UpdatedAt: time.Now().UTC(),
 			Dealer: &entity.DealerRoleEntity{
 				FirstName:      data.NewDealer.FirstName,
 				LastName:       data.NewDealer.LastName,
+				Email:          data.NewDealer.Email,
 				Stores:         []primitive.ObjectID{storeId},
 				ContactNumbers: []string{number},
 				ContactEmails:  []string{data.NewDealer.Email},
@@ -221,13 +234,14 @@ func AddStore(c *fiber.Ctx) error {
 				Message: "Failed to insert new dealer: " + err.Error(),
 			})
 		}
-		dealerData.Id = result.InsertedID.(primitive.ObjectID)
-		dealerData.Dealer.FirstName = data.NewDealer.FirstName
-		dealerData.Dealer.LastName = data.NewDealer.LastName
+		dealerId = result.InsertedID.(primitive.ObjectID)
+		dealerFirstName = data.NewDealer.FirstName
+		dealerLastName = data.NewDealer.LastName
 		if data.IssSendRegistrationLink != nil && *data.IssSendRegistrationLink {
 			encodedEmail := base64.StdEncoding.EncodeToString([]byte(data.Email))
 			encodedRole := base64.StdEncoding.EncodeToString([]byte("dealer"))
 			emailLink := fmt.Sprintf("%s?email=%s&role=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole)
+			fmt.Println(emailLink)
 			// sendErr := utils.SendInvitationUrlEmail(data.Email, emailLink)
 			// if sendErr != nil {
 			// 	return c.Status(500).JSON(customerAuth.CustomerResponseDto{
@@ -235,18 +249,21 @@ func AddStore(c *fiber.Ctx) error {
 			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
 			// 	})
 			// }
-			_, sendErr := utils.SendEmail(data.NewDealer.Email, emailLink)
-			if sendErr != nil {
-				return c.Status(500).JSON(store.AddStoreResDto{
-					Status:  false,
-					Message: "Internal server error, while sending email: " + sendErr.Error(),
-				})
-			}
+			// _, sendErr := utils.SendEmail(data.NewDealer.Email, emailLink)
+			// if sendErr != nil {
+			// 	return c.Status(500).JSON(store.AddStoreResDto{
+			// 		Status:  false,
+			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+			// 	})
+			// }
 		}
 	}
 
-	var masterAgentData entity.VeryUserEntity
+	masterAgentFirstName := ""
+	masterAgentLastName := ""
+	masterAgentId := primitive.ObjectID{}
 	if data.MasterAgentId != nil {
+		var masterAgentData entity.VeryUserEntity
 		err = userColl.FindOne(ctx, bson.M{"_id": data.MasterAgentId}).Decode(&masterAgentData)
 		if err != nil {
 			return c.Status(500).JSON(store.EditStoreResDto{
@@ -254,12 +271,17 @@ func AddStore(c *fiber.Ctx) error {
 				Message: "Failed to get masterAgent data: " + err.Error(),
 			})
 		}
+		if masterAgentData.MasterAgent != nil {
+			masterAgentFirstName = masterAgentData.MasterAgent.FirstName
+			masterAgentLastName = masterAgentData.MasterAgent.LastName
+		}
+		masterAgentId = masterAgentData.Id
 	} else if data.NewMasterAgent != nil {
 		emailFilter := bson.M{
 			"login.email":      primitive.Regex{Pattern: data.NewMasterAgent.Email, Options: "i"},
 			"status.isDeleted": false,
 			"status.isBlocked": false,
-			"status.registration.registrationRequestStatus": "accpeted",
+			// "status.registration.registrationRequestStatus": "accpeted",
 		}
 
 		emailCounts, err := userColl.CountDocuments(ctx, emailFilter)
@@ -309,7 +331,7 @@ func AddStore(c *fiber.Ctx) error {
 			}
 			encryptedPassword = string(hashedPassword)
 		}
-
+		fmt.Println("masteragentEmail: " + data.NewMasterAgent.Email)
 		registrationRequestStatus := "accepted"
 		newMasterAgent := entity.VeryUserEntity{
 			Id:            primitive.NewObjectID(),
@@ -334,6 +356,7 @@ func AddStore(c *fiber.Ctx) error {
 				Address: entity.Address{
 					Address: data.NewMasterAgent.Address,
 				},
+				Email: data.NewMasterAgent.Email,
 				MobileNumber: entity.MobileNumber{
 					DialCode: data.NewMasterAgent.Whatsapp.DialCode,
 					Number:   data.NewMasterAgent.Whatsapp.Number,
@@ -374,23 +397,23 @@ func AddStore(c *fiber.Ctx) error {
 				Message: "Failed to insert new master agent: " + err.Error(),
 			})
 		}
-		masterAgentData.Id = result.InsertedID.(primitive.ObjectID)
-		masterAgentData.MasterAgent.FirstName = data.NewMasterAgent.FirstName
-		masterAgentData.MasterAgent.LastName = data.NewMasterAgent.LastName
+		masterAgentId = result.InsertedID.(primitive.ObjectID)
+		masterAgentFirstName = data.NewMasterAgent.FirstName
+		masterAgentLastName = data.NewMasterAgent.LastName
 	}
 
 	storeData := entity.VeryNewStoreEntity{
 		Id:                  primitive.NewObjectID(),
 		StoreWhatsAppNumber: data.WhatsApp,
 		Dealer: entity.VeryDealerStoreEntity{
-			Id:        dealerData.Id,
-			FirstName: dealerData.Dealer.FirstName,
-			LastName:  dealerData.Dealer.LastName,
+			Id:        dealerId,
+			FirstName: dealerFirstName,
+			LastName:  dealerLastName,
 		},
 		MasterAgent: entity.VeryMasterAgentStoreEntity{
-			Id:        masterAgentData.Id,
-			FirstName: masterAgentData.MasterAgent.FirstName,
-			LastName:  masterAgentData.MasterAgent.LastName,
+			Id:        masterAgentId,
+			FirstName: masterAgentFirstName,
+			LastName:  masterAgentLastName,
 		},
 		IsDeleted:        false,
 		DbaName:          data.DbaName,

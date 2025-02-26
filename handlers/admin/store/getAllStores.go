@@ -121,6 +121,20 @@ func FetchStoresWithPagination(c *fiber.Ctx) error {
 		dealerDetails := userMap[storeData.Dealer.Id]
 		masterAgentDetails := userMap[storeData.MasterAgent.Id]
 
+		dealerFirstName := ""
+		dealerLastName := ""
+		if dealerDetails.Dealer != nil {
+			dealerFirstName = dealerDetails.Dealer.FirstName
+			dealerLastName = dealerDetails.Dealer.LastName
+		}
+
+		masterAgentFirstName := ""
+		masterAgentLastName := ""
+		if masterAgentDetails.MasterAgent != nil {
+			masterAgentFirstName = masterAgentDetails.MasterAgent.FirstName
+			masterAgentLastName = masterAgentDetails.MasterAgent.LastName
+		}
+
 		storeRes := store.GetStoresRes{
 			Id:           storeData.Id,
 			BusinessName: storeData.BusinessName,
@@ -128,14 +142,14 @@ func FetchStoresWithPagination(c *fiber.Ctx) error {
 			Email:        storeData.StoreEmail,
 			Dealer: store.Dealer{
 				Id:           storeData.Dealer.Id,
-				FirstName:    dealerDetails.Dealer.FirstName,
-				LastName:     dealerDetails.Dealer.LastName,
+				FirstName:    dealerFirstName,
+				LastName:     dealerLastName,
 				IsRegistered: dealerDetails.Status.Registration.IsRegistered,
 			},
 			MasterAgent: store.MasterAgent{
 				Id:           storeData.MasterAgent.Id,
-				FirstName:    masterAgentDetails.MasterAgent.FirstName,
-				LastName:     masterAgentDetails.MasterAgent.LastName,
+				FirstName:    masterAgentFirstName,
+				LastName:     masterAgentLastName,
 				IsRegistered: masterAgentDetails.Status.Registration.IsRegistered,
 			},
 		}

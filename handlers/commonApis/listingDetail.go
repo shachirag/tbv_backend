@@ -60,7 +60,9 @@ func ListingDetail(c *fiber.Ctx) error {
 	switch userData.Role {
 	case "districtManager":
 		storeFilter := bson.M{
-			"_id": userData.DistrictManager.Stores,
+			"_id": bson.M{
+				"$in": userData.DistrictManager.Stores,
+			},
 		}
 
 		var storeDetails []commonApis.Stores
@@ -109,7 +111,9 @@ func ListingDetail(c *fiber.Ctx) error {
 		}
 	case "storeManager":
 		storeFilter := bson.M{
-			"_id": userData.StoreManager.Stores,
+			"_id": bson.M{
+				"$in": userData.StoreManager.Stores,
+			},
 		}
 
 		var storeDetails []commonApis.Stores
@@ -156,9 +160,11 @@ func ListingDetail(c *fiber.Ctx) error {
 		}
 	case "storeAssistantManager":
 		storeFilter := bson.M{
-			"_id": userData.StoreAssistantManager.Stores,
+			"_id": bson.M{
+				"$in": userData.StoreAssistantManager.Stores,
+			},
 		}
-
+		
 		var storeDetails []commonApis.Stores
 		cursor, err := database.GetCollection("store").Find(ctx, storeFilter)
 		if err != nil {
@@ -203,7 +209,9 @@ func ListingDetail(c *fiber.Ctx) error {
 		}
 	case "storeAssociate":
 		storeFilter := bson.M{
-			"_id": userData.StoreAssociate.Stores,
+			"_id": bson.M{
+				"$in": userData.StoreAssociate.Stores,
+			},
 		}
 
 		var storeDetails []commonApis.Stores
@@ -250,7 +258,9 @@ func ListingDetail(c *fiber.Ctx) error {
 		}
 	case "operation":
 		storeFilter := bson.M{
-			"_id": userData.Operation.Stores,
+			"_id": bson.M{
+				"$in": userData.Operation.Stores,
+			},
 		}
 
 		var storeDetails []commonApis.Stores

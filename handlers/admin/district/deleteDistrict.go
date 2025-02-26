@@ -62,7 +62,7 @@ func DeleteDistrict(c *fiber.Ctx) error {
 	}
 	defer session.EndSession(ctx)
 
-	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
+	callback := func(sessCtx mongo.SessionContext) (any, error) {
 		updateRes, err := districtColl.UpdateOne(sessCtx, filter, update)
 		if err != nil {
 			return nil, errors.New("failed to delete district")
@@ -78,7 +78,8 @@ func DeleteDistrict(c *fiber.Ctx) error {
 
 		userUpdate := bson.M{
 			"$pull": bson.M{
-				"districtManager.stores": bson.M{"$in": districtData.Stores}, 
+				"districtManager.stores": bson.M{"$in": districtData.Stores},
+				"districts":              districtObjId,
 			},
 		}
 

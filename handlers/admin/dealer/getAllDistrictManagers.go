@@ -57,15 +57,15 @@ func FetchDealerTabListing(c *fiber.Ctx) error {
 	var filter bson.M
 	switch listingType {
 	case "districtManager":
-		filter = bson.M{"districtManager.stores": bson.M{"$in": stores}}
+		filter = bson.M{"districtManager.stores": bson.M{"$in": stores}, "status.isDeleted": false}
 	case "storeAssistantManager":
-		filter = bson.M{"storeAssistantManager.stores": bson.M{"$in": stores}}
+		filter = bson.M{"storeAssistantManager.stores": bson.M{"$in": stores}, "status.isDeleted": false}
 	case "storeAssociate":
-		filter = bson.M{"storeAssociate.stores": bson.M{"$in": stores}}
+		filter = bson.M{"storeAssociate.stores": bson.M{"$in": stores}, "status.isDeleted": false}
 	case "operation":
-		filter = bson.M{"operation.stores": bson.M{"$in": stores}}
+		filter = bson.M{"operation.stores": bson.M{"$in": stores}, "status.isDeleted": false}
 	case "storeManager":
-		filter = bson.M{"storeManager.stores": bson.M{"$in": stores}}
+		filter = bson.M{"storeManager.stores": bson.M{"$in": stores}, "status.isDeleted": false}
 	default:
 		return c.Status(fiber.StatusBadRequest).JSON(dealer.GetDistrictManagerRes{
 			Status:  false,

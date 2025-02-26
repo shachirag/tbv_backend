@@ -23,6 +23,10 @@ definitions:
     properties:
       address:
         $ref: '#/definitions/commonApis.Address'
+      districts:
+        items:
+          type: string
+        type: array
       domain:
         type: string
       firstName:
@@ -37,6 +41,10 @@ definitions:
         type: array
       pinNumber:
         type: string
+      stores:
+        items:
+          type: string
+        type: array
       userId:
         type: string
     type: object
@@ -134,6 +142,10 @@ definitions:
     properties:
       address:
         $ref: '#/definitions/commonApis.StoreAddress'
+      districts:
+        items:
+          type: string
+        type: array
       email:
         type: string
       firstName:
@@ -886,6 +898,10 @@ definitions:
     type: object
   district.EditDistrictReqDto:
     properties:
+      addStoreIds:
+        items:
+          type: string
+        type: array
       districtId:
         type: string
       districtManagers:
@@ -894,7 +910,7 @@ definitions:
         type: array
       name:
         type: string
-      storeIds:
+      removeStoreIds:
         items:
           type: string
         type: array
@@ -2375,8 +2391,16 @@ definitions:
         type: string
       dealerId:
         type: string
+      isSendLoginCreds:
+        type: boolean
+      isSendRegistrationLink:
+        type: boolean
       masterAgentId:
         type: string
+      newDealer:
+        $ref: '#/definitions/store.NewDealer'
+      newMasterAgent:
+        $ref: '#/definitions/store.NewMasterAgent'
       storeEmail:
         type: string
       storeId:
@@ -3025,12 +3049,17 @@ paths:
     get:
       consumes:
       - application/json
-      description: Fetch FetchDealersDistrictsAndStores
+      description: Fetches stores assigned to a dealer and categorizes them based
+        on whether they belong to a district or not.
       parameters:
-      - description: dealerId
+      - description: Dealer ID
         in: query
         name: dealerId
         required: true
+        type: string
+      - description: Search store by name
+        in: query
+        name: search
         type: string
       produces:
       - application/json
@@ -3039,7 +3068,7 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/dealer.GetDistrictsAndStoresRes'
-      summary: Fetch FetchDealersDistrictsAndStores
+      summary: Fetch Dealers' Districts And Stores
       tags:
       - admin
   /admin/districts/delete-district:
@@ -3079,7 +3108,7 @@ paths:
         name: Authorization
         required: true
         type: string
-      - description: Update data of Incident
+      - description: Update data of District
         in: body
         name: admin
         required: true

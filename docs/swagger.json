@@ -150,7 +150,7 @@
         },
         "/admin/dealers/get-unused-district-and-stores": {
             "get": {
-                "description": "Fetch FetchDealersDistrictsAndStores",
+                "description": "Fetches stores assigned to a dealer and categorizes them based on whether they belong to a district or not.",
                 "consumes": [
                     "application/json"
                 ],
@@ -160,14 +160,20 @@
                 "tags": [
                     "admin"
                 ],
-                "summary": "Fetch FetchDealersDistrictsAndStores",
+                "summary": "Fetch Dealers' Districts And Stores",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "dealerId",
+                        "description": "Dealer ID",
                         "name": "dealerId",
                         "in": "query",
                         "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Search store by name",
+                        "name": "search",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -241,7 +247,7 @@
                         "required": true
                     },
                     {
-                        "description": "Update data of Incident",
+                        "description": "Update data of District",
                         "name": "admin",
                         "in": "body",
                         "required": true,
@@ -3657,6 +3663,12 @@
                 "address": {
                     "$ref": "#/definitions/commonApis.Address"
                 },
+                "districts": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "domain": {
                     "type": "string"
                 },
@@ -3677,6 +3689,12 @@
                 },
                 "pinNumber": {
                     "type": "string"
+                },
+                "stores": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "userId": {
                     "type": "string"
@@ -3828,6 +3846,12 @@
             "properties": {
                 "address": {
                     "$ref": "#/definitions/commonApis.StoreAddress"
+                },
+                "districts": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "email": {
                     "type": "string"
@@ -4991,6 +5015,12 @@
         "district.EditDistrictReqDto": {
             "type": "object",
             "properties": {
+                "addStoreIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "districtId": {
                     "type": "string"
                 },
@@ -5003,7 +5033,7 @@
                 "name": {
                     "type": "string"
                 },
-                "storeIds": {
+                "removeStoreIds": {
                     "type": "array",
                     "items": {
                         "type": "string"
@@ -7278,8 +7308,20 @@
                 "dealerId": {
                     "type": "string"
                 },
+                "isSendLoginCreds": {
+                    "type": "boolean"
+                },
+                "isSendRegistrationLink": {
+                    "type": "boolean"
+                },
                 "masterAgentId": {
                     "type": "string"
+                },
+                "newDealer": {
+                    "$ref": "#/definitions/store.NewDealer"
+                },
+                "newMasterAgent": {
+                    "$ref": "#/definitions/store.NewMasterAgent"
                 },
                 "storeEmail": {
                     "type": "string"
