@@ -1,7 +1,6 @@
 package commonApis
 
 import (
-	"fmt"
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/commonApis"
 
@@ -82,9 +81,32 @@ func ListingDetail(c *fiber.Ctx) error {
 				continue
 			}
 			storeDetails = append(storeDetails, commonApis.Stores{
-				Id:   store.Id,
-				Name: store.BusinessName,
+				Id:    store.Id,
+				Name:  store.BusinessName,
+				TspId: store.TspId,
 			})
+		}
+
+		dealerFilter := bson.M{
+			"dealer.stores": bson.M{"$in": userData.DistrictManager.Stores},
+		}
+
+		dealerCursor, err := database.GetCollection("user").Find(ctx, dealerFilter)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(commonApis.GetTabDetailRes{
+				Status:  false,
+				Message: "Error fetching dealer details: " + err.Error(),
+			})
+		}
+		defer dealerCursor.Close(ctx)
+
+		var dealerIDs []primitive.ObjectID
+		for dealerCursor.Next(ctx) {
+			var dealer entity.VeryUserEntity
+			if err := dealerCursor.Decode(&dealer); err != nil {
+				continue
+			}
+			dealerIDs = append(dealerIDs, dealer.Id)
 		}
 
 		customerRes = commonApis.TabDetailRes{
@@ -94,6 +116,7 @@ func ListingDetail(c *fiber.Ctx) error {
 			FirstName:     userData.DistrictManager.FirstName,
 			LastName:      userData.DistrictManager.LastName,
 			Email:         userData.Login.Email,
+			DealerId:      dealerIDs[0],
 			MobileNumber: commonApis.MobileNumber{
 				DialCode: userData.DistrictManager.MobileNumber.DialCode,
 				Number:   userData.DistrictManager.MobileNumber.Number,
@@ -117,8 +140,6 @@ func ListingDetail(c *fiber.Ctx) error {
 			},
 		}
 
-		fmt.Println( userData.StoreManager.Stores)
-
 		var storeDetails []commonApis.Stores
 		cursor, err := database.GetCollection("store").Find(ctx, storeFilter)
 		if err != nil {
@@ -139,6 +160,29 @@ func ListingDetail(c *fiber.Ctx) error {
 				Name: store.BusinessName,
 			})
 		}
+
+		dealerFilter := bson.M{
+			"dealer.stores": bson.M{"$in": userData.StoreManager.Stores},
+		}
+
+		dealerCursor, err := database.GetCollection("user").Find(ctx, dealerFilter)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(commonApis.GetTabDetailRes{
+				Status:  false,
+				Message: "Error fetching dealer details: " + err.Error(),
+			})
+		}
+		defer dealerCursor.Close(ctx)
+
+		var dealerIDs []primitive.ObjectID
+		for dealerCursor.Next(ctx) {
+			var dealer entity.VeryUserEntity
+			if err := dealerCursor.Decode(&dealer); err != nil {
+				continue
+			}
+			dealerIDs = append(dealerIDs, dealer.Id)
+		}
+
 		customerRes = commonApis.TabDetailRes{
 			Id:            userData.Id,
 			Role:          userData.Role,
@@ -150,6 +194,7 @@ func ListingDetail(c *fiber.Ctx) error {
 				DialCode: userData.StoreManager.MobileNumber.DialCode,
 				Number:   userData.StoreManager.MobileNumber.Number,
 			},
+			DealerId:  dealerIDs[0],
 			Stores:    storeDetails,
 			PinNumber: userData.StoreManager.PinNumber,
 			Address: commonApis.StoreAddress{
@@ -188,6 +233,29 @@ func ListingDetail(c *fiber.Ctx) error {
 				Name: store.BusinessName,
 			})
 		}
+
+		dealerFilter := bson.M{
+			"dealer.stores": bson.M{"$in": userData.StoreAssistantManager.Stores},
+		}
+
+		dealerCursor, err := database.GetCollection("user").Find(ctx, dealerFilter)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(commonApis.GetTabDetailRes{
+				Status:  false,
+				Message: "Error fetching dealer details: " + err.Error(),
+			})
+		}
+		defer dealerCursor.Close(ctx)
+
+		var dealerIDs []primitive.ObjectID
+		for dealerCursor.Next(ctx) {
+			var dealer entity.VeryUserEntity
+			if err := dealerCursor.Decode(&dealer); err != nil {
+				continue
+			}
+			dealerIDs = append(dealerIDs, dealer.Id)
+		}
+
 		customerRes = commonApis.TabDetailRes{
 			Id:            userData.Id,
 			Role:          userData.Role,
@@ -195,6 +263,7 @@ func ListingDetail(c *fiber.Ctx) error {
 			FirstName:     userData.StoreAssistantManager.FirstName,
 			LastName:      userData.StoreAssistantManager.LastName,
 			Email:         userData.Login.Email,
+			DealerId:      dealerIDs[0],
 			Stores:        storeDetails,
 			MobileNumber: commonApis.MobileNumber{
 				DialCode: userData.StoreAssistantManager.MobileNumber.DialCode,
@@ -237,6 +306,29 @@ func ListingDetail(c *fiber.Ctx) error {
 				Name: store.BusinessName,
 			})
 		}
+
+		dealerFilter := bson.M{
+			"dealer.stores": bson.M{"$in": userData.StoreAssociate.Stores},
+		}
+
+		dealerCursor, err := database.GetCollection("user").Find(ctx, dealerFilter)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(commonApis.GetTabDetailRes{
+				Status:  false,
+				Message: "Error fetching dealer details: " + err.Error(),
+			})
+		}
+		defer dealerCursor.Close(ctx)
+
+		var dealerIDs []primitive.ObjectID
+		for dealerCursor.Next(ctx) {
+			var dealer entity.VeryUserEntity
+			if err := dealerCursor.Decode(&dealer); err != nil {
+				continue
+			}
+			dealerIDs = append(dealerIDs, dealer.Id)
+		}
+
 		customerRes = commonApis.TabDetailRes{
 			Id:            userData.Id,
 			Role:          userData.Role,
@@ -245,6 +337,7 @@ func ListingDetail(c *fiber.Ctx) error {
 			LastName:      userData.StoreAssociate.LastName,
 			Email:         userData.Login.Email,
 			Stores:        storeDetails,
+			DealerId:      dealerIDs[0],
 			MobileNumber: commonApis.MobileNumber{
 				DialCode: userData.StoreAssociate.MobileNumber.DialCode,
 				Number:   userData.StoreAssociate.MobileNumber.Number,
@@ -286,6 +379,30 @@ func ListingDetail(c *fiber.Ctx) error {
 				Name: store.BusinessName,
 			})
 		}
+
+		dealerFilter := bson.M{
+			"dealer.stores": bson.M{"$in": userData.Operation.Stores},
+		}
+
+		// var dealers []entity.VeryUserEntity
+		dealerCursor, err := database.GetCollection("user").Find(ctx, dealerFilter)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(commonApis.GetTabDetailRes{
+				Status:  false,
+				Message: "Error fetching dealer details: " + err.Error(),
+			})
+		}
+		defer dealerCursor.Close(ctx)
+
+		var dealerIDs []primitive.ObjectID
+		for dealerCursor.Next(ctx) {
+			var dealer entity.VeryUserEntity
+			if err := dealerCursor.Decode(&dealer); err != nil {
+				continue
+			}
+			dealerIDs = append(dealerIDs, dealer.Id)
+		}
+
 		customerRes = commonApis.TabDetailRes{
 			Id:            userData.Id,
 			Role:          userData.Role,
@@ -298,6 +415,7 @@ func ListingDetail(c *fiber.Ctx) error {
 				DialCode: userData.Operation.MobileNumber.DialCode,
 				Number:   userData.Operation.MobileNumber.Number,
 			},
+			DealerId:  dealerIDs[0],
 			PinNumber: userData.Operation.PinNumber,
 			Address: commonApis.StoreAddress{
 				MainOfficeAddress: userData.Operation.Address.MainOfficeAddress,
@@ -322,40 +440,6 @@ func ListingDetail(c *fiber.Ctx) error {
 	})
 }
 
-// func mapPermissionsDetail(entityPermissions *entity.Permissions) *commonApis.Permissions {
-// 	if entityPermissions == nil {
-// 		return nil
-// 	}
-
-// 	var calculatorPermissions []commonApis.CalculatorPermissions
-// 	for _, permission := range entityPermissions.Calculator {
-// 		calculatorPermissions = append(calculatorPermissions, commonApis.CalculatorPermissions{
-// 			Calculator: permission.CalculatorPerm,
-// 			Sheets:     mapSheetsDataDetail(permission.Sheets),
-// 		})
-// 	}
-
-// 	return &commonApis.Permissions{
-// 		IncidentReport: entityPermissions.IncidentReport,
-// 		Sales:          entityPermissions.Sales,
-// 		Calculator:     calculatorPermissions,
-// 	}
-// }
-
-// func mapSheetsDataDetail(input *[]entity.SheetsData) *[]commonApis.SheetsData {
-// 	if input == nil {
-// 		return nil
-// 	}
-
-//		result := make([]commonApis.SheetsData, len(*input))
-//		for i, sheet := range *input {
-//			result[i] = commonApis.SheetsData{
-//				SheetNumber: sheet.SheetNumber,
-//				SheetId:     sheet.SheetId,
-//			}
-//		}
-//		return &result
-//	}
 func mapPermissionsDetail(entityPermissions *[]entity.PermissionsData) *[]commonApis.Permissions {
 	if entityPermissions == nil {
 		return nil
@@ -364,7 +448,7 @@ func mapPermissionsDetail(entityPermissions *[]entity.PermissionsData) *[]common
 	result := make([]commonApis.Permissions, len(*entityPermissions))
 	for i, permission := range *entityPermissions {
 
-		mappedPermissions := make([]commonApis.PermissionsEntityPart, len(permission.Permissions))
+		mappedPermissions := make([]commonApis.PermissionsEntityPartDetail, len(permission.Permissions))
 		for j, permEntity := range permission.Permissions {
 			var subPermissions []commonApis.SubPermissions
 			if permEntity.SubPermissions != nil {
@@ -377,7 +461,7 @@ func mapPermissionsDetail(entityPermissions *[]entity.PermissionsData) *[]common
 				}
 			}
 
-			mappedPermissions[j] = commonApis.PermissionsEntityPart{
+			mappedPermissions[j] = commonApis.PermissionsEntityPartDetail{
 				Title:          permEntity.Title,
 				Tag:            permEntity.Tag,
 				SubPermissions: &subPermissions,

@@ -17,7 +17,7 @@ type EditUserReqDto struct {
 	Address      Address               `json:"address" bson:"address"`
 	Stores       []primitive.ObjectID  `json:"stores"`
 	Districts    *[]primitive.ObjectID `json:"districts"`
-	Perimssions  *[]Permissions        `json:"permissions" bson:"permissions"`
+	Perimssions  *[]PermissionsEdit    `json:"permissions" bson:"permissions"`
 }
 
 type Address struct {

@@ -241,7 +241,7 @@ func AddStore(c *fiber.Ctx) error {
 			encodedEmail := base64.StdEncoding.EncodeToString([]byte(data.Email))
 			encodedRole := base64.StdEncoding.EncodeToString([]byte("dealer"))
 			emailLink := fmt.Sprintf("%s?email=%s&role=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole)
-			fmt.Println(emailLink)
+			// fmt.Println(emailLink)
 			// sendErr := utils.SendInvitationUrlEmail(data.Email, emailLink)
 			// if sendErr != nil {
 			// 	return c.Status(500).JSON(customerAuth.CustomerResponseDto{
@@ -249,13 +249,13 @@ func AddStore(c *fiber.Ctx) error {
 			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
 			// 	})
 			// }
-			// _, sendErr := utils.SendEmail(data.NewDealer.Email, emailLink)
-			// if sendErr != nil {
-			// 	return c.Status(500).JSON(store.AddStoreResDto{
-			// 		Status:  false,
-			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
-			// 	})
-			// }
+			_, sendErr := utils.SendEmail(data.NewDealer.Email, emailLink)
+			if sendErr != nil {
+				return c.Status(500).JSON(store.AddStoreResDto{
+					Status:  false,
+					Message: "Internal server error, while sending email: " + sendErr.Error(),
+				})
+			}
 		}
 	}
 
@@ -331,7 +331,7 @@ func AddStore(c *fiber.Ctx) error {
 			}
 			encryptedPassword = string(hashedPassword)
 		}
-		fmt.Println("masteragentEmail: " + data.NewMasterAgent.Email)
+
 		registrationRequestStatus := "accepted"
 		newMasterAgent := entity.VeryUserEntity{
 			Id:            primitive.NewObjectID(),

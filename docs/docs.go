@@ -155,6 +155,45 @@ const docTemplate = `{
                 }
             }
         },
+        "/admin/dealers/get-districts-stores-by-districtManager": {
+            "get": {
+                "description": "Fetch district and store by district manager Id",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Fetch district and store by district manager Id",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "districtManagerId",
+                        "name": "districtManagerId",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dealer.DistrictsAndStoresByDistrictManagerRes"
+                        }
+                    }
+                }
+            }
+        },
         "/admin/dealers/get-unused-district-and-stores": {
             "get": {
                 "description": "Fetches stores assigned to a dealer and categorizes them based on whether they belong to a district or not.",
@@ -3697,7 +3736,7 @@ const docTemplate = `{
                 "permissions": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/commonApis.Permissions"
+                        "$ref": "#/definitions/commonApis.PermissionsEdit"
                     }
                 },
                 "pinNumber": {
@@ -3770,10 +3809,10 @@ const docTemplate = `{
         "commonApis.Permissions": {
             "type": "object",
             "properties": {
-                "defaultPermissions": {
+                "permissions": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/commonApis.PermissionsEntityPart"
+                        "$ref": "#/definitions/commonApis.PermissionsEntityPartDetail"
                     }
                 },
                 "tool": {
@@ -3784,7 +3823,41 @@ const docTemplate = `{
                 }
             }
         },
-        "commonApis.PermissionsEntityPart": {
+        "commonApis.PermissionsEdit": {
+            "type": "object",
+            "properties": {
+                "defaultPermissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/commonApis.PermissionsEntityPartEdit"
+                    }
+                },
+                "tool": {
+                    "type": "string"
+                },
+                "toolName": {
+                    "type": "string"
+                }
+            }
+        },
+        "commonApis.PermissionsEntityPartDetail": {
+            "type": "object",
+            "properties": {
+                "subPermissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/commonApis.SubPermissions"
+                    }
+                },
+                "tag": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "commonApis.PermissionsEntityPartEdit": {
             "type": "object",
             "properties": {
                 "subPermissions": {
@@ -3862,6 +3935,9 @@ const docTemplate = `{
             "properties": {
                 "address": {
                     "$ref": "#/definitions/commonApis.StoreAddress"
+                },
+                "dealerId": {
+                    "type": "string"
                 },
                 "districts": {
                     "type": "array",
@@ -4336,6 +4412,18 @@ const docTemplate = `{
         "dealer.AcceptRejectInvitationReqDto": {
             "type": "object",
             "properties": {
+                "districtIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "permissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dealer.Permissions"
+                    }
+                },
                 "requestId": {
                     "type": "string"
                 },
@@ -4344,6 +4432,12 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "string"
+                },
+                "storeIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },
@@ -4484,6 +4578,23 @@ const docTemplate = `{
                 }
             }
         },
+        "dealer.DistrictManagerDistrictStores": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "stores": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dealer.DistrictManagerStores"
+                    }
+                }
+            }
+        },
         "dealer.DistrictManagerRes": {
             "type": "object",
             "properties": {
@@ -4510,6 +4621,28 @@ const docTemplate = `{
                 },
                 "numbOfStores": {
                     "type": "integer"
+                }
+            }
+        },
+        "dealer.DistrictManagerSimpleStores": {
+            "type": "object",
+            "properties": {
+                "businessName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                }
+            }
+        },
+        "dealer.DistrictManagerStores": {
+            "type": "object",
+            "properties": {
+                "businessName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
                 }
             }
         },
@@ -4549,6 +4682,20 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/dealer.DistrictStoresRes"
                     }
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "dealer.DistrictsAndStoresByDistrictManagerRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/dealer.GetDistrictsAndStoresByDistrictManagerRes"
                 },
                 "message": {
                     "type": "string"
@@ -4646,6 +4793,23 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
+                }
+            }
+        },
+        "dealer.GetDistrictsAndStoresByDistrictManagerRes": {
+            "type": "object",
+            "properties": {
+                "districtStores": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dealer.DistrictManagerDistrictStores"
+                    }
+                },
+                "stores": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dealer.DistrictManagerSimpleStores"
+                    }
                 }
             }
         },
@@ -4759,11 +4923,8 @@ const docTemplate = `{
         "dealer.SendEmailDealerReqDto": {
             "type": "object",
             "properties": {
-                "email": {
+                "id": {
                     "type": "string"
-                },
-                "isSendLoginCreds": {
-                    "type": "boolean"
                 },
                 "role": {
                     "type": "string"
@@ -5133,6 +5294,34 @@ const docTemplate = `{
                 }
             }
         },
+        "inbox.DistrictStores": {
+            "type": "object",
+            "properties": {
+                "businessName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                }
+            }
+        },
+        "inbox.Districts": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "stores": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/inbox.DistrictStores"
+                    }
+                }
+            }
+        },
         "inbox.GetInboxPaginationRes": {
             "type": "object",
             "properties": {
@@ -5182,6 +5371,12 @@ const docTemplate = `{
                 "address": {
                     "$ref": "#/definitions/inbox.Address"
                 },
+                "districts": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/inbox.Districts"
+                    }
+                },
                 "domain": {
                     "type": "string"
                 },
@@ -5199,6 +5394,12 @@ const docTemplate = `{
                 },
                 "mobileNumber": {
                     "$ref": "#/definitions/inbox.MobileNumber"
+                },
+                "permissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/inbox.Permissions"
+                    }
                 },
                 "pinNumber": {
                     "type": "string"
@@ -5279,6 +5480,40 @@ const docTemplate = `{
                 }
             }
         },
+        "inbox.Permissions": {
+            "type": "object",
+            "properties": {
+                "permissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/inbox.PermissionsEntityPart"
+                    }
+                },
+                "tool": {
+                    "type": "string"
+                },
+                "toolName": {
+                    "type": "string"
+                }
+            }
+        },
+        "inbox.PermissionsEntityPart": {
+            "type": "object",
+            "properties": {
+                "subPermissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/inbox.SubPermissions"
+                    }
+                },
+                "tag": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
         "inbox.Stores": {
             "type": "object",
             "properties": {
@@ -5299,6 +5534,17 @@ const docTemplate = `{
                 },
                 "tspId": {
                     "type": "integer"
+                }
+            }
+        },
+        "inbox.SubPermissions": {
+            "type": "object",
+            "properties": {
+                "tag": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
                 }
             }
         },

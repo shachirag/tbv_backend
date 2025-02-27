@@ -70,6 +70,7 @@ func EditUser(c *fiber.Ctx) error {
 				"districtManager.address.zipCode":           data.Address.ZipCode,
 				"districtManager.stores":                    data.Stores,
 				"districtManager.districts":                 districtId,
+				"permissions":                               mapEditPermissions(data.Perimssions),
 				"updatedAt":                                 time.Now().UTC(),
 			},
 		}
@@ -188,7 +189,7 @@ func EditUser(c *fiber.Ctx) error {
 	})
 }
 
-func mapEditPermissions(entityPermissions *[]commonApis.Permissions) *[]entity.PermissionsData {
+func mapEditPermissions(entityPermissions *[]commonApis.PermissionsEdit) *[]entity.PermissionsData {
 	if entityPermissions == nil {
 		return nil
 	}

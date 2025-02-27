@@ -9,6 +9,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -45,6 +46,20 @@ func EditDistrict(c *fiber.Ctx) error {
 		})
 	}
 
+	storeMap := make(map[primitive.ObjectID]bool)
+	for _, id := range data.RemoveStoreIds {
+		storeMap[id] = true
+	}
+
+	var filteredAddStores []primitive.ObjectID
+	for _, id := range data.AddStoreIds {
+		if !storeMap[id] {
+			filteredAddStores = append(filteredAddStores, id)
+		}
+	}
+
+	data.AddStoreIds = filteredAddStores
+
 	session, err := database.GetMongoClient().StartSession()
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(district.EditDistrictResDto{
@@ -58,32 +73,25 @@ func EditDistrict(c *fiber.Ctx) error {
 		var districtOps []mongo.WriteModel
 		var userOps []mongo.WriteModel
 
-	
-		districtOps = append(districtOps, mongo.NewUpdateOneModel().
-			SetFilter(filter).
-			SetUpdate(bson.M{
-				"$addToSet": bson.M{"stores": bson.M{"$each": data.AddStoreIds}},
-				"$pull":     bson.M{"stores": bson.M{"$in": data.RemoveStoreIds}},
-				"$set":      bson.M{"name": data.Name, "updatedAt": time.Now().UTC()},
-			}).
-			SetUpsert(false),
-		)
-
-		if len(data.DistrictManagers) > 0 {
-			userOps = append(userOps, mongo.NewUpdateManyModel().
-				SetFilter(bson.M{"_id": bson.M{"$in": data.DistrictManagers}}).
+		if len(data.AddStoreIds) > 0 {
+			districtOps = append(districtOps, mongo.NewUpdateOneModel().
+				SetFilter(filter).
 				SetUpdate(bson.M{
-					"$addToSet": bson.M{"districtManager.stores": bson.M{"$each": data.AddStoreIds}}, // Ensure uniqueness
-				}),
+					"$addToSet": bson.M{"stores": bson.M{"$each": data.AddStoreIds}},
+					"$set":      bson.M{"name": data.Name, "updatedAt": time.Now().UTC()},
+				}).
+				SetUpsert(false),
 			)
 		}
 
 		if len(data.RemoveStoreIds) > 0 {
-			userOps = append(userOps, mongo.NewUpdateManyModel().
-				SetFilter(bson.M{"districtManager.stores": bson.M{"$in": data.RemoveStoreIds}}).
+			districtOps = append(districtOps, mongo.NewUpdateOneModel().
+				SetFilter(filter).
 				SetUpdate(bson.M{
-					"$pull": bson.M{"districtManager.stores": bson.M{"$in": data.RemoveStoreIds}}, // Remove stores
-				}),
+					"$pull": bson.M{"stores": bson.M{"$in": data.RemoveStoreIds}},
+					"$set":  bson.M{"updatedAt": time.Now().UTC()},
+				}).
+				SetUpsert(false),
 			)
 		}
 

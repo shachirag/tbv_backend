@@ -5,9 +5,11 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strconv"
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/dealer"
 	"tbvAssistant/entity"
+	"tbvAssistant/utils"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -40,18 +42,30 @@ func SendEmailLink(c *fiber.Ctx) error {
 		})
 	}
 
+	storeIds := []primitive.ObjectID{}
+	if data.StoreIds != nil {
+		storeIds = *data.StoreIds
+	}
+
+	var store entity.VeryNewStoreEntity
+	err = database.GetCollection("store").FindOne(ctx, bson.M{"_id": storeIds[0]}).Decode(&store)
+	if err != nil {
+		return c.Status(500).JSON(dealer.SendEmailDealerResDto{
+			Status:  false,
+			Message: "failed to get store" + err.Error(),
+		})
+	}
+
+	tspIDBytes := []byte(strconv.FormatInt(store.TspId, 10))
+
 	encodedEmail := base64.StdEncoding.EncodeToString([]byte(data.Email))
 	encodedRole := base64.StdEncoding.EncodeToString([]byte(data.Role))
-	emailLink := fmt.Sprintf("%s?email=%s&role=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole)
+	encodedMainStore := base64.StdEncoding.EncodeToString([]byte(tspIDBytes))
+	emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore)
 
 	districtIds := []primitive.ObjectID{}
 	if data.DistrictId != nil {
 		districtIds = *data.DistrictId
-	}
-
-	storeIds := []primitive.ObjectID{}
-	if data.StoreIds != nil {
-		storeIds = *data.StoreIds
 	}
 
 	number := ""
@@ -266,13 +280,13 @@ func SendEmailLink(c *fiber.Ctx) error {
 	// 	})
 	// }
 
-	// _, sendErr := utils.SendEmail(data.Email, emailLink)
-	// if sendErr != nil {
-	// 	return c.Status(500).JSON(dealer.SendEmailDealerResDto{
-	// 		Status:  false,
-	// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
-	// 	})
-	// }
+	_, sendErr := utils.SendEmail(data.Email, emailLink)
+	if sendErr != nil {
+		return c.Status(500).JSON(dealer.SendEmailDealerResDto{
+			Status:  false,
+			Message: "Internal server error, while sending email: " + sendErr.Error(),
+		})
+	}
 
 	return c.Status(200).JSON(dealer.SendEmailDealerResDto{
 		Status:  true,
@@ -286,7 +300,7 @@ func mapPermissions(entityPermissions *[]dealer.Permissions) *[]entity.Permissio
 		return nil
 	}
 
-	result := make([]entity.PermissionsData, 0, len(*entityPermissions)) 
+	result := make([]entity.PermissionsData, 0, len(*entityPermissions))
 
 	for _, permission := range *entityPermissions {
 		var mappedPermissions []entity.PermissionsEntityPart
@@ -316,5 +330,5 @@ func mapPermissions(entityPermissions *[]dealer.Permissions) *[]entity.Permissio
 		})
 	}
 
-	return &result // Return pointer to the slice
+	return &result
 }

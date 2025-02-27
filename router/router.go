@@ -150,6 +150,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	dealers.Get("/get-dealer-detail", dealer.FetchDealerById)
 	dealers.Get("/get-all-listings", dealer.FetchDealerTabListing)
 	dealers.Get("/get-unused-district-and-stores", dealer.FetchDealersDistrictsAndStores)
+	dealers.Get("/get-districts-stores-by-districtManager", dealer.FetchDistrictsStoresByDistrictManager)
 
 	masterAgents := admin.Group("/masterAgents")
 	masterAgents.Use(jwt, middlewares.Data)

@@ -4,16 +4,15 @@ import (
 	"encoding/base64"
 	"fmt"
 	"os"
+	"strconv"
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/dealer"
 	"tbvAssistant/entity"
 	"tbvAssistant/utils"
-	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
-	"go.mongodb.org/mongo-driver/mongo"
 )
 
 // @Summary send Email link
@@ -40,155 +39,37 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 		})
 	}
 
-	userFilter := bson.M{
-		"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
-		"status.isDeleted": false,
-		"status.isBlocked": false,
-		"status.registration.registrationRequestStatus": "accepted",
-	}
-
-	counts, err := database.GetCollection("user").CountDocuments(ctx, userFilter)
+	var user entity.VeryUserEntity
+	err = database.GetCollection("user").FindOne(ctx, bson.M{"_id": data.Id}).Decode(&user)
 	if err != nil {
 		return c.Status(500).JSON(dealer.SendEmailDealerResDto{
 			Status:  false,
-			Message: "failed to count users: " + err.Error(),
+			Message: "failed to get dealer: " + err.Error(),
 		})
 	}
 
-	if counts > 0 {
+	email := ""
+	firstStoreId := primitive.ObjectID{}
+	if user.Dealer != nil {
+		email = user.Dealer.ContactEmails[0]
+		firstStoreId = user.Dealer.Stores[0]
+	}
+
+	var store entity.VeryNewStoreEntity
+	err = database.GetCollection("store").FindOne(ctx, bson.M{"_id": firstStoreId}).Decode(&store)
+	if err != nil {
 		return c.Status(500).JSON(dealer.SendEmailDealerResDto{
 			Status:  false,
-			Message: fmt.Sprintf("this %s is already added", data.Email),
+			Message: "failed to get store: " + err.Error(),
 		})
 	}
 
-	encodedEmail := base64.StdEncoding.EncodeToString([]byte(data.Email))
+	tspIDBytes := []byte(strconv.FormatInt(store.TspId, 10))
+
+	encodedEmail := base64.StdEncoding.EncodeToString([]byte(email))
 	encodedRole := base64.StdEncoding.EncodeToString([]byte("dealer"))
-	emailLink := fmt.Sprintf("%s?email=%s&role=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole)
-
-	var newEntity entity.VeryUserEntity
-	userId := primitive.NewObjectID()
-	defaultPermissions := []entity.PermissionsData{
-		{
-			ToolName: "Incident Reports",
-			Tool:     "incidentReports",
-			Permissions: []entity.PermissionsEntityPart{
-				{
-					Title: "Create",
-					Tag:   "create",
-				},
-				{
-					Title: "Update",
-					Tag:   "update",
-					SubPermissions: &[]entity.SubPermissions{
-						{
-							Title: "update own tsp",
-							Tag:   "updateOwnTsp",
-						},
-					},
-				},
-				{
-					Title: "View",
-					Tag:   "view",
-				},
-				{
-					Title: "Delete",
-					Tag:   "delete",
-					SubPermissions: &[]entity.SubPermissions{
-						{
-							Title: "delete own tsp",
-							Tag:   "deleteOwnTsp",
-						},
-					},
-				},
-			},
-		},
-		{
-			ToolName: "Sale Entry",
-			Tool:     "salesEntry",
-			Permissions: []entity.PermissionsEntityPart{
-				{
-					Title: "Create",
-					Tag:   "create",
-				},
-				{
-					Title: "Update",
-					Tag:   "update",
-					SubPermissions: &[]entity.SubPermissions{
-						{
-							Title: "update own tsp",
-							Tag:   "updateOwnTsp",
-						},
-					},
-				},
-				{
-					Title: "View",
-					Tag:   "view",
-				},
-				{
-					Title: "Delete",
-					Tag:   "delete",
-					SubPermissions: &[]entity.SubPermissions{
-						{
-							Title: "delete own tsp",
-							Tag:   "deleteOwnTsp",
-						},
-					},
-				},
-				{
-					Title: "Export",
-					Tag:   "export",
-				},
-			},
-		},
-	}
-
-	newEntity = entity.VeryUserEntity{
-		Id:   userId,
-		Role: "dealer",
-		Status: entity.Status{
-			IsDeleted: false,
-			IsBlocked: false,
-			Registration: entity.Registration{
-				IsRegistered: false,
-			},
-		},
-		Dealer: &entity.DealerRoleEntity{
-			ContactEmails: []string{data.Email},
-		},
-		RoleShortName: "DLA",
-		CreatedAt:     time.Now().UTC(),
-		UpdatedAt:     time.Now().UTC(),
-		Permissions:   &defaultPermissions,
-	}
-
-	filter := bson.M{
-		"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
-		"status.isDeleted": false,
-		"status.isBlocked": false,
-	}
-
-	// abc, _ := json.Marshal(filter)
-	// fmt.Println(string(abc))
-
-	var existingUser interface{}
-	err = database.GetCollection("user").FindOne(ctx, filter).Decode(&existingUser)
-	if err != nil {
-		if err == mongo.ErrNoDocuments {
-			_, insertErr := database.GetCollection("user").InsertOne(ctx, newEntity)
-			if insertErr != nil {
-				return c.Status(fiber.StatusInternalServerError).JSON(dealer.AcceptRejectInvitationResDto{
-					Status:  false,
-					Message: "failed to insert error" + err.Error(),
-				})
-			}
-		} else {
-			return c.Status(fiber.StatusInternalServerError).JSON(dealer.AcceptRejectInvitationResDto{
-				Status:  false,
-				Message: "internal server error" + err.Error(),
-			})
-		}
-	}
+	encodedMainStore := base64.StdEncoding.EncodeToString([]byte(tspIDBytes))
+	emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore)
 
 	// sendErr := utils.SendInvitationUrlEmail(data.Email, emailLink)
 	// if sendErr != nil {
@@ -198,7 +79,7 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 	// 	})
 	// }
 
-	_, sendErr := utils.SendEmail(data.Email, emailLink)
+	_, sendErr := utils.SendEmail(email, emailLink)
 	if sendErr != nil {
 		return c.Status(500).JSON(dealer.AcceptRejectInvitationResDto{
 			Status:  false,

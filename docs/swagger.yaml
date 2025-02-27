@@ -37,7 +37,7 @@ definitions:
         $ref: '#/definitions/commonApis.MobileNumber'
       permissions:
         items:
-          $ref: '#/definitions/commonApis.Permissions'
+          $ref: '#/definitions/commonApis.PermissionsEdit'
         type: array
       pinNumber:
         type: string
@@ -84,16 +84,38 @@ definitions:
     type: object
   commonApis.Permissions:
     properties:
-      defaultPermissions:
+      permissions:
         items:
-          $ref: '#/definitions/commonApis.PermissionsEntityPart'
+          $ref: '#/definitions/commonApis.PermissionsEntityPartDetail'
         type: array
       tool:
         type: string
       toolName:
         type: string
     type: object
-  commonApis.PermissionsEntityPart:
+  commonApis.PermissionsEdit:
+    properties:
+      defaultPermissions:
+        items:
+          $ref: '#/definitions/commonApis.PermissionsEntityPartEdit'
+        type: array
+      tool:
+        type: string
+      toolName:
+        type: string
+    type: object
+  commonApis.PermissionsEntityPartDetail:
+    properties:
+      subPermissions:
+        items:
+          $ref: '#/definitions/commonApis.SubPermissions'
+        type: array
+      tag:
+        type: string
+      title:
+        type: string
+    type: object
+  commonApis.PermissionsEntityPartEdit:
     properties:
       subPermissions:
         items:
@@ -144,6 +166,8 @@ definitions:
     properties:
       address:
         $ref: '#/definitions/commonApis.StoreAddress'
+      dealerId:
+        type: string
       districts:
         items:
           type: string
@@ -450,12 +474,24 @@ definitions:
     type: object
   dealer.AcceptRejectInvitationReqDto:
     properties:
+      districtIds:
+        items:
+          type: string
+        type: array
+      permissions:
+        items:
+          $ref: '#/definitions/dealer.Permissions'
+        type: array
       requestId:
         type: string
       role:
         type: string
       status:
         type: string
+      storeIds:
+        items:
+          type: string
+        type: array
     type: object
   dealer.AcceptRejectInvitationResDto:
     properties:
@@ -546,6 +582,17 @@ definitions:
       totalPages:
         type: integer
     type: object
+  dealer.DistrictManagerDistrictStores:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      stores:
+        items:
+          $ref: '#/definitions/dealer.DistrictManagerStores'
+        type: array
+    type: object
   dealer.DistrictManagerRes:
     properties:
       email:
@@ -564,6 +611,20 @@ definitions:
         $ref: '#/definitions/dealer.MobileNumber'
       numbOfStores:
         type: integer
+    type: object
+  dealer.DistrictManagerSimpleStores:
+    properties:
+      businessName:
+        type: string
+      id:
+        type: string
+    type: object
+  dealer.DistrictManagerStores:
+    properties:
+      businessName:
+        type: string
+      id:
+        type: string
     type: object
   dealer.DistrictStores:
     properties:
@@ -589,6 +650,15 @@ definitions:
         items:
           $ref: '#/definitions/dealer.DistrictStoresRes'
         type: array
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  dealer.DistrictsAndStoresByDistrictManagerRes:
+    properties:
+      data:
+        $ref: '#/definitions/dealer.GetDistrictsAndStoresByDistrictManagerRes'
       message:
         type: string
       status:
@@ -652,6 +722,17 @@ definitions:
         type: string
       status:
         type: boolean
+    type: object
+  dealer.GetDistrictsAndStoresByDistrictManagerRes:
+    properties:
+      districtStores:
+        items:
+          $ref: '#/definitions/dealer.DistrictManagerDistrictStores'
+        type: array
+      stores:
+        items:
+          $ref: '#/definitions/dealer.DistrictManagerSimpleStores'
+        type: array
     type: object
   dealer.GetDistrictsAndStoresRes:
     properties:
@@ -724,10 +805,8 @@ definitions:
     type: object
   dealer.SendEmailDealerReqDto:
     properties:
-      email:
+      id:
         type: string
-      isSendLoginCreds:
-        type: boolean
       role:
         type: string
     type: object
@@ -966,6 +1045,24 @@ definitions:
       lastName:
         type: string
     type: object
+  inbox.DistrictStores:
+    properties:
+      businessName:
+        type: string
+      id:
+        type: string
+    type: object
+  inbox.Districts:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      stores:
+        items:
+          $ref: '#/definitions/inbox.DistrictStores'
+        type: array
+    type: object
   inbox.GetInboxPaginationRes:
     properties:
       data:
@@ -998,6 +1095,10 @@ definitions:
     properties:
       address:
         $ref: '#/definitions/inbox.Address'
+      districts:
+        items:
+          $ref: '#/definitions/inbox.Districts'
+        type: array
       domain:
         type: string
       email:
@@ -1010,6 +1111,10 @@ definitions:
         type: string
       mobileNumber:
         $ref: '#/definitions/inbox.MobileNumber'
+      permissions:
+        items:
+          $ref: '#/definitions/inbox.Permissions'
+        type: array
       pinNumber:
         type: string
       stores:
@@ -1061,6 +1166,28 @@ definitions:
       number:
         type: string
     type: object
+  inbox.Permissions:
+    properties:
+      permissions:
+        items:
+          $ref: '#/definitions/inbox.PermissionsEntityPart'
+        type: array
+      tool:
+        type: string
+      toolName:
+        type: string
+    type: object
+  inbox.PermissionsEntityPart:
+    properties:
+      subPermissions:
+        items:
+          $ref: '#/definitions/inbox.SubPermissions'
+        type: array
+      tag:
+        type: string
+      title:
+        type: string
+    type: object
   inbox.Stores:
     properties:
       businessName:
@@ -1075,6 +1202,13 @@ definitions:
         $ref: '#/definitions/inbox.MasterAgent'
       tspId:
         type: integer
+    type: object
+  inbox.SubPermissions:
+    properties:
+      tag:
+        type: string
+      title:
+        type: string
     type: object
   incident.AddIncidentReqDto:
     properties:
@@ -3045,6 +3179,32 @@ paths:
           schema:
             $ref: '#/definitions/dealer.GetDistrictManagerRes'
       summary: Fetch dealer listings
+      tags:
+      - admin
+  /admin/dealers/get-districts-stores-by-districtManager:
+    get:
+      consumes:
+      - application/json
+      description: Fetch district and store by district manager Id
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: districtManagerId
+        in: query
+        name: districtManagerId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dealer.DistrictsAndStoresByDistrictManagerRes'
+      summary: Fetch district and store by district manager Id
       tags:
       - admin
   /admin/dealers/get-unused-district-and-stores:

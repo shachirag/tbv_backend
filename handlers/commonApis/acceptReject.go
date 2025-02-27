@@ -88,19 +88,19 @@ func AcceptOrRejectRequest(c *fiber.Ctx) error {
 		var updateErr error
 		switch data.Role {
 		case "dealer":
-			updateErr = updateUserData(sessCtx, inboxData.UserId, data.Role, data.Status, middlewareData)
+			updateErr = updateUserData(sessCtx, inboxData.UserId, data, middlewareData)
 		case "masterAgent":
-			updateErr = updateUserData(sessCtx, inboxData.UserId, data.Role, data.Status, middlewareData)
+			updateErr = updateUserData(sessCtx, inboxData.UserId, data, middlewareData)
 		case "districtManager":
-			updateErr = updateUserData(sessCtx, inboxData.UserId, data.Role, data.Status, middlewareData)
+			updateErr = updateUserData(sessCtx, inboxData.UserId, data, middlewareData)
 		case "storeManager":
-			updateErr = updateUserData(sessCtx, inboxData.UserId, data.Role, data.Status, middlewareData)
+			updateErr = updateUserData(sessCtx, inboxData.UserId, data, middlewareData)
 		case "storeAssistantManager":
-			updateErr = updateUserData(sessCtx, inboxData.UserId, data.Role, data.Status, middlewareData)
+			updateErr = updateUserData(sessCtx, inboxData.UserId, data, middlewareData)
 		case "storeAssociate":
-			updateErr = updateUserData(sessCtx, inboxData.UserId, data.Role, data.Status, middlewareData)
+			updateErr = updateUserData(sessCtx, inboxData.UserId, data, middlewareData)
 		case "operation":
-			updateErr = updateUserData(sessCtx, inboxData.UserId, data.Role, data.Status, middlewareData)
+			updateErr = updateUserData(sessCtx, inboxData.UserId, data, middlewareData)
 		default:
 			return nil, errors.New("invalid role")
 		}
@@ -164,28 +164,46 @@ func AcceptOrRejectRequest(c *fiber.Ctx) error {
 	})
 }
 
-func updateUserData(ctx context.Context, id primitive.ObjectID, role string, status string, middlewareData middleware.MiddlwareDto) error {
+func updateUserData(ctx context.Context, id primitive.ObjectID, data dealer.AcceptRejectInvitationReqDto, middlewareData middleware.MiddlwareDto) error {
 	filter := bson.M{"_id": id}
 
 	update := bson.M{}
-	if status == "accepted" {
+	if data.Status == "accepted" {
 		update = bson.M{
 			"$set": bson.M{
 				"status.registration.isRegistered":                true,
-				"status.registration.registrationRequestStatus":   status,
+				"status.registration.registrationRequestStatus":   data.Status,
 				"status.registration.registrationAcceptedBy.id":   middlewareData.Id,
 				"status.registration.registrationAcceptedBy.role": middlewareData.Role,
+				"permissions": mapPermissions(data.Perimssions),
 			},
 		}
-	} else if status == "rejected" {
-
+	} else if data.Status == "rejected" {
 		update = bson.M{
 			"$set": bson.M{
-				"status.registration.registrationRequestStatus": status,
+				"status.registration.registrationRequestStatus": data.Status,
 			},
 		}
 	} else {
 		return errors.New("invalid status")
+	}
+	
+	switch data.Role {
+	case "dealer":
+		update["dealer.stores"] = data.StoreIds
+	case "districtManager":
+		update["districtManager.stores"] = data.StoreIds
+		update["districtManager.districts"] = data.DistrictIds
+	case "storeManager":
+		update["storeManager.stores"] = data.StoreIds
+	case "storeAssistantManager":
+		update["storeAssistantManager.stores"] = data.StoreIds
+	case "storeAssociate":
+		update["storeAssociate.stores"] = data.StoreIds
+	case "operation":
+		update["operation.stores"] = data.StoreIds
+	default:
+		return errors.New("invalid role")
 	}
 
 	_, err := database.GetCollection("user").UpdateOne(ctx, filter, update)

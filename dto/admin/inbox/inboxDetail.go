@@ -11,8 +11,39 @@ type InboxDetailRes struct {
 	Domain       *string            `json:"domain" bson:"domain"`
 	MobileNumber MobileNumber       `json:"mobileNumber" bson:"mobileNumber"`
 	PinNumber    *string            `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	DealerId     primitive.ObjectID `json:"dealerId" bson:"dealerId"`
 	Address      *Address           `json:"address,omitempty" bson:"address,omitempty"`
 	Stores       []Stores           `json:"stores" bson:"stores"`
+	Districts    *[]Districts       `json:"districts,omitempty" bson:"districts,omitempty"`
+	Permissions  *[]Permissions     `json:"permissions,omitempty" bson:"permissions,omitempty"`
+}
+
+type Districts struct {
+	Id     primitive.ObjectID `json:"id" bson:"id"`
+	Name   string             `json:"name" bson:"name"`
+	Stores []DistrictStores   `json:"stores" bson:"stores"`
+}
+
+type DistrictStores struct {
+	Id           primitive.ObjectID `json:"id" bson:"id"`
+	BusinessName string             `json:"businessName" bson:"businessName"`
+}
+
+type Permissions struct {
+	ToolName    string                  `json:"toolName" bson:"toolName"`
+	Tool        string                  `json:"tool" bson:"tool"`
+	Permissions []PermissionsEntityPart `json:"permissions" bson:"permissions"`
+}
+
+type PermissionsEntityPart struct {
+	Title          string            `json:"title" bson:"title"`
+	Tag            string            `json:"tag" bson:"tag"`
+	SubPermissions *[]SubPermissions `json:"subPermissions,omitempty" bson:"subPermissions,omitempty"`
+}
+
+type SubPermissions struct {
+	Title string `json:"title" bson:"title"`
+	Tag   string `json:"tag" bson:"tag"`
 }
 
 type Stores struct {

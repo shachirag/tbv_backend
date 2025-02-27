@@ -3,9 +3,8 @@ package dealer
 import "go.mongodb.org/mongo-driver/bson/primitive"
 
 type SendEmailDealerReqDto struct {
-	Email            string `json:"email" bson:"email"`
-	IsSendLoginCreds *bool  `json:"isSendLoginCreds" bson:"isSendLoginCreds"`
-	Role             string `json:"role" bson:"role"`
+	Id   primitive.ObjectID `json:"id" bson:"id"`
+	Role string             `json:"role" bson:"role"`
 }
 
 type SendEmailUserReqDto struct {

@@ -147,12 +147,19 @@ func FetchDistricts(c *fiber.Ctx) error {
 			}
 		}
 
+		dealerFirstName := ""
+		dealerLastName := ""
+		if dealerData.Dealer != nil {
+			dealerFirstName = dealerData.Dealer.FirstName
+			dealerLastName = dealerData.Dealer.LastName
+		}
+
 		districtResList = append(districtResList, district.DistrictListingRes{
 			Id:   dist.Id,
 			Name: dist.Name,
 			Dealer: district.Dealer{
 				Id:   dealerData.Id,
-				Name: dealerData.Dealer.FirstName + " " + dealerData.Dealer.LastName,
+				Name: dealerFirstName + " " + dealerLastName,
 			},
 			Stores:           stores,
 			DistrictManagers: districtManagers,

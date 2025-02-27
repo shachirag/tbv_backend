@@ -13,6 +13,7 @@ type EditDistrictReqDto struct {
 	AddStoreIds      []primitive.ObjectID `json:"addStoreIds"`
 	RemoveStoreIds   []primitive.ObjectID `json:"removeStoreIds"`
 	DistrictManagers []primitive.ObjectID `json:"districtManagers"`
+	DeleteManagers   []primitive.ObjectID `json:"deleteManagers"`
 }
 
 type EditDistrictResDto struct {

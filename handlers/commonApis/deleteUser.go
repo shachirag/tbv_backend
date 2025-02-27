@@ -72,6 +72,22 @@ func DeleteUser(c *fiber.Ctx) error {
 			return nil, errors.New("user not found")
 		}
 
+		// if userData.Role == "masterAgent" {
+		// 	storeFilter := bson.M{
+		// 		"masterAgent.id": userObjId,
+		// 	}
+
+		// 	storeUpdate := bson.M{
+		// 		"$set": bson.M{},
+		// 	}
+
+		// 	_, err := database.GetCollection("store").UpdateOne(sessCtx, filter, update)
+		// 	if err != nil {
+		// 		return nil, errors.New("failed to update user")
+		// 	}
+
+		// }
+
 		return nil, nil
 	}
 
