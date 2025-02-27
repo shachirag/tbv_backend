@@ -3902,6 +3902,9 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
+                },
+                "tspId": {
+                    "type": "integer"
                 }
             }
         },
@@ -5198,6 +5201,12 @@ const docTemplate = `{
                         "type": "string"
                     }
                 },
+                "deleteManagers": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "districtId": {
                     "type": "string"
                 },
@@ -5371,6 +5380,9 @@ const docTemplate = `{
                 "address": {
                     "$ref": "#/definitions/inbox.Address"
                 },
+                "dealerId": {
+                    "type": "string"
+                },
                 "districts": {
                     "type": "array",
                     "items": {
@@ -5402,6 +5414,9 @@ const docTemplate = `{
                     }
                 },
                 "pinNumber": {
+                    "type": "string"
+                },
+                "role": {
                     "type": "string"
                 },
                 "stores": {

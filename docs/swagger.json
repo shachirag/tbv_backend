@@ -3895,6 +3895,9 @@
                 },
                 "name": {
                     "type": "string"
+                },
+                "tspId": {
+                    "type": "integer"
                 }
             }
         },
@@ -5191,6 +5194,12 @@
                         "type": "string"
                     }
                 },
+                "deleteManagers": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "districtId": {
                     "type": "string"
                 },
@@ -5364,6 +5373,9 @@
                 "address": {
                     "$ref": "#/definitions/inbox.Address"
                 },
+                "dealerId": {
+                    "type": "string"
+                },
                 "districts": {
                     "type": "array",
                     "items": {
@@ -5395,6 +5407,9 @@
                     }
                 },
                 "pinNumber": {
+                    "type": "string"
+                },
+                "role": {
                     "type": "string"
                 },
                 "stores": {

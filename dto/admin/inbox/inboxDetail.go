@@ -6,6 +6,7 @@ type InboxDetailRes struct {
 	Id           primitive.ObjectID `json:"id" bson:"id"`
 	UserId       primitive.ObjectID `json:"userId" bson:"userId"`
 	FirstName    string             `json:"firstName" bson:"firstName"`
+	Role         string             `json:"role" bson:"role"`
 	LastName     string             `json:"lastName" bson:"lastName"`
 	Email        string             `json:"email" bson:"email"`
 	Domain       *string            `json:"domain" bson:"domain"`

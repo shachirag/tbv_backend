@@ -341,6 +341,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 			UserId:    userData.Id,
 			FirstName: firstName,
 			Domain:    &domain,
+			Role:      userData.Role,
 			LastName:  lastName,
 			DealerId:  dealerId,
 			Email:     email,
