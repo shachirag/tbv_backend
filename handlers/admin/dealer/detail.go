@@ -60,7 +60,12 @@ func FetchDealerById(c *fiber.Ctx) error {
 		ZipCode:           dealerData.Dealer.Address.ZipCode,
 	}
 
-	storeDetails, err := fetchStoresByIds(dealerData.Id, dealerData.Status.Registration.IsRegistered)
+	dealerStoreIds := []primitive.ObjectID{}
+	if dealerData.Dealer != nil {
+		dealerStoreIds = dealerData.Dealer.Stores
+	}
+
+	storeDetails, err := fetchStoresByIds(dealerData.Id, dealerStoreIds)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(dealer.DealerDetailResDto{
 			Status:  false,
@@ -88,11 +93,11 @@ func FetchDealerById(c *fiber.Ctx) error {
 	})
 }
 
-func fetchStoresByIds(dealerId primitive.ObjectID, dealerRegistrationStatus bool) ([]dealer.Stores, error) {
+func fetchStoresByIds(dealerId primitive.ObjectID, dealerStoreIds []primitive.ObjectID) ([]dealer.Stores, error) {
 	storeColl := database.GetCollection("store")
 	userColl := database.GetCollection("user")
 
-	cursor, err := storeColl.Find(ctx, bson.M{"dealer.id": dealerId})
+	cursor, err := storeColl.Find(ctx, bson.M{"_id": bson.M{"$in": dealerStoreIds}})
 	if err != nil {
 		return nil, err
 	}
@@ -101,6 +106,26 @@ func fetchStoresByIds(dealerId primitive.ObjectID, dealerRegistrationStatus bool
 	var stores []entity.VeryNewStoreEntity
 	if err := cursor.All(ctx, &stores); err != nil {
 		return nil, err
+	}
+
+	var dealerData entity.VeryUserEntity
+	err = userColl.FindOne(ctx, bson.M{"_id": dealerId}).Decode(&dealerData)
+	if err != nil {
+		return nil, err
+	}
+
+	dealerFirstname := ""
+	dealerLastname := ""
+	if dealerData.Dealer != nil {
+		dealerFirstname = dealerData.Dealer.FirstName
+		dealerLastname = dealerData.Dealer.LastName
+	}
+
+	dealerInfo := dealer.Dealer{
+		Id:           dealerData.Id,
+		FirstName:    dealerFirstname,
+		LastName:     dealerLastname,
+		IsRegistered: dealerData.Status.Registration.IsRegistered,
 	}
 
 	var masterAgentIDs []primitive.ObjectID
@@ -113,10 +138,10 @@ func fetchStoresByIds(dealerId primitive.ObjectID, dealerRegistrationStatus bool
 		}
 	}
 
-	masterAgents := make(map[primitive.ObjectID]bool)
+	masterAgents := make(map[primitive.ObjectID]dealer.MasterAgent)
 	if len(masterAgentIDs) > 0 {
 		var masterAgentEntities []entity.VeryUserEntity
-		cursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": masterAgentIDs}})
+		cursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": masterAgentIDs}, "isDeleted": false})
 		if err != nil {
 			return nil, err
 		}
@@ -127,34 +152,32 @@ func fetchStoresByIds(dealerId primitive.ObjectID, dealerRegistrationStatus bool
 		}
 
 		for _, masterAgent := range masterAgentEntities {
-			masterAgents[masterAgent.Id] = masterAgent.Status.Registration.IsRegistered
+			masterAgentFirstname := ""
+			masterAgentLastname := ""
+			if masterAgent.MasterAgent != nil {
+				masterAgentFirstname = masterAgent.MasterAgent.FirstName
+				masterAgentLastname = masterAgent.MasterAgent.LastName
+			}
+			masterAgents[masterAgent.Id] = dealer.MasterAgent{
+				Id:           masterAgent.Id,
+				FirstName:    masterAgentFirstname,
+				LastName:     masterAgentLastname,
+				IsRegistered: masterAgent.Status.Registration.IsRegistered,
+			}
 		}
 	}
 
 	var dealerStores []dealer.Stores
 	for _, store := range stores {
-		masterAgentStatus := false
-		if status, exists := masterAgents[store.MasterAgent.Id]; exists {
-			masterAgentStatus = status
-		}
+		masterAgentData := masterAgents[store.MasterAgent.Id]
 
 		dealerStores = append(dealerStores, dealer.Stores{
 			Id:           store.Id,
 			BusinessName: store.BusinessName,
 			TspId:        store.TspId,
 			Email:        store.StoreEmail,
-			Dealer: dealer.Dealer{
-				Id:           store.Dealer.Id,
-				FirstName:    store.Dealer.FirstName,
-				LastName:     store.Dealer.LastName,
-				IsRegistered: dealerRegistrationStatus,
-			},
-			MasterAgent: dealer.MasterAgent{
-				Id:           store.MasterAgent.Id,
-				FirstName:    store.MasterAgent.FirstName,
-				LastName:     store.MasterAgent.LastName,
-				IsRegistered: masterAgentStatus,
-			},
+			Dealer:       dealerInfo,
+			MasterAgent:  masterAgentData,
 		})
 	}
 

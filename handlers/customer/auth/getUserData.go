@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"fmt"
 	"tbvAssistant/database"
 	customerAuth "tbvAssistant/dto/customer/auth"
 	middleware "tbvAssistant/dto/middleware"
@@ -286,6 +287,18 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			Permissions: mapPermissions(userDate.Permissions),
 		}
 	case "operation":
+		operationStoreIds := []primitive.ObjectID{}
+		if userDate.Operation != nil {
+			operationStoreIds = userDate.Operation.Stores
+		}
+
+		storeDetails, err := fetchStoresByIds(operationStoreIds)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.LoginCustomerResDto{
+				Status:  false,
+				Message: "Failed to fetch store details: " + err.Error(),
+			})
+		}
 		customerRes = customerAuth.CustomerResDto{
 			Id:            userDate.Id,
 			Role:          userDate.Role,
@@ -300,6 +313,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 				DialCode: userDate.Operation.MobileNumber.DialCode,
 				Number:   userDate.Operation.MobileNumber.Number,
 			},
+			Stores:    &storeDetails,
 			PinNumber: userDate.Operation.PinNumber,
 			StoreAddress: &customerAuth.StoreAddress{
 				MainOfficeAddress: userDate.Operation.Address.MainOfficeAddress,
@@ -324,11 +338,11 @@ func FetchCustomerById(c *fiber.Ctx) error {
 	})
 }
 
-func fetchStoresByIds(dealerId primitive.ObjectID, dealerRegistrationStatus bool) ([]customerAuth.Stores, error) {
+func fetchStoresByIds(userStoreIds []primitive.ObjectID) ([]customerAuth.Stores, error) {
 	storeColl := database.GetCollection("store")
 	userColl := database.GetCollection("user")
 
-	cursor, err := storeColl.Find(ctx, bson.M{"dealer.id": dealerId})
+	cursor, err := storeColl.Find(ctx, bson.M{"_id": bson.M{"$in": userStoreIds}})
 	if err != nil {
 		return nil, err
 	}
@@ -339,6 +353,49 @@ func fetchStoresByIds(dealerId primitive.ObjectID, dealerRegistrationStatus bool
 		return nil, err
 	}
 
+	var dealerIDs []primitive.ObjectID
+	dealerIDMap := make(map[primitive.ObjectID]bool)
+
+	for _, store := range stores {
+		if !store.Dealer.Id.IsZero() && !dealerIDMap[store.Dealer.Id] {
+			dealerIDs = append(dealerIDs, store.Dealer.Id)
+			dealerIDMap[store.Dealer.Id] = true
+		}
+	}
+
+	dealerMap := make(map[primitive.ObjectID]customerAuth.Dealer)
+	if len(dealerIDs) > 0 {
+		var dealerEntities []entity.VeryUserEntity
+		cursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": dealerIDs}, "status.isDeleted": false})
+		if err != nil {
+			return nil, err
+		}
+		defer cursor.Close(ctx)
+
+		if err := cursor.All(ctx, &dealerEntities); err != nil {
+			return nil, err
+		}
+
+		for _, dealer := range dealerEntities {
+			dealerFirstname := ""
+			dealerLastname := ""
+			if dealer.Dealer != nil {
+				dealerFirstname = dealer.Dealer.FirstName
+				dealerLastname = dealer.Dealer.LastName
+			}
+
+			dealerMap[dealer.Id] = customerAuth.Dealer{
+				Id:           dealer.Id,
+				FirstName:    dealerFirstname,
+				LastName:     dealerLastname,
+				IsRegistered: dealer.Status.Registration.IsRegistered,
+			}
+		}
+	}
+
+	fmt.Println(dealerIDs)
+
+	// Collect Master Agent IDs
 	var masterAgentIDs []primitive.ObjectID
 	masterAgentIDMap := make(map[primitive.ObjectID]bool)
 
@@ -349,10 +406,10 @@ func fetchStoresByIds(dealerId primitive.ObjectID, dealerRegistrationStatus bool
 		}
 	}
 
-	masterAgents := make(map[primitive.ObjectID]bool)
+	masterAgents := make(map[primitive.ObjectID]customerAuth.MasterAgent)
 	if len(masterAgentIDs) > 0 {
 		var masterAgentEntities []entity.VeryUserEntity
-		cursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": masterAgentIDs}})
+		cursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": masterAgentIDs}, "status.isDeleted": false})
 		if err != nil {
 			return nil, err
 		}
@@ -363,34 +420,34 @@ func fetchStoresByIds(dealerId primitive.ObjectID, dealerRegistrationStatus bool
 		}
 
 		for _, masterAgent := range masterAgentEntities {
-			masterAgents[masterAgent.Id] = masterAgent.Status.Registration.IsRegistered
+			masterAgentFirstname := ""
+			masterAgentLastname := ""
+			if masterAgent.MasterAgent != nil {
+				masterAgentFirstname = masterAgent.MasterAgent.FirstName
+				masterAgentLastname = masterAgent.MasterAgent.LastName
+			}
+			masterAgents[masterAgent.Id] = customerAuth.MasterAgent{
+				Id:           masterAgent.Id,
+				FirstName:    masterAgentFirstname,
+				LastName:     masterAgentLastname,
+				IsRegistered: masterAgent.Status.Registration.IsRegistered,
+			}
 		}
 	}
 
+	// Prepare Store Response
 	var dealerStores []customerAuth.Stores
 	for _, store := range stores {
-		masterAgentStatus := false
-		if status, exists := masterAgents[store.MasterAgent.Id]; exists {
-			masterAgentStatus = status
-		}
+		masterAgentData := masterAgents[store.MasterAgent.Id]
+		dealerData := dealerMap[store.Dealer.Id]
 
 		dealerStores = append(dealerStores, customerAuth.Stores{
 			Id:           store.Id,
 			BusinessName: store.BusinessName,
 			TspId:        store.TspId,
 			Email:        store.StoreEmail,
-			Dealer: customerAuth.Dealer{
-				Id:           store.Dealer.Id,
-				FirstName:    store.Dealer.FirstName,
-				LastName:     store.Dealer.LastName,
-				IsRegistered: dealerRegistrationStatus,
-			},
-			MasterAgent: customerAuth.MasterAgent{
-				Id:           store.MasterAgent.Id,
-				FirstName:    store.MasterAgent.FirstName,
-				LastName:     store.MasterAgent.LastName,
-				IsRegistered: masterAgentStatus,
-			},
+			Dealer:       dealerData,
+			MasterAgent:  masterAgentData,
 		})
 	}
 
