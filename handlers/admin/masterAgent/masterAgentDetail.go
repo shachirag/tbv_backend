@@ -60,7 +60,12 @@ func FetchMasterAgentById(c *fiber.Ctx) error {
 		ZipCode:           masterAgentData.MasterAgent.Address.ZipCode,
 	}
 
-	storeDetails, err := fetchStoresByIds(masterAgentData.Id, masterAgentData.Status.Registration.IsRegistered)
+	masterAgentStoreIds := []primitive.ObjectID{}
+	if masterAgentData.MasterAgent != nil {
+		masterAgentStoreIds = masterAgentData.MasterAgent.Stores
+	}
+
+	storeDetails, err := fetchStoresByIds(masterAgentData.Id, masterAgentStoreIds)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(masterAgent.MasterAgentDetailResDto{
 			Status:  false,
@@ -103,11 +108,11 @@ func FetchMasterAgentById(c *fiber.Ctx) error {
 	})
 }
 
-func fetchStoresByIds(masterAgentId primitive.ObjectID, dealerRegistrationStatus bool) ([]masterAgent.Stores, error) {
+func fetchStoresByIds(masterAgentId primitive.ObjectID, masterAgentStoreIds []primitive.ObjectID) ([]masterAgent.Stores, error) {
 	storeColl := database.GetCollection("store")
 	userColl := database.GetCollection("user")
 
-	cursor, err := storeColl.Find(ctx, bson.M{"masterAgent.id": masterAgentId})
+	cursor, err := storeColl.Find(ctx, bson.M{"_id": bson.M{"$in": masterAgentStoreIds}})
 	if err != nil {
 		return nil, err
 	}
@@ -118,58 +123,71 @@ func fetchStoresByIds(masterAgentId primitive.ObjectID, dealerRegistrationStatus
 		return nil, err
 	}
 
-	var masterAgentIDs []primitive.ObjectID
-	masterAgentIDMap := make(map[primitive.ObjectID]bool)
+	var dealerIDs []primitive.ObjectID
+	dealerIDMap := make(map[primitive.ObjectID]bool)
 
 	for _, store := range stores {
-		if !store.MasterAgent.Id.IsZero() && !masterAgentIDMap[store.MasterAgent.Id] {
-			masterAgentIDs = append(masterAgentIDs, store.MasterAgent.Id)
-			masterAgentIDMap[store.MasterAgent.Id] = true
+		if !store.Dealer.Id.IsZero() && !dealerIDMap[store.Dealer.Id] {
+			dealerIDs = append(dealerIDs, store.Dealer.Id)
+			dealerIDMap[store.Dealer.Id] = true
 		}
+
 	}
 
-	masterAgents := make(map[primitive.ObjectID]bool)
-	if len(masterAgentIDs) > 0 {
-		var masterAgentEntities []entity.VeryUserEntity
-		cursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": masterAgentIDs}})
+	dealers := make(map[primitive.ObjectID]masterAgent.Dealer)
+	if len(dealerIDs) > 0 {
+		var dealerEntities []entity.VeryUserEntity
+		cursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": dealerIDs}})
 		if err != nil {
 			return nil, err
 		}
 		defer cursor.Close(ctx)
 
-		if err := cursor.All(ctx, &masterAgentEntities); err != nil {
+		if err := cursor.All(ctx, &dealerEntities); err != nil {
 			return nil, err
 		}
 
-		for _, masterAgent := range masterAgentEntities {
-			masterAgents[masterAgent.Id] = masterAgent.Status.Registration.IsRegistered
+		for _, dealer := range dealerEntities {
+			dealers[dealer.Id] = masterAgent.Dealer{
+				Id:           dealer.Id,
+				FirstName:    dealer.Dealer.FirstName,
+				LastName:     dealer.Dealer.LastName,
+				IsRegistered: dealer.Status.Registration.IsRegistered,
+			}
 		}
+	}
+
+	var masterAgentData entity.VeryUserEntity
+	err = userColl.FindOne(ctx, bson.M{"_id": masterAgentId}).Decode(&masterAgentData)
+	if err != nil {
+		return nil, err
+	}
+
+	masterAgentFirstname := ""
+	masterAgentLastname := ""
+	if masterAgentData.MasterAgent != nil {
+		masterAgentFirstname = masterAgentData.MasterAgent.FirstName
+		masterAgentLastname = masterAgentData.MasterAgent.LastName
+	}
+
+	masterAgentInfo := masterAgent.MasterAgent{
+		Id:           masterAgentData.Id,
+		FirstName:    masterAgentFirstname,
+		LastName:     masterAgentLastname,
+		IsRegistered: masterAgentData.Status.Registration.IsRegistered,
 	}
 
 	var masterAgentStores []masterAgent.Stores
 	for _, store := range stores {
-		masterAgentStatus := false
-		if status, exists := masterAgents[store.MasterAgent.Id]; exists {
-			masterAgentStatus = status
-		}
+		dealerData := dealers[store.Dealer.Id]
 
 		masterAgentStores = append(masterAgentStores, masterAgent.Stores{
 			Id:           store.Id,
 			BusinessName: store.BusinessName,
 			TspId:        store.TspId,
 			Email:        store.StoreEmail,
-			Dealer: masterAgent.Dealer{
-				Id:           store.Dealer.Id,
-				FirstName:    store.Dealer.FirstName,
-				LastName:     store.Dealer.LastName,
-				IsRegistered: dealerRegistrationStatus,
-			},
-			MasterAgent: masterAgent.MasterAgent{
-				Id:           store.MasterAgent.Id,
-				FirstName:    store.MasterAgent.FirstName,
-				LastName:     store.MasterAgent.LastName,
-				IsRegistered: masterAgentStatus,
-			},
+			Dealer:       dealerData,
+			MasterAgent:  masterAgentInfo,
 		})
 	}
 

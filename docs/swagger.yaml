@@ -256,6 +256,8 @@ definitions:
     type: object
   customerAuth.CustomerResDto:
     properties:
+      address:
+        $ref: '#/definitions/customerAuth.StoreAddress'
       domain:
         type: string
       email:
@@ -288,8 +290,10 @@ definitions:
         type: string
       status:
         type: string
-      storeAddress:
-        $ref: '#/definitions/customerAuth.StoreAddress'
+      stores:
+        items:
+          $ref: '#/definitions/customerAuth.Stores'
+        type: array
     type: object
   customerAuth.CustomerResponseDto:
     properties:
@@ -303,6 +307,17 @@ definitions:
       id:
         type: string
       storeName:
+        type: string
+    type: object
+  customerAuth.Dealer:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      isRegistered:
+        type: boolean
+      lastName:
         type: string
     type: object
   customerAuth.GetStoreRes:
@@ -339,6 +354,17 @@ definitions:
       status:
         type: boolean
       token:
+        type: string
+    type: object
+  customerAuth.MasterAgent:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      isRegistered:
+        type: boolean
+      lastName:
         type: string
     type: object
   customerAuth.MobileNumber:
@@ -397,7 +423,7 @@ definitions:
       lastName:
         type: string
       mainTspId:
-        type: integer
+        type: string
       mobileNumber:
         $ref: '#/definitions/customerAuth.MobileNumber'
       otp:
@@ -443,6 +469,21 @@ definitions:
         type: string
       status:
         type: boolean
+    type: object
+  customerAuth.Stores:
+    properties:
+      businessName:
+        type: string
+      dealer:
+        $ref: '#/definitions/customerAuth.Dealer'
+      email:
+        type: string
+      id:
+        type: string
+      masterAgent:
+        $ref: '#/definitions/customerAuth.MasterAgent'
+      tspId:
+        type: integer
     type: object
   customerAuth.SubPermissions:
     properties:
@@ -978,36 +1019,6 @@ definitions:
         type: string
       name:
         type: string
-    type: object
-  district.EditDistrictReqDto:
-    properties:
-      addStoreIds:
-        items:
-          type: string
-        type: array
-      deleteManagers:
-        items:
-          type: string
-        type: array
-      districtId:
-        type: string
-      districtManagers:
-        items:
-          type: string
-        type: array
-      name:
-        type: string
-      removeStoreIds:
-        items:
-          type: string
-        type: array
-    type: object
-  district.EditDistrictResDto:
-    properties:
-      message:
-        type: string
-      status:
-        type: boolean
     type: object
   district.GetDistrictManagersRes:
     properties:
@@ -2510,23 +2521,6 @@ definitions:
       lastName:
         type: string
     type: object
-  store.Districts:
-    properties:
-      email:
-        type: string
-      firstName:
-        type: string
-      firstStoreName:
-        type: string
-      id:
-        type: string
-      lastName:
-        type: string
-      mobileNumber:
-        $ref: '#/definitions/store.MobileNumber'
-      numbOfStores:
-        type: integer
-    type: object
   store.EditStoreReqDto:
     properties:
       businessAddress:
@@ -2653,13 +2647,6 @@ definitions:
       lastName:
         type: string
     type: object
-  store.MobileNumber:
-    properties:
-      dialCode:
-        type: string
-      number:
-        type: string
-    type: object
   store.NewDealer:
     properties:
       contactNumber:
@@ -2698,13 +2685,12 @@ definitions:
         type: string
       dealer:
         $ref: '#/definitions/store.Dealer'
-      districts:
-        $ref: '#/definitions/store.Districts'
       email:
         type: string
       id:
         type: string
       listing:
+        description: Districts        Districts          `json:"districts" bson:"districts"`
         items:
           $ref: '#/definitions/store.Listing'
         type: array
@@ -3267,33 +3253,6 @@ paths:
           schema:
             $ref: '#/definitions/district.DeleteDistrictResDto'
       summary: delete district
-      tags:
-      - admin
-  /admin/districts/edit-district:
-    put:
-      consumes:
-      - application/json
-      description: edit district
-      parameters:
-      - description: Authentication header
-        in: header
-        name: Authorization
-        required: true
-        type: string
-      - description: Update data of District
-        in: body
-        name: admin
-        required: true
-        schema:
-          $ref: '#/definitions/district.EditDistrictReqDto'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/district.EditDistrictResDto'
-      summary: edit district
       tags:
       - admin
   /admin/get-sheets-data:

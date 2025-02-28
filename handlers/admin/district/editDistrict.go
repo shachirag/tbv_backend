@@ -167,3 +167,44 @@ package district
 // 	}
 // 	return common
 // }
+
+// func fetchStoresByIds(userStoreIds []primitive.ObjectID) ([]customerAuth.Stores, error) {
+// 	storeColl := database.GetCollection("store")
+// 	userColl := database.GetCollection("user")
+
+// 	cursor, err := storeColl.Find(ctx, bson.M{"_id": bson.M{"$in": userStoreIds}})
+// 	if err != nil {
+// 		return nil, err
+// 	}
+// 	defer cursor.Close(ctx)
+
+// 	var stores []entity.VeryNewStoreEntity
+// 	if err := cursor.All(ctx, &stores); err != nil {
+// 		return nil, err
+// 	}
+
+// 	var dealerIDs []primitive.ObjectID
+// 	dealerIDMap := make(map[primitive.ObjectID]bool)
+
+// 	for _, store := range stores {
+// 		if !store.Dealer.Id.IsZero() && !dealerIDMap[store.Dealer.Id] {
+// 			dealerIDs = append(dealerIDs, store.Dealer.Id)
+// 			dealerIDMap[store.Dealer.Id] = true
+// 		}
+// 	}
+
+// 	dealerMap := make(map[primitive.ObjectID]customerAuth.Dealer)
+// 	if len(dealerIDs) > 0 {
+// 		var dealerEntities []entity.VeryUserEntity
+// 		cursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": dealerIDs}, "status.isDeleted": false})
+// 		if err != nil {
+// 			return nil, err
+// 		}
+// 		defer cursor.Close(ctx)
+
+// 		if err := cursor.All(ctx, &dealerEntities); err != nil {
+// 			return nil, err
+// 		}
+
+// 	return dealerStores, nil
+// }

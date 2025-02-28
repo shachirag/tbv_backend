@@ -271,47 +271,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/admin/districts/edit-district": {
-            "put": {
-                "description": "edit district",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "admin"
-                ],
-                "summary": "edit district",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Authentication header",
-                        "name": "Authorization",
-                        "in": "header",
-                        "required": true
-                    },
-                    {
-                        "description": "Update data of District",
-                        "name": "admin",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/district.EditDistrictReqDto"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/district.EditDistrictResDto"
-                        }
-                    }
-                }
-            }
-        },
         "/admin/get-sheets-data": {
             "get": {
                 "description": "Fetch sheets data",
@@ -4075,6 +4034,9 @@ const docTemplate = `{
         "customerAuth.CustomerResDto": {
             "type": "object",
             "properties": {
+                "address": {
+                    "$ref": "#/definitions/customerAuth.StoreAddress"
+                },
                 "domain": {
                     "type": "string"
                 },
@@ -4123,8 +4085,11 @@ const docTemplate = `{
                 "status": {
                     "type": "string"
                 },
-                "storeAddress": {
-                    "$ref": "#/definitions/customerAuth.StoreAddress"
+                "stores": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/customerAuth.Stores"
+                    }
                 }
             }
         },
@@ -4146,6 +4111,23 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "storeName": {
+                    "type": "string"
+                }
+            }
+        },
+        "customerAuth.Dealer": {
+            "type": "object",
+            "properties": {
+                "firstName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "isRegistered": {
+                    "type": "boolean"
+                },
+                "lastName": {
                     "type": "string"
                 }
             }
@@ -4202,6 +4184,23 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "token": {
+                    "type": "string"
+                }
+            }
+        },
+        "customerAuth.MasterAgent": {
+            "type": "object",
+            "properties": {
+                "firstName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "isRegistered": {
+                    "type": "boolean"
+                },
+                "lastName": {
                     "type": "string"
                 }
             }
@@ -4292,7 +4291,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "mainTspId": {
-                    "type": "integer"
+                    "type": "string"
                 },
                 "mobileNumber": {
                     "$ref": "#/definitions/customerAuth.MobileNumber"
@@ -4362,6 +4361,29 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
+                }
+            }
+        },
+        "customerAuth.Stores": {
+            "type": "object",
+            "properties": {
+                "businessName": {
+                    "type": "string"
+                },
+                "dealer": {
+                    "$ref": "#/definitions/customerAuth.Dealer"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "masterAgent": {
+                    "$ref": "#/definitions/customerAuth.MasterAgent"
+                },
+                "tspId": {
+                    "type": "integer"
                 }
             }
         },
@@ -5189,52 +5211,6 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
-                }
-            }
-        },
-        "district.EditDistrictReqDto": {
-            "type": "object",
-            "properties": {
-                "addStoreIds": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "deleteManagers": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "districtId": {
-                    "type": "string"
-                },
-                "districtManagers": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "name": {
-                    "type": "string"
-                },
-                "removeStoreIds": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                }
-            }
-        },
-        "district.EditDistrictResDto": {
-            "type": "object",
-            "properties": {
-                "message": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "boolean"
                 }
             }
         },
@@ -7544,32 +7520,6 @@ const docTemplate = `{
                 }
             }
         },
-        "store.Districts": {
-            "type": "object",
-            "properties": {
-                "email": {
-                    "type": "string"
-                },
-                "firstName": {
-                    "type": "string"
-                },
-                "firstStoreName": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "lastName": {
-                    "type": "string"
-                },
-                "mobileNumber": {
-                    "$ref": "#/definitions/store.MobileNumber"
-                },
-                "numbOfStores": {
-                    "type": "integer"
-                }
-            }
-        },
         "store.EditStoreReqDto": {
             "type": "object",
             "properties": {
@@ -7764,17 +7714,6 @@ const docTemplate = `{
                 }
             }
         },
-        "store.MobileNumber": {
-            "type": "object",
-            "properties": {
-                "dialCode": {
-                    "type": "string"
-                },
-                "number": {
-                    "type": "string"
-                }
-            }
-        },
         "store.NewDealer": {
             "type": "object",
             "properties": {
@@ -7833,9 +7772,6 @@ const docTemplate = `{
                 "dealer": {
                     "$ref": "#/definitions/store.Dealer"
                 },
-                "districts": {
-                    "$ref": "#/definitions/store.Districts"
-                },
                 "email": {
                     "type": "string"
                 },
@@ -7843,6 +7779,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "listing": {
+                    "description": "Districts        Districts          ` + "`" + `json:\"districts\" bson:\"districts\"` + "`" + `",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/store.Listing"

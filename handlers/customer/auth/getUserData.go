@@ -135,6 +135,18 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			Permissions: mapPermissions(userDate.Permissions),
 		}
 	case "dealer":
+		storeIds := []primitive.ObjectID{}
+		if userDate.Dealer != nil {
+			storeIds = userDate.Dealer.Stores
+		}
+
+		storeDetails, err := fetchStoresByIds(storeIds)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.LoginCustomerResDto{
+				Status:  false,
+				Message: "Failed to fetch store details: " + err.Error(),
+			})
+		}
 		customerRes = customerAuth.CustomerResDto{
 			Id:            userDate.Id,
 			Role:          userDate.Role,
@@ -145,6 +157,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			Status:        userDate.Status.Registration.RegistrationRequestStatus,
 			Image:         userDate.Dealer.Image,
 			Listing:       &listings,
+			Stores:        &storeDetails,
 			MobileNumber: customerAuth.MobileNumber{
 				DialCode: userDate.Dealer.MobileNumber.DialCode,
 				Number:   userDate.Dealer.MobileNumber.Number,
@@ -160,6 +173,18 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			Permissions: mapPermissions(userDate.Permissions),
 		}
 	case "masterAgent":
+		storeIds := []primitive.ObjectID{}
+		if userDate.MasterAgent != nil {
+			storeIds = userDate.MasterAgent.Stores
+		}
+
+		storeDetails, err := fetchStoresByIds(storeIds)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.LoginCustomerResDto{
+				Status:  false,
+				Message: "Failed to fetch store details: " + err.Error(),
+			})
+		}
 		customerRes = customerAuth.CustomerResDto{
 			Id:            userDate.Id,
 			Role:          userDate.Role,
@@ -172,6 +197,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			Landline:      &userDate.MasterAgent.Landline,
 			Status:        userDate.Status.Registration.RegistrationRequestStatus,
 			Image:         userDate.MasterAgent.Image,
+			Stores:        &storeDetails,
 			MobileNumber: customerAuth.MobileNumber{
 				DialCode: userDate.MasterAgent.MobileNumber.DialCode,
 				Number:   userDate.MasterAgent.MobileNumber.Number,
@@ -187,11 +213,24 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			Permissions: mapPermissions(userDate.Permissions),
 		}
 	case "districtManager":
+		storeIds := []primitive.ObjectID{}
+		if userDate.DistrictManager != nil {
+			storeIds = userDate.DistrictManager.Stores
+		}
+
+		storeDetails, err := fetchStoresByIds(storeIds)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.LoginCustomerResDto{
+				Status:  false,
+				Message: "Failed to fetch store details: " + err.Error(),
+			})
+		}
 		customerRes = customerAuth.CustomerResDto{
 			Id:            userDate.Id,
 			Role:          userDate.Role,
 			RoleShortName: userDate.RoleShortName,
 			Listing:       &listings,
+			Stores:        &storeDetails,
 			FirstName:     userDate.DistrictManager.FirstName,
 			LastName:      userDate.DistrictManager.LastName,
 			Status:        userDate.Status.Registration.RegistrationRequestStatus,
@@ -212,6 +251,18 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			Permissions: mapPermissions(userDate.Permissions),
 		}
 	case "storeManager":
+		storeIds := []primitive.ObjectID{}
+		if userDate.StoreManager != nil {
+			storeIds = userDate.StoreManager.Stores
+		}
+
+		storeDetails, err := fetchStoresByIds(storeIds)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.LoginCustomerResDto{
+				Status:  false,
+				Message: "Failed to fetch store details: " + err.Error(),
+			})
+		}
 		customerRes = customerAuth.CustomerResDto{
 			Id:            userDate.Id,
 			Role:          userDate.Role,
@@ -222,6 +273,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			Status:        userDate.Status.Registration.RegistrationRequestStatus,
 			Image:         userDate.StoreManager.Image,
 			Listing:       &listings,
+			Stores:        &storeDetails,
 			MobileNumber: customerAuth.MobileNumber{
 				DialCode: userDate.StoreManager.MobileNumber.DialCode,
 				Number:   userDate.StoreManager.MobileNumber.Number,
@@ -237,6 +289,18 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			Permissions: mapPermissions(userDate.Permissions),
 		}
 	case "storeAssistantManager":
+		storeIds := []primitive.ObjectID{}
+		if userDate.StoreAssistantManager != nil {
+			storeIds = userDate.StoreAssistantManager.Stores
+		}
+
+		storeDetails, err := fetchStoresByIds(storeIds)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.LoginCustomerResDto{
+				Status:  false,
+				Message: "Failed to fetch store details: " + err.Error(),
+			})
+		}
 		customerRes = customerAuth.CustomerResDto{
 			Id:            userDate.Id,
 			Role:          userDate.Role,
@@ -246,6 +310,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			Email:         userDate.Login.Email,
 			Image:         userDate.StoreAssistantManager.Image,
 			Listing:       &listings,
+			Stores:        &storeDetails,
 			Status:        userDate.Status.Registration.RegistrationRequestStatus,
 			MobileNumber: customerAuth.MobileNumber{
 				DialCode: userDate.StoreAssistantManager.MobileNumber.DialCode,
@@ -262,6 +327,18 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			Permissions: mapPermissions(userDate.Permissions),
 		}
 	case "storeAssociate":
+		storeIds := []primitive.ObjectID{}
+		if userDate.StoreAssociate != nil {
+			storeIds = userDate.StoreAssociate.Stores
+		}
+
+		storeDetails, err := fetchStoresByIds(storeIds)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.LoginCustomerResDto{
+				Status:  false,
+				Message: "Failed to fetch store details: " + err.Error(),
+			})
+		}
 		customerRes = customerAuth.CustomerResDto{
 			Id:            userDate.Id,
 			Role:          userDate.Role,
@@ -269,6 +346,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			FirstName:     userDate.StoreAssociate.FirstName,
 			LastName:      userDate.StoreAssociate.LastName,
 			Listing:       &listings,
+			Stores:        &storeDetails,
 			Status:        userDate.Status.Registration.RegistrationRequestStatus,
 			Email:         userDate.Login.Email,
 			Image:         userDate.StoreAssociate.Image,
