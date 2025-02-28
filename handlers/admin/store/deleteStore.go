@@ -53,7 +53,7 @@ func DeleteStore(c *fiber.Ctx) error {
 	}
 	defer session.EndSession(ctx)
 
-	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
+	callback := func(sessCtx mongo.SessionContext) (any, error) {
 		updateRes, err := storeColl.UpdateOne(sessCtx, filter, update)
 		if err != nil {
 			return nil, errors.New("failed to delete store")

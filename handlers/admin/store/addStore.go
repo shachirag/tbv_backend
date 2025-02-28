@@ -238,7 +238,7 @@ func AddStore(c *fiber.Ctx) error {
 		dealerFirstName = data.NewDealer.FirstName
 		dealerLastName = data.NewDealer.LastName
 		if data.IssSendRegistrationLink != nil && *data.IssSendRegistrationLink {
-			encodedEmail := base64.StdEncoding.EncodeToString([]byte(data.Email))
+			encodedEmail := base64.StdEncoding.EncodeToString([]byte(data.NewMasterAgent.Email))
 			encodedRole := base64.StdEncoding.EncodeToString([]byte("dealer"))
 			emailLink := fmt.Sprintf("%s?email=%s&role=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole)
 			// fmt.Println(emailLink)

@@ -70,13 +70,6 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	tspId := c.Query("tspId", "")
 	lineNumber := c.Query("line")
 	storeId := c.Query("storeId", "")
-	storeObjId, err := primitive.ObjectIDFromHex(storeId)
-	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(sales.GetSalesPaginationRes{
-			Status:  false,
-			Message: "failed to convert ObjectId",
-		})
-	}
 
 	var sortDirection int
 	if sortOrder == "ascending" {
@@ -93,7 +86,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 
 	var user entity.VeryUserEntity
 	userFilter := bson.M{"_id": middlewareData.Id}
-	err = database.GetCollection("user").FindOne(ctx, userFilter).Decode(&user)
+	err := database.GetCollection("user").FindOne(ctx, userFilter).Decode(&user)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(sales.GetSalesPaginationRes{
@@ -112,6 +105,13 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	}
 
 	if storeId != "" {
+		storeObjId, err := primitive.ObjectIDFromHex(storeId)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(sales.GetSalesPaginationRes{
+				Status:  false,
+				Message: "failed to convert ObjectId",
+			})
+		}
 		filter["store.id"] = storeObjId
 	}
 

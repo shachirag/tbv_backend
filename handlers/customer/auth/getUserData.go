@@ -9,6 +9,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
@@ -86,6 +87,12 @@ func FetchCustomerById(c *fiber.Ctx) error {
 				isAdd:    true,
 				isEdit:   true,
 				isDelete: true,
+			},
+			"operation": {
+				roles:    []string{""},
+				isAdd:    false,
+				isEdit:   false,
+				isDelete: false,
 			},
 		}
 
@@ -315,6 +322,79 @@ func FetchCustomerById(c *fiber.Ctx) error {
 		Message:  "customer data retrieved successfully",
 		Customer: customerRes,
 	})
+}
+
+func fetchStoresByIds(dealerId primitive.ObjectID, dealerRegistrationStatus bool) ([]customerAuth.Stores, error) {
+	storeColl := database.GetCollection("store")
+	userColl := database.GetCollection("user")
+
+	cursor, err := storeColl.Find(ctx, bson.M{"dealer.id": dealerId})
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+
+	var stores []entity.VeryNewStoreEntity
+	if err := cursor.All(ctx, &stores); err != nil {
+		return nil, err
+	}
+
+	var masterAgentIDs []primitive.ObjectID
+	masterAgentIDMap := make(map[primitive.ObjectID]bool)
+
+	for _, store := range stores {
+		if !store.MasterAgent.Id.IsZero() && !masterAgentIDMap[store.MasterAgent.Id] {
+			masterAgentIDs = append(masterAgentIDs, store.MasterAgent.Id)
+			masterAgentIDMap[store.MasterAgent.Id] = true
+		}
+	}
+
+	masterAgents := make(map[primitive.ObjectID]bool)
+	if len(masterAgentIDs) > 0 {
+		var masterAgentEntities []entity.VeryUserEntity
+		cursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": masterAgentIDs}})
+		if err != nil {
+			return nil, err
+		}
+		defer cursor.Close(ctx)
+
+		if err := cursor.All(ctx, &masterAgentEntities); err != nil {
+			return nil, err
+		}
+
+		for _, masterAgent := range masterAgentEntities {
+			masterAgents[masterAgent.Id] = masterAgent.Status.Registration.IsRegistered
+		}
+	}
+
+	var dealerStores []customerAuth.Stores
+	for _, store := range stores {
+		masterAgentStatus := false
+		if status, exists := masterAgents[store.MasterAgent.Id]; exists {
+			masterAgentStatus = status
+		}
+
+		dealerStores = append(dealerStores, customerAuth.Stores{
+			Id:           store.Id,
+			BusinessName: store.BusinessName,
+			TspId:        store.TspId,
+			Email:        store.StoreEmail,
+			Dealer: customerAuth.Dealer{
+				Id:           store.Dealer.Id,
+				FirstName:    store.Dealer.FirstName,
+				LastName:     store.Dealer.LastName,
+				IsRegistered: dealerRegistrationStatus,
+			},
+			MasterAgent: customerAuth.MasterAgent{
+				Id:           store.MasterAgent.Id,
+				FirstName:    store.MasterAgent.FirstName,
+				LastName:     store.MasterAgent.LastName,
+				IsRegistered: masterAgentStatus,
+			},
+		})
+	}
+
+	return dealerStores, nil
 }
 
 func mapPermissions(entityPermissions *[]entity.PermissionsData) *[]customerAuth.Permissions {

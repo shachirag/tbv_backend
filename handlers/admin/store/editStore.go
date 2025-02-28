@@ -1,7 +1,9 @@
 package storeHandlers
 
 import (
+	"encoding/base64"
 	"fmt"
+	"os"
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/store"
 	"tbvAssistant/entity"
@@ -11,7 +13,6 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
-	"go.mongodb.org/mongo-driver/mongo"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -49,6 +50,11 @@ func EditStore(c *fiber.Ctx) error {
 			Status:  false,
 			Message: "Failed to get store data: " + err.Error(),
 		})
+	}
+
+	storeId := data.StoreId
+	if data.NewDealer != nil || (data.DealerId != nil && *data.DealerId != storeData.Dealer.Id) {
+		storeId = primitive.NewObjectID()
 	}
 
 	masterAgentFirstName := ""
@@ -174,7 +180,7 @@ func EditStore(c *fiber.Ctx) error {
 					DialCode: data.NewMasterAgent.Whatsapp.DialCode,
 					Number:   data.NewMasterAgent.Whatsapp.Number,
 				},
-				Stores:   []primitive.ObjectID{data.StoreId},
+				Stores:   []primitive.ObjectID{storeId},
 				Landline: data.NewMasterAgent.LandLine,
 				Domain:   data.NewMasterAgent.Domain,
 				// ContactNumbers: &numberData,
@@ -356,7 +362,7 @@ func EditStore(c *fiber.Ctx) error {
 			Dealer: &entity.DealerRoleEntity{
 				FirstName:      data.NewDealer.FirstName,
 				LastName:       data.NewDealer.LastName,
-				Stores:         []primitive.ObjectID{data.StoreId},
+				Stores:         []primitive.ObjectID{storeId},
 				Email:          data.NewDealer.Email,
 				ContactNumbers: []string{number},
 				ContactEmails:  []string{data.NewDealer.Email},
@@ -373,57 +379,156 @@ func EditStore(c *fiber.Ctx) error {
 		dealerId = res.InsertedID.(primitive.ObjectID)
 		dealerFirstName = data.NewDealer.FirstName
 		dealerLastName = data.NewDealer.LastName
-	}
 
-	storeUpdate := bson.M{
-		"$set": bson.M{
-			"twsNumber":             data.TwsNumber,
-			"tspId":                 data.TspId,
-			"storePhoneNumber":      data.StorePhoneNumber,
-			"storeEmail":            data.StoreEmail,
-			"businessName":          data.BusinessName,
-			"dbaName":               data.DbaName,
-			"storeWhatsAppNumber":   data.StoreWhatsAppNumber,
-			"dealer.id":             dealerId,
-			"dealer.firstName":      dealerFirstName,
-			"dealer.lastName":       dealerLastName,
-			"masterAgent.id":        masterAgentId,
-			"masterAgent.firstName": masterAgentFirstName,
-			"masterAgent.lastName":  masterAgentLastName,
-			"businessAddress": bson.M{
-				"mainOfficeAddress": data.StoreAddress.MainOfficeAddress,
-				"zipCode":           data.StoreAddress.ZipCode,
-				"state":             data.StoreAddress.State,
-				"city":              data.StoreAddress.City,
-				"address":           data.StoreAddress.Address,
-			},
-			"updatedAt": time.Now().UTC(),
-		},
-	}
-
-	session, err := database.GetMongoClient().StartSession()
-	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(store.EditStoreResDto{
-			Status:  false,
-			Message: "Failed to start session",
-		})
-	}
-	defer session.EndSession(ctx)
-
-	callback := func(sessCtx mongo.SessionContext) (any, error) {
-		_, err = storeColl.UpdateOne(sessCtx, filter, storeUpdate)
-		if err != nil {
-			return nil, err
+		if data.IssSendRegistrationLink != nil && *data.IssSendRegistrationLink {
+			encodedEmail := base64.StdEncoding.EncodeToString([]byte(data.NewDealer.Email))
+			encodedRole := base64.StdEncoding.EncodeToString([]byte("dealer"))
+			emailLink := fmt.Sprintf("%s?email=%s&role=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole)
+			fmt.Println(emailLink)
+			// sendErr := utils.SendInvitationUrlEmail(data.Email, emailLink)
+			// if sendErr != nil {
+			// 	return c.Status(500).JSON(customerAuth.CustomerResponseDto{
+			// 		Status:  false,
+			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+			// 	})
+			// }
+			// _, sendErr := utils.SendEmail(data.NewDealer.Email, emailLink)
+			// if sendErr != nil {
+			// 	return c.Status(500).JSON(store.AddStoreResDto{
+			// 		Status:  false,
+			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+			// 	})
+			// }
 		}
-		return nil, nil
 	}
 
-	_, err = session.WithTransaction(ctx, callback)
-	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(store.EditStoreResDto{
-			Status:  false,
-			Message: err.Error(),
-		})
+	if data.DealerId != nil && *data.DealerId == storeData.Dealer.Id {
+		storeUpdate := bson.M{
+			"$set": bson.M{
+				"twsNumber":             data.TwsNumber,
+				"tspId":                 data.TspId,
+				"storePhoneNumber":      data.StorePhoneNumber,
+				"storeEmail":            data.StoreEmail,
+				"businessName":          data.BusinessName,
+				"dbaName":               data.DbaName,
+				"storeWhatsAppNumber":   data.StoreWhatsAppNumber,
+				"dealer.id":             dealerId,
+				"dealer.firstName":      dealerFirstName,
+				"dealer.lastName":       dealerLastName,
+				"masterAgent.id":        masterAgentId,
+				"masterAgent.firstName": masterAgentFirstName,
+				"masterAgent.lastName":  masterAgentLastName,
+				"businessAddress": bson.M{
+					"mainOfficeAddress": data.StoreAddress.MainOfficeAddress,
+					"zipCode":           data.StoreAddress.ZipCode,
+					"state":             data.StoreAddress.State,
+					"city":              data.StoreAddress.City,
+					"address":           data.StoreAddress.Address,
+				},
+				"updatedAt": time.Now().UTC(),
+			},
+		}
+
+		_, err = storeColl.UpdateOne(ctx, filter, storeUpdate)
+		if err != nil {
+			return c.Status(500).JSON(store.AddStoreResDto{
+				Status:  false,
+				Message: "Failed to update users: " + err.Error(),
+			})
+		}
+	} else if data.DealerId != nil && *data.DealerId != storeData.Dealer.Id {
+		_, err = storeColl.UpdateOne(ctx, bson.M{"_id": storeData.Id}, bson.M{"$set": bson.M{"isDeleted": true}})
+		if err != nil {
+			return c.Status(500).JSON(store.EditStoreResDto{
+				Status:  false,
+				Message: "Failed to update new store: " + err.Error(),
+			})
+		}
+		newStoreData := entity.VeryNewStoreEntity{
+			Id:        storeId,
+			TwsNumber: data.TwsNumber,
+			TspId:     data.TspId,
+			MasterAgent: entity.VeryMasterAgentStoreEntity{
+				Id:        masterAgentId,
+				FirstName: masterAgentFirstName,
+				LastName:  masterAgentLastName,
+			},
+			Dealer: entity.VeryDealerStoreEntity{
+				Id:        dealerId,
+				FirstName: dealerFirstName,
+				LastName:  dealerLastName,
+			},
+			StorePhoneNumber: data.StorePhoneNumber,
+			StoreEmail:       data.StoreEmail,
+			StoreAddress: entity.Address{
+				MainOfficeAddress: data.StoreAddress.MainOfficeAddress,
+				Address:           data.StoreAddress.Address,
+				ZipCode:           data.StoreAddress.ZipCode,
+				State:             data.StoreAddress.State,
+				City:              data.StoreAddress.City,
+			},
+			BusinessName:        data.BusinessName,
+			DbaName:             data.DbaName,
+			StoreWhatsAppNumber: data.StoreWhatsAppNumber,
+			IsDeleted:           false,
+			CreatedAt:           time.Now().UTC(),
+			UpdatedAt:           time.Now().UTC(),
+		}
+
+		_, err = storeColl.InsertOne(ctx, newStoreData)
+		if err != nil {
+			return c.Status(500).JSON(store.EditStoreResDto{
+				Status:  false,
+				Message: "Failed to create new store: " + err.Error(),
+			})
+		}
+
+	} else if data.NewDealer != nil {
+		_, err = storeColl.UpdateOne(ctx, bson.M{"_id": storeData.Id}, bson.M{"$set": bson.M{"isDeleted": true}})
+		if err != nil {
+			return c.Status(500).JSON(store.EditStoreResDto{
+				Status:  false,
+				Message: "Failed to update new store: " + err.Error(),
+			})
+		}
+		newStoreData := entity.VeryNewStoreEntity{
+			Id:        storeId,
+			TwsNumber: data.TwsNumber,
+			TspId:     data.TspId,
+			MasterAgent: entity.VeryMasterAgentStoreEntity{
+				Id:        masterAgentId,
+				FirstName: masterAgentFirstName,
+				LastName:  masterAgentLastName,
+			},
+			Dealer: entity.VeryDealerStoreEntity{
+				Id:        dealerId,
+				FirstName: dealerFirstName,
+				LastName:  dealerLastName,
+			},
+			StorePhoneNumber: data.StorePhoneNumber,
+			StoreEmail:       data.StoreEmail,
+			StoreAddress: entity.Address{
+				MainOfficeAddress: data.StoreAddress.MainOfficeAddress,
+				Address:           data.StoreAddress.Address,
+				ZipCode:           data.StoreAddress.ZipCode,
+				State:             data.StoreAddress.State,
+				City:              data.StoreAddress.City,
+			},
+			BusinessName:        data.BusinessName,
+			DbaName:             data.DbaName,
+			StoreWhatsAppNumber: data.StoreWhatsAppNumber,
+			IsDeleted:           false,
+			CreatedAt:           time.Now().UTC(),
+			UpdatedAt:           time.Now().UTC(),
+		}
+
+		_, err = storeColl.InsertOne(ctx, newStoreData)
+		if err != nil {
+			return c.Status(500).JSON(store.EditStoreResDto{
+				Status:  false,
+				Message: "Failed to create new store: " + err.Error(),
+			})
+		}
 	}
 
 	return c.Status(200).JSON(store.EditStoreResDto{

@@ -27,9 +27,33 @@ type CustomerResDto struct {
 	MobileNumber  MobileNumber       `json:"mobileNumber" bson:"mobileNumber"`
 	PinNumber     *string            `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
 	Landline      *string            `json:"landline,omitempty" bson:"landline,omitempty"`
-	StoreAddress  *StoreAddress      `json:"storeAddress,omitempty" bson:"storeAddress,omitempty"`
+	StoreAddress  *StoreAddress      `json:"address,omitempty" bson:"address,omitempty"`
 	Listing       *[]Listing         `json:"listing" bson:"listing"`
+	Stores        *[]Stores          `json:"stores,omitempty" bson:"stores,omitempty"`
 	Permissions   *[]Permissions     `json:"permissions,omitempty" bson:"permissions,omitempty"`
+}
+
+type Stores struct {
+	Id           primitive.ObjectID `json:"id" bson:"id"`
+	BusinessName string             `json:"businessName" bson:"businessName"`
+	TspId        int64              `json:"tspId" bson:"tspId"`
+	Email        string             `json:"email" bson:"email"`
+	Dealer       Dealer             `json:"dealer" bson:"dealer"`
+	MasterAgent  MasterAgent        `json:"masterAgent" bson:"masterAgent"`
+}
+
+type Dealer struct {
+	Id           primitive.ObjectID `json:"id" bson:"id"`
+	FirstName    string             `json:"firstName" bson:"firstName"`
+	LastName     string             `json:"lastName" bson:"lastName"`
+	IsRegistered bool               `json:"isRegistered" bson:"isRegistered"`
+}
+
+type MasterAgent struct {
+	Id           primitive.ObjectID `json:"id" bson:"id"`
+	FirstName    string             `json:"firstName" bson:"firstName"`
+	LastName     string             `json:"lastName" bson:"lastName"`
+	IsRegistered bool               `json:"isRegistered" bson:"isRegistered"`
 }
 
 type Listing struct {

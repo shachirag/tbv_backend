@@ -136,6 +136,12 @@ func FetchStoreById(c *fiber.Ctx) error {
 			isEdit:   true,
 			isDelete: true,
 		},
+		"operation": {
+			roles:    []string{""},
+			isAdd:    false,
+			isEdit:   false,
+			isDelete: false,
+		},
 	}
 
 	allowedRoles, exists := roleListings[role]

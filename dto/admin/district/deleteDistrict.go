@@ -10,10 +10,8 @@ type DeleteDistrictResDto struct {
 type EditDistrictReqDto struct {
 	Name             string               `json:"name"`
 	DistrictId       primitive.ObjectID   `json:"districtId"`
-	AddStoreIds      []primitive.ObjectID `json:"addStoreIds"`
-	RemoveStoreIds   []primitive.ObjectID `json:"removeStoreIds"`
+	StoreIds         []primitive.ObjectID `json:"storeIds"`
 	DistrictManagers []primitive.ObjectID `json:"districtManagers"`
-	DeleteManagers   []primitive.ObjectID `json:"deleteManagers"`
 }
 
 type EditDistrictResDto struct {

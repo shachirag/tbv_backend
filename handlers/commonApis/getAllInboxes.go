@@ -135,13 +135,6 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 			role = userDetails.Role
 			dialCode = userDetails.Dealer.MobileNumber.DialCode
 			number = userDetails.Dealer.MobileNumber.Number
-		case "masterAgent":
-			firstName = userDetails.MasterAgent.FirstName
-			lastName = userDetails.MasterAgent.LastName
-			email = userDetails.Login.Email
-			role = userDetails.Role
-			dialCode = userDetails.MasterAgent.MobileNumber.DialCode
-			number = userDetails.MasterAgent.MobileNumber.Number
 		case "districtManager":
 			firstName = userDetails.DistrictManager.FirstName
 			lastName = userDetails.DistrictManager.LastName

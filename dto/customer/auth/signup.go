@@ -18,7 +18,7 @@ type SignupVerifyOtpReqDto struct {
 	LandLine        *string      `json:"landline" bson:"landline"`
 	MobileNumber    MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
 	PinNumber       *string      `json:"pinNumber" bson:"pinNumber"`
-	MainTspId       int64        `json:"mainTspId" bon:"mainTspId"`
+	MainTspId       string        `json:"mainTspId" bon:"mainTspId"`
 	BusinessAddress *Address     `json:"businessAddress,omitempty" bson:"businessAddress,omitempty"`
 	Password        string       `json:"password" bson:"password"`
 	EnteredOTP      string       `json:"otp" bson:"otp"`

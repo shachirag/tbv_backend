@@ -13,7 +13,7 @@ type StoreDetailRes struct {
 	Email            string             `json:"email" bson:"email"`
 	Dealer           Dealer             `json:"dealer" bson:"dealer"`
 	MasterAgent      MasterAgent        `json:"masterAgent" bson:"masterAgent"`
-	Districts        Districts          `json:"districts" bson:"districts"`
+	// Districts        Districts          `json:"districts" bson:"districts"`
 	Listing          *[]Listing         `json:"listing" bson:"listing"`
 }
 

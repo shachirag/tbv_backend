@@ -41,16 +41,6 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 
 	var storeObjId primitive.ObjectID
 	var err error
-	if storeId != "" {
-		storeObjId, err = primitive.ObjectIDFromHex(storeId)
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
-				Status:  false,
-				Message: "Failed to convert storeId to ObjectId",
-			})
-		}
-	}
-
 	userFilter := bson.M{
 		"_id": middlewareData.Id,
 	}
@@ -75,6 +65,13 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 	}
 
 	if storeId != "" {
+		storeObjId, err = primitive.ObjectIDFromHex(storeId)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
+				Status:  false,
+				Message: "Failed to convert storeId to ObjectId",
+			})
+		}
 		filter["storeId"] = storeObjId
 	}
 

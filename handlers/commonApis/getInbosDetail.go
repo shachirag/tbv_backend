@@ -117,6 +117,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 		}
 		permissions = mapPermissionsInboxDetail(userData.Permissions)
 		var dealerIDs []primitive.ObjectID
+		if len(userStoreIds) > 0 {
 		dealerFilter := bson.M{
 			"dealer.stores": bson.M{"$in": userStoreIds},
 		}
@@ -138,6 +139,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 			dealerIDs = append(dealerIDs, dealer.Id)
 		}
 		dealerId = dealerIDs[0]
+	}
 	case "storeManager":
 		firstName = userData.StoreManager.FirstName
 		lastName = userData.StoreManager.LastName
@@ -157,6 +159,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 		}
 		permissions = mapPermissionsInboxDetail(userData.Permissions)
 		var dealerIDs []primitive.ObjectID
+		if len(userStoreIds) > 0 {
 		dealerFilter := bson.M{
 			"dealer.stores": bson.M{"$in": userStoreIds},
 		}
@@ -178,6 +181,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 			dealerIDs = append(dealerIDs, dealer.Id)
 		}
 		dealerId = dealerIDs[0]
+	}
 	case "storeAssistantManager":
 		firstName = userData.StoreAssistantManager.FirstName
 		lastName = userData.StoreAssistantManager.LastName
@@ -197,27 +201,29 @@ func FetchInboxById(c *fiber.Ctx) error {
 		}
 		permissions = mapPermissionsInboxDetail(userData.Permissions)
 		var dealerIDs []primitive.ObjectID
-		dealerFilter := bson.M{
-			"dealer.stores": bson.M{"$in": userStoreIds},
-		}
-
-		dealerCursor, err := database.GetCollection("user").Find(ctx, dealerFilter)
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
-				Status:  false,
-				Message: "Error fetching dealer details: " + err.Error(),
-			})
-		}
-		defer dealerCursor.Close(ctx)
-
-		for dealerCursor.Next(ctx) {
-			var dealer entity.VeryUserEntity
-			if err := dealerCursor.Decode(&dealer); err != nil {
-				continue
+		if len(userStoreIds) > 0 {
+			dealerFilter := bson.M{
+				"dealer.stores": bson.M{"$in": userStoreIds},
 			}
-			dealerIDs = append(dealerIDs, dealer.Id)
+
+			dealerCursor, err := database.GetCollection("user").Find(ctx, dealerFilter)
+			if err != nil {
+				return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
+					Status:  false,
+					Message: "Error fetching dealer details: " + err.Error(),
+				})
+			}
+			defer dealerCursor.Close(ctx)
+
+			for dealerCursor.Next(ctx) {
+				var dealer entity.VeryUserEntity
+				if err := dealerCursor.Decode(&dealer); err != nil {
+					continue
+				}
+				dealerIDs = append(dealerIDs, dealer.Id)
+			}
+			dealerId = dealerIDs[0]
 		}
-		dealerId = dealerIDs[0]
 	case "storeAssociate":
 		firstName = userData.StoreAssociate.FirstName
 		lastName = userData.StoreAssociate.LastName
@@ -237,6 +243,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 		}
 		permissions = mapPermissionsInboxDetail(userData.Permissions)
 		var dealerIDs []primitive.ObjectID
+		if len(userStoreIds) > 0 {
 		dealerFilter := bson.M{
 			"dealer.stores": bson.M{"$in": userStoreIds},
 		}
@@ -258,6 +265,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 			dealerIDs = append(dealerIDs, dealer.Id)
 		}
 		dealerId = dealerIDs[0]
+	}
 	case "operation":
 		firstName = userData.Operation.FirstName
 		lastName = userData.Operation.LastName
@@ -277,6 +285,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 		}
 		permissions = mapPermissionsInboxDetail(userData.Permissions)
 		var dealerIDs []primitive.ObjectID
+		if len(userStoreIds) > 0 {
 		dealerFilter := bson.M{
 			"dealer.stores": bson.M{"$in": userStoreIds},
 		}
@@ -298,6 +307,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 			dealerIDs = append(dealerIDs, dealer.Id)
 		}
 		dealerId = dealerIDs[0]
+	}
 	default:
 		return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
 			Status:  false,

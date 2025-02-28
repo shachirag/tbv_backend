@@ -47,6 +47,20 @@ func DeleteUser(c *fiber.Ctx) error {
 		})
 	}
 
+	if userData.Role == "masterAgent" && userData.MasterAgent != nil && len(userData.MasterAgent.Stores) > 0 {
+		return c.Status(fiber.StatusForbidden).JSON(commonApis.DeleteUserResDto{
+			Status:  false,
+			Message: "Cannot delete Master Agent as they have associated stores",
+		})
+	}
+
+	if userData.Role == "dealer" && userData.Dealer != nil && len(userData.Dealer.Stores) > 0 {
+		return c.Status(fiber.StatusForbidden).JSON(commonApis.DeleteUserResDto{
+			Status:  false,
+			Message: "Cannot delete Dealer as they have associated stores",
+		})
+	}
+
 	update := bson.M{
 		"$set": bson.M{
 			"status.isDeleted": true,
@@ -72,21 +86,45 @@ func DeleteUser(c *fiber.Ctx) error {
 			return nil, errors.New("user not found")
 		}
 
-		// if userData.Role == "masterAgent" {
-		// 	storeFilter := bson.M{
-		// 		"masterAgent.id": userObjId,
-		// 	}
+		if userData.Role == "dealer" {
+			if userData.Dealer != nil {
+				storeUpdateFilter := bson.M{
+					"$or": []bson.M{
+						{"districtManager.stores": bson.M{"$in": userData.Dealer.Stores}},
+						{"storeManager.stores": bson.M{"$in": userData.Dealer.Stores}},
+						{"storeAssistantManager.stores": bson.M{"$in": userData.Dealer.Stores}},
+						{"storeAssociate.stores": bson.M{"$in": userData.Dealer.Stores}},
+						{"operation.stores": bson.M{"$in": userData.Dealer.Stores}},
+					},
+				}
 
-		// 	storeUpdate := bson.M{
-		// 		"$set": bson.M{},
-		// 	}
+				userUpdate := bson.M{
+					"$set": bson.M{
+						"status.isDeleted": true,
+					},
+				}
 
-		// 	_, err := database.GetCollection("store").UpdateOne(sessCtx, filter, update)
-		// 	if err != nil {
-		// 		return nil, errors.New("failed to update user")
-		// 	}
+				_, err = database.GetCollection("user").UpdateMany(sessCtx, storeUpdateFilter, userUpdate)
+				if err != nil {
+					return nil, errors.New("failed to delete associated users")
+				}
+			}
 
-		// }
+			districtFilter := bson.M{
+				"dealerId": userData.Id,
+			}
+
+			districtUpdate := bson.M{
+				"$set": bson.M{
+					"isDeleted": true,
+				},
+			}
+
+			_, err = database.GetCollection("district").UpdateMany(sessCtx, districtFilter, districtUpdate)
+			if err != nil {
+				return nil, errors.New("failed to delete users from district collection")
+			}
+		}
 
 		return nil, nil
 	}

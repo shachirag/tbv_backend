@@ -2,6 +2,8 @@ package subEntity
 
 import (
 	"time"
+
+	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
 type VeryUserEntitySubEntity struct {
@@ -35,63 +37,70 @@ type Registration struct {
 }
 
 type DistrictManagerRoleSubEntity struct {
-	FirstName      string       `json:"firstName" bson:"firstName"`
-	LastName       string       `json:"lastName" bson:"lastName"`
-	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
-	Address        Address      `json:"address" bson:"address"`
-	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
-	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
+	FirstName      string               `json:"firstName" bson:"firstName"`
+	LastName       string               `json:"lastName" bson:"lastName"`
+	PinNumber      *string              `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber   MobileNumber         `json:"mobileNumber" bson:"mobileNumber"`
+	Address        Address              `json:"address" bson:"address"`
+	Stores         []primitive.ObjectID `json:"stores" bson:"stores"`
+	Distrcits      []primitive.ObjectID `json:"districts" bson:"districts"`
+	ContactEmails  []string             `json:"contactEmails" bson:"contactEmails"`
+	ContactNumbers []string             `json:"contactNumbers" bson:"contactNumbers"`
 }
 
 type StoreManagerRoleSubEntity struct {
-	FirstName      string       `json:"firstName" bson:"firstName"`
-	LastName       string       `json:"lastName" bson:"lastName"`
-	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
-	Address        Address      `json:"address" bson:"address"`
+	FirstName    string               `json:"firstName" bson:"firstName"`
+	LastName     string               `json:"lastName" bson:"lastName"`
+	PinNumber    *string              `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber MobileNumber         `json:"mobileNumber" bson:"mobileNumber"`
+	Address      Address              `json:"address" bson:"address"`
+	Stores       []primitive.ObjectID `json:"stores" bson:"stores"`
 	// ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
 	// ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
 }
 
 type StoreAssistantManagerRoleSubEntity struct {
-	FirstName      string       `json:"firstName" bson:"firstName"`
-	LastName       string       `json:"lastName" bson:"lastName"`
-	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
-	Address        Address      `json:"address" bson:"address"`
+	FirstName    string               `json:"firstName" bson:"firstName"`
+	LastName     string               `json:"lastName" bson:"lastName"`
+	PinNumber    *string              `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber MobileNumber         `json:"mobileNumber" bson:"mobileNumber"`
+	Address      Address              `json:"address" bson:"address"`
+	Stores       []primitive.ObjectID `json:"stores" bson:"stores"`
 	// ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
 	// ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
 }
 
 type StoreAssociateRoleSubEntity struct {
-	FirstName      string       `json:"firstName" bson:"firstName"`
-	LastName       string       `json:"lastName" bson:"lastName"`
-	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
-	Address        Address      `json:"address" bson:"address"`
+	FirstName    string               `json:"firstName" bson:"firstName"`
+	LastName     string               `json:"lastName" bson:"lastName"`
+	PinNumber    *string              `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber MobileNumber         `json:"mobileNumber" bson:"mobileNumber"`
+	Stores       []primitive.ObjectID `json:"stores" bson:"stores"`
+	Address      Address              `json:"address" bson:"address"`
 	// ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
 	// ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
 }
 
 type OperationRoleSubEntity struct {
-	FirstName      string       `json:"firstName" bson:"firstName"`
-	LastName       string       `json:"lastName" bson:"lastName"`
-	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
-	Address        Address      `json:"address" bson:"address"`
+	FirstName    string               `json:"firstName" bson:"firstName"`
+	LastName     string               `json:"lastName" bson:"lastName"`
+	PinNumber    *string              `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber MobileNumber         `json:"mobileNumber" bson:"mobileNumber"`
+	Address      Address              `json:"address" bson:"address"`
+	Stores       []primitive.ObjectID `json:"stores" bson:"stores"`
 	// ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
 	// ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
 }
 
 type DealerRoleSubEntity struct {
-	FirstName      string       `json:"firstName" bson:"firstName"`
-	LastName       string       `json:"lastName" bson:"lastName"`
-	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
-	Address        Address      `json:"address" bson:"address"`
-	ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
-	ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
+	FirstName      string               `json:"firstName" bson:"firstName"`
+	LastName       string               `json:"lastName" bson:"lastName"`
+	PinNumber      *string              `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber   MobileNumber         `json:"mobileNumber" bson:"mobileNumber"`
+	Address        Address              `json:"address" bson:"address"`
+	Stores         []primitive.ObjectID `json:"stores" bson:"stores"`
+	ContactEmails  []string             `json:"contactEmails" bson:"contactEmails"`
+	ContactNumbers []string             `json:"contactNumbers" bson:"contactNumbers"`
 }
 
 type AdminRoleSubEntity struct {
@@ -114,12 +123,13 @@ type MobileNumber struct {
 }
 
 type MasterAgentRoleSubEntity struct {
-	FirstName      string       `json:"firstName" bson:"firstName"`
-	LastName       string       `json:"lastName" bson:"lastName"`
-	PinNumber      *string      `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	MobileNumber   MobileNumber `json:"mobileNumber" bson:"mobileNumber"`
-	Landline       string       `json:"landline" bson:"landline"`
-	Address        Address      `json:"address" bson:"address"`
+	FirstName    string               `json:"firstName" bson:"firstName"`
+	LastName     string               `json:"lastName" bson:"lastName"`
+	PinNumber    *string              `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber MobileNumber         `json:"mobileNumber" bson:"mobileNumber"`
+	Landline     string               `json:"landline" bson:"landline"`
+	Stores       []primitive.ObjectID `json:"stores" bson:"stores"`
+	Address      Address              `json:"address" bson:"address"`
 	// ContactEmails  []string     `json:"contactEmails" bson:"contactEmails"`
 	// ContactNumbers []string     `json:"contactNumbers" bson:"contactNumbers"`
 }
