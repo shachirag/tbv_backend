@@ -80,9 +80,9 @@ func AddStore(c *fiber.Ctx) error {
 		dealerId = dealerData.Id
 	} else if data.NewDealer != nil {
 		emailFilter := bson.M{
-			"dealer.contactEmails":                          primitive.Regex{Pattern: data.NewDealer.Email, Options: "i"},
-			"status.isDeleted":                              false,
-			"status.isBlocked":                              false,
+			"dealer.contactEmails": primitive.Regex{Pattern: data.NewDealer.Email, Options: "i"},
+			"status.isDeleted":     false,
+			"status.isBlocked":     false,
 			// "status.registration.registrationRequestStatus": "accepted",
 		}
 
@@ -102,9 +102,9 @@ func AddStore(c *fiber.Ctx) error {
 		}
 
 		numberFilter := bson.M{
-			"dealer.contactNumbers":                         data.NewDealer.ContactNumber,
-			"status.isDeleted":                              false,
-			"status.isBlocked":                              false,
+			"dealer.contactNumbers": data.NewDealer.ContactNumber,
+			"status.isDeleted":      false,
+			"status.isBlocked":      false,
 			// "status.registration.registrationRequestStatus": "accepted",
 		}
 
@@ -381,7 +381,7 @@ func AddStore(c *fiber.Ctx) error {
 			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
 			// 	})
 			// }
-			_, sendErr := utils.SendEmail(data.NewMasterAgent.Email, string(hashedPassword))
+			_, sendErr := utils.SendEmailLoginCreds(data.Email, string(hashedPassword))
 			if sendErr != nil {
 				return c.Status(500).JSON(store.AddStoreResDto{
 					Status:  false,

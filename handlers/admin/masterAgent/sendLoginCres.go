@@ -75,7 +75,7 @@ func SendLoginCredsToMasterAgent(c *fiber.Ctx) error {
 	// 	})
 	// }
 
-	_, sendErr := utils.SendEmail(data.Email, string(hashedPassword))
+	_, sendErr := utils.SendEmailLoginCreds(data.Email, string(hashedPassword))
 	if sendErr != nil {
 		return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
 			Status:  false,
@@ -85,7 +85,7 @@ func SendLoginCredsToMasterAgent(c *fiber.Ctx) error {
 
 	return c.Status(200).JSON(masterAgent.AddMasterAgentRepResDto{
 		Status:  true,
-		Message: "Master Agent representative added successfully.",
+		Message: "Successfully send login credentials",
 	})
 
 }
