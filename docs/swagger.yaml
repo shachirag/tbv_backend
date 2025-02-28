@@ -1020,6 +1020,28 @@ definitions:
       name:
         type: string
     type: object
+  district.EditDistrictReqDto:
+    properties:
+      districtId:
+        type: string
+      districtManagers:
+        items:
+          type: string
+        type: array
+      name:
+        type: string
+      storeIds:
+        items:
+          type: string
+        type: array
+    type: object
+  district.EditDistrictResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
   district.GetDistrictManagersRes:
     properties:
       data:
@@ -3253,6 +3275,33 @@ paths:
           schema:
             $ref: '#/definitions/district.DeleteDistrictResDto'
       summary: delete district
+      tags:
+      - admin
+  /admin/districts/edit-district:
+    put:
+      consumes:
+      - application/json
+      description: edit district
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Update data of District
+        in: body
+        name: admin
+        required: true
+        schema:
+          $ref: '#/definitions/district.EditDistrictReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/district.EditDistrictResDto'
+      summary: edit district
       tags:
       - admin
   /admin/get-sheets-data:

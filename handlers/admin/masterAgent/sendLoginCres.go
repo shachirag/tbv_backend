@@ -67,7 +67,15 @@ func SendLoginCredsToMasterAgent(c *fiber.Ctx) error {
 		})
 	}
 
-	sendErr := utils.SendInvitationUrlEmail(data.Email, string(hashedPassword))
+	// sendErr := utils.SendInvitationUrlEmail(data.Email, string(hashedPassword))
+	// if sendErr != nil {
+	// 	return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
+	// 		Status:  false,
+	// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+	// 	})
+	// }
+
+	_, sendErr := utils.SendEmail(data.Email, string(hashedPassword))
 	if sendErr != nil {
 		return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
 			Status:  false,
