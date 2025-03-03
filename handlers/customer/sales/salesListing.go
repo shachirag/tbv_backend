@@ -10,6 +10,8 @@ import (
 	"tbvAssistant/entity"
 	"time"
 
+	"slices"
+
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
@@ -373,31 +375,20 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		}
 
 		if middlewareData.Role != "storeAssociate" {
+			duration := now.Sub(salesData.CreatedAt)
 			if isEdit {
-				if hasSpecificPermission(user.Permissions, "salesEntry", "updateOwnSub24hr") {
-					duration := now.Sub(salesData.CreatedAt)
-					if duration.Hours() > 2 {
-						isEdit = false
-					}
-				} else if hasSpecificPermission(user.Permissions, "salesEntry", "updateOwnSub24hr") {
-					duration := now.Sub(salesData.CreatedAt)
-					if duration.Hours() > 24 {
-						isEdit = false
-					}
+				if hasSpecificPermission(user.Permissions, "salesEntry", "updateOwnTsp24hr") && duration.Hours() > 24 {
+					isEdit = false
+				} else if hasSpecificPermission(user.Permissions, "salesEntry", "updateOwnSub24hr") && duration.Hours() > 24 && salesData.User.Id == middlewareData.Id {
+					isEdit = false
 				}
 			}
 
 			if isDelete {
-				if hasSpecificPermission(user.Permissions, "salesEntry", "deleteOwnSub24hr") {
-					duration := now.Sub(salesData.CreatedAt)
-					if duration.Hours() > 2 {
-						isDelete = false
-					}
-				} else if hasSpecificPermission(user.Permissions, "salesEntry", "deleteOwnSub24hr") {
-					duration := now.Sub(salesData.CreatedAt)
-					if duration.Hours() > 24 {
-						isDelete = false
-					}
+				if hasSpecificPermission(user.Permissions, "salesEntry", "deleteOwnTsp24hr") && duration.Hours() > 24 {
+					isDelete = false
+				} else if hasSpecificPermission(user.Permissions, "salesEntry", "deleteOwnSub24hr") && duration.Hours() > 24 && salesData.User.Id == middlewareData.Id {
+					isDelete = false
 				}
 			}
 		}
@@ -410,13 +401,13 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 				Id:        salesData.Store.Id,
 				StoreName: salesData.Store.StoreName,
 			},
-			RepName:      salesData.User.FirstName + " " + salesData.User.LastName,
-			RepId:        "",
-			IsEdit:       isEdit,
-			IsAdd:        saleReportPermissions["isAdd"],
-			IsView:       saleReportPermissions["isView"],
-			IsDelete:     isDelete,
-			IsExport:     saleReportPermissions["isExport"],
+			RepName:  salesData.User.FirstName + " " + salesData.User.LastName,
+			RepId:    "",
+			IsEdit:   isEdit,
+			IsAdd:    saleReportPermissions["isAdd"],
+			IsView:   saleReportPermissions["isView"],
+			IsDelete: isDelete,
+			// IsExport:     saleReportPermissions["isExport"],
 			DateTime:     salesData.DisplayedDate,
 			Number:       salesData.Number,
 			ModelSku:     salesData.ModelSku.CommonName,
@@ -444,8 +435,22 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		})
 	}
 
+	isExportSaleEntry := false
+	if user.Permissions != nil {
+		for _, permission := range *user.Permissions {
+			if permission.ToolName == "salesEntry" {
+				for _, entity := range permission.Permissions {
+					if entity.Tag == "export" {
+						isExportSaleEntry = true
+						break
+					}
+				}
+			}
+		}
+	}
 	response.Total = int(totalCount)
 	response.TotalPages = int(math.Ceil(float64(response.Total) / float64(response.PerPage)))
+	response.IsExport = isExportSaleEntry
 
 	finalResponse := sales.GetSalesPaginationRes{
 		Status:  true,
@@ -456,12 +461,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 }
 
 func contains(slice []string, item string) bool {
-	for _, v := range slice {
-		if v == item {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(slice, item)
 }
 
 func parseDate(dateStr string) (time.Time, error) {
@@ -475,7 +475,7 @@ func getUserPermissions(userPermissions *[]entity.PermissionsData, tool string) 
 		"isAdd":    false,
 		"isEdit":   false,
 		"isDelete": false,
-		"isExport": false,
+		// "isExport": false,
 	}
 
 	if userPermissions == nil {
@@ -494,8 +494,8 @@ func getUserPermissions(userPermissions *[]entity.PermissionsData, tool string) 
 					permissionsMap["isEdit"] = true
 				case "delete":
 					permissionsMap["isDelete"] = true
-				case "export":
-					permissionsMap["isExport"] = true
+					// case "export":
+					// 	permissionsMap["isExport"] = true
 				}
 
 				if permEntity.SubPermissions != nil {

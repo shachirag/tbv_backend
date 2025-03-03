@@ -25,6 +25,9 @@ type SalesBySaleIdResponse struct {
 	Protection    bool               `json:"protection" bson:"protection"`
 	ModelSku      ModelSkuReq        `json:"modelSku" bson:"modelSku"`
 	Imei          string             `json:"imei" bson:"imei"`
+	IsView        bool               `json:"isView" bson:"isView"`
+	IsDelete      bool               `json:"isDelete" bson:"isDelete"`
+	IsEdit        bool               `json:"isEdit" bson:"isEdit"`
 	Sim           string             `json:"sim" bson:"sim"`
 	Port          PortReq            `json:"port" bson:"port"`
 	IdVerify      bool               `json:"idVerify" bson:"idVerify"`
@@ -34,6 +37,7 @@ type SalesBySaleIdResponse struct {
 	Pins          *string            `json:"pins,omitempty" bson:"pins,omitempty"`
 	Notes         *string            `json:"notes,omitempty" bson:"notes,omitempty"`
 	Type          string             `json:"type" bson:"type"`
+	// IsExport      bool               `json:"isExport" bson:"isExport"`
 }
 
 type Plan struct {

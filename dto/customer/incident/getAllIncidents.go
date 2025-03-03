@@ -15,6 +15,7 @@ type IncidentsPaginationResponse struct {
 	PerPage      int               `json:"perPage"`
 	CurrentPage  int               `json:"currentPage"`
 	TotalPages   int               `json:"totalPages"`
+	IsExport     bool              `json:"isExport"`
 	IncidentsRes []GetIncidentsRes `json:"incidents"`
 }
 

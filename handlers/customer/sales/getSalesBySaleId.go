@@ -4,7 +4,9 @@ import (
 	"fmt"
 	"tbvAssistant/database"
 	sales "tbvAssistant/dto/customer/sales"
+	"tbvAssistant/dto/middleware"
 	"tbvAssistant/entity"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -25,6 +27,23 @@ func FetchSalesBySaleId(c *fiber.Ctx) error {
 
 	saleId := c.Query("saleId", "")
 
+	middlewareData := middleware.GetMiddlewareData(c)
+	var user entity.VeryUserEntity
+	userFilter := bson.M{"_id": middlewareData.Id}
+	err := database.GetCollection("user").FindOne(ctx, userFilter).Decode(&user)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(sales.GetSalesPaginationRes{
+				Status:  false,
+				Message: "user not found",
+			})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(sales.GetSalesPaginationRes{
+			Status:  false,
+			Message: "internal server error ",
+		})
+	}
+
 	saleFilter := bson.M{"saleId": saleId}
 	sortOptions := options.Find().SetSort(bson.M{"line": 1})
 	cursor, err := saleColl.Find(ctx, saleFilter, sortOptions)
@@ -44,8 +63,37 @@ func FetchSalesBySaleId(c *fiber.Ctx) error {
 		})
 	}
 
+	saleReportPermissions := getUserPermissions(user.Permissions, "salesEntry")
+
 	var allSales []sales.SalesBySaleIdResponse
 	for _, sale := range salesData {
+		isEdit := saleReportPermissions["isEdit"]
+		isDelete := saleReportPermissions["isDelete"]
+
+		if middlewareData.Role == "storeAssociate" && sale.User.Id != middlewareData.Id {
+			isEdit = false
+			isDelete = false
+		}
+
+		now := time.Now().UTC()
+		if middlewareData.Role != "storeAssociate" {
+			duration := now.Sub(sale.CreatedAt)
+			if isEdit {
+				if hasSpecificPermission(user.Permissions, "salesEntry", "updateOwnTsp24hr") && duration.Hours() > 24 {
+					isEdit = false
+				} else if hasSpecificPermission(user.Permissions, "salesEntry", "updateOwnSub24hr") && duration.Hours() > 24 && sale.User.Id == middlewareData.Id {
+					isEdit = false
+				}
+			}
+
+			if isDelete {
+				if hasSpecificPermission(user.Permissions, "salesEntry", "deleteOwnTsp24hr") && duration.Hours() > 24 {
+					isDelete = false
+				} else if hasSpecificPermission(user.Permissions, "salesEntry", "deleteOwnSub24hr") && duration.Hours() > 24 && sale.User.Id == middlewareData.Id {
+					isDelete = false
+				}
+			}
+		}
 		var pins, notes string
 		if sale.Pins != nil {
 			pins = *sale.Pins
@@ -58,6 +106,9 @@ func FetchSalesBySaleId(c *fiber.Ctx) error {
 			CustomerId:    sale.Customer.Id,
 			Line:          sale.Line,
 			VpOrderNumber: sale.VpOrderNumber,
+			IsEdit:        isEdit,
+			IsView:        saleReportPermissions["isView"],
+			IsDelete:      isDelete,
 			ModelSku: sales.ModelSkuReq{
 				Id:   sale.ModelSku.Id,
 				Name: sale.ModelSku.CommonName,

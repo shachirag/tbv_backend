@@ -6441,10 +6441,8 @@ const docTemplate = `{
                 "isEdit": {
                     "type": "boolean"
                 },
-                "isExport": {
-                    "type": "boolean"
-                },
                 "isView": {
+                    "description": "IsExport      bool               ` + "`" + `json:\"isExport\" bson:\"isExport\"` + "`" + `",
                     "type": "boolean"
                 },
                 "line": {
@@ -6775,6 +6773,9 @@ const docTemplate = `{
             "properties": {
                 "currentPage": {
                     "type": "integer"
+                },
+                "isExport": {
+                    "type": "boolean"
                 },
                 "perPage": {
                     "type": "integer"
@@ -8161,6 +8162,9 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/tbvAssistant_dto_customer_incident.GetIncidentsRes"
                     }
+                },
+                "isExport": {
+                    "type": "boolean"
                 },
                 "perPage": {
                     "type": "integer"

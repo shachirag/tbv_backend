@@ -6434,10 +6434,8 @@
                 "isEdit": {
                     "type": "boolean"
                 },
-                "isExport": {
-                    "type": "boolean"
-                },
                 "isView": {
+                    "description": "IsExport      bool               `json:\"isExport\" bson:\"isExport\"`",
                     "type": "boolean"
                 },
                 "line": {
@@ -6768,6 +6766,9 @@
             "properties": {
                 "currentPage": {
                     "type": "integer"
+                },
+                "isExport": {
+                    "type": "boolean"
                 },
                 "perPage": {
                     "type": "integer"
@@ -8154,6 +8155,9 @@
                     "items": {
                         "$ref": "#/definitions/tbvAssistant_dto_customer_incident.GetIncidentsRes"
                     }
+                },
+                "isExport": {
+                    "type": "boolean"
                 },
                 "perPage": {
                     "type": "integer"

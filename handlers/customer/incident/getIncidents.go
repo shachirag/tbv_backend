@@ -172,7 +172,7 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 					isEdit = false
 				} else if hasSpecificPermission(userData.Permissions, "incidentReports", "updateOwnSub24hr") && duration.Hours() > 24 && incidentData.UserId == middlewareData.Id {
 					isEdit = false
-				} 
+				}
 			}
 
 			if isDelete {
@@ -180,7 +180,7 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 					isDelete = false
 				} else if hasSpecificPermission(userData.Permissions, "incidentReports", "deleteOwnSub24hr") && duration.Hours() > 24 && incidentData.UserId == middlewareData.Id {
 					isDelete = false
-				} 
+				}
 			}
 		}
 
@@ -252,8 +252,23 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 		})
 	}
 
+	isExportIncidentReport := false
+	if userData.Permissions != nil {
+		for _, permission := range *userData.Permissions {
+			if permission.ToolName == "incidentReports" {
+				for _, entity := range permission.Permissions {
+					if entity.Tag == "export" {
+						isExportIncidentReport = true
+						break
+					}
+				}
+			}
+		}
+	}
+
 	response.Total = int(totalCount)
 	response.TotalPages = int(math.Ceil(float64(response.Total) / float64(response.PerPage)))
+	response.IsExport = isExportIncidentReport
 
 	finalResponse := incident.GetIncidentsPaginationRes{
 		Status:  true,
@@ -269,7 +284,7 @@ func getUserPermissions(userPermissions *[]entity.PermissionsData, tool string) 
 		"isAdd":    false,
 		"isEdit":   false,
 		"isDelete": false,
-		"isExport": false,
+		// "isExport": false,
 	}
 
 	if userPermissions == nil {
@@ -288,8 +303,8 @@ func getUserPermissions(userPermissions *[]entity.PermissionsData, tool string) 
 					permissionsMap["isEdit"] = true
 				case "delete":
 					permissionsMap["isDelete"] = true
-				case "export":
-					permissionsMap["isExport"] = true
+				// case "export":
+				// 	permissionsMap["isExport"] = true
 				}
 
 				if permEntity.SubPermissions != nil {

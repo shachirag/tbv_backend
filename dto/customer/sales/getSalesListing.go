@@ -17,6 +17,7 @@ type SalesPaginationResponse struct {
 	PerPage     int           `json:"perPage"`
 	CurrentPage int           `json:"currentPage"`
 	TotalPages  int           `json:"totalPages"`
+	IsExport    bool          `json:"isExport" bson:"isExport"`
 	SalesRes    []GetSalesRes `json:"sales"`
 }
 
@@ -43,10 +44,10 @@ type GetSalesRes struct {
 	FirstPayment  float64            `json:"firstPayment" bson:"firstPayment"`
 	SaleId        string             `json:"saleId" bson:"saleId"`
 	IsAdd         bool               `json:"isAdd" bson:"isAdd"`
-	IsExport      bool               `json:"isExport" bson:"isExport"`
-	IsView        bool               `json:"isView" bson:"isView"`
-	IsDelete      bool               `json:"isDelete" bson:"isDelete"`
-	IsEdit        bool               `json:"isEdit" bson:"isEdit"`
+	// IsExport      bool               `json:"isExport" bson:"isExport"`
+	IsView   bool `json:"isView" bson:"isView"`
+	IsDelete bool `json:"isDelete" bson:"isDelete"`
+	IsEdit   bool `json:"isEdit" bson:"isEdit"`
 }
 
 type Store struct {

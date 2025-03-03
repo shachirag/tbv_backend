@@ -1792,9 +1792,8 @@ definitions:
         type: boolean
       isEdit:
         type: boolean
-      isExport:
-        type: boolean
       isView:
+        description: IsExport      bool               `json:"isExport" bson:"isExport"`
         type: boolean
       line:
         description: done
@@ -2013,6 +2012,8 @@ definitions:
     properties:
       currentPage:
         type: integer
+      isExport:
+        type: boolean
       perPage:
         type: integer
       sales:
@@ -2914,6 +2915,8 @@ definitions:
         items:
           $ref: '#/definitions/tbvAssistant_dto_customer_incident.GetIncidentsRes'
         type: array
+      isExport:
+        type: boolean
       perPage:
         type: integer
       total:
