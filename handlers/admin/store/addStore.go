@@ -80,10 +80,10 @@ func AddStore(c *fiber.Ctx) error {
 		dealerId = dealerData.Id
 	} else if data.NewDealer != nil {
 		emailFilter := bson.M{
-			"dealer.contactEmails": primitive.Regex{Pattern: data.NewDealer.Email, Options: "i"},
-			"status.isDeleted":     false,
-			"status.isBlocked":     false,
-			// "status.registration.registrationRequestStatus": "accepted",
+			"dealer.contactEmails":                          primitive.Regex{Pattern: data.NewDealer.Email, Options: "i"},
+			"status.isDeleted":                              false,
+			"status.isBlocked":                              false,
+			"status.registration.registrationRequestStatus": "accepted",
 		}
 
 		emailCounts, err := userColl.CountDocuments(ctx, emailFilter)
@@ -102,10 +102,10 @@ func AddStore(c *fiber.Ctx) error {
 		}
 
 		numberFilter := bson.M{
-			"dealer.contactNumbers": data.NewDealer.ContactNumber,
-			"status.isDeleted":      false,
-			"status.isBlocked":      false,
-			// "status.registration.registrationRequestStatus": "accepted",
+			"dealer.contactNumbers":                         data.NewDealer.ContactNumber,
+			"status.isDeleted":                              false,
+			"status.isBlocked":                              false,
+			"status.registration.registrationRequestStatus": "accepted",
 		}
 
 		numberCounts, err := userColl.CountDocuments(ctx, numberFilter)
@@ -238,10 +238,15 @@ func AddStore(c *fiber.Ctx) error {
 		dealerFirstName = data.NewDealer.FirstName
 		dealerLastName = data.NewDealer.LastName
 		if data.IssSendRegistrationLink != nil && *data.IssSendRegistrationLink {
-			encodedEmail := base64.StdEncoding.EncodeToString([]byte(data.NewMasterAgent.Email))
+			email := ""
+			if data.NewMasterAgent != nil {
+				email = data.NewMasterAgent.Email
+			}
+
+			encodedEmail := base64.StdEncoding.EncodeToString([]byte(email))
 			encodedRole := base64.StdEncoding.EncodeToString([]byte("dealer"))
 			emailLink := fmt.Sprintf("%s?email=%s&role=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole)
-			// fmt.Println(emailLink)
+			fmt.Println(emailLink)
 			// sendErr := utils.SendInvitationUrlEmail(data.Email, emailLink)
 			// if sendErr != nil {
 			// 	return c.Status(500).JSON(customerAuth.CustomerResponseDto{
@@ -249,13 +254,13 @@ func AddStore(c *fiber.Ctx) error {
 			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
 			// 	})
 			// }
-			_, sendErr := utils.SendEmail(data.NewDealer.Email, emailLink)
-			if sendErr != nil {
-				return c.Status(500).JSON(store.AddStoreResDto{
-					Status:  false,
-					Message: "Internal server error, while sending email: " + sendErr.Error(),
-				})
-			}
+			// _, sendErr := utils.SendEmail(data.NewDealer.Email, emailLink)
+			// if sendErr != nil {
+			// 	return c.Status(500).JSON(store.AddStoreResDto{
+			// 		Status:  false,
+			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+			// 	})
+			// }
 		}
 	}
 
@@ -281,7 +286,7 @@ func AddStore(c *fiber.Ctx) error {
 			"login.email":      primitive.Regex{Pattern: data.NewMasterAgent.Email, Options: "i"},
 			"status.isDeleted": false,
 			"status.isBlocked": false,
-			// "status.registration.registrationRequestStatus": "accpeted",
+			"status.registration.registrationRequestStatus": "accpeted",
 		}
 
 		emailCounts, err := userColl.CountDocuments(ctx, emailFilter)
@@ -319,9 +324,10 @@ func AddStore(c *fiber.Ctx) error {
 		}
 
 		var encryptedPassword string
+		var randomPassword string
 		var hashedPassword []byte
 		if data.IsSendLoginCreds != nil && *data.IsSendLoginCreds {
-			randomPassword := utils.GenerateRandomPassword(12)
+			randomPassword = utils.GenerateRandomPassword(12)
 			hashedPassword, err = bcrypt.GenerateFromPassword([]byte(randomPassword), bcrypt.DefaultCost)
 			if err != nil {
 				return c.Status(fiber.StatusInternalServerError).JSON(store.AddStoreResDto{
@@ -381,13 +387,18 @@ func AddStore(c *fiber.Ctx) error {
 			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
 			// 	})
 			// }
-			_, sendErr := utils.SendEmailLoginCreds(data.Email, string(hashedPassword))
-			if sendErr != nil {
-				return c.Status(500).JSON(store.AddStoreResDto{
-					Status:  false,
-					Message: "Internal server error, while sending email: " + sendErr.Error(),
-				})
+			email := ""
+			if data.NewMasterAgent != nil {
+				email = data.NewMasterAgent.Email
 			}
+			fmt.Println(email)
+			// _, sendErr := utils.SendEmailLoginCreds(email, randomPassword)
+			// if sendErr != nil {
+			// 	return c.Status(500).JSON(store.AddStoreResDto{
+			// 		Status:  false,
+			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+			// 	})
+			// }
 		}
 
 		result, err := userColl.InsertOne(ctx, newMasterAgent)

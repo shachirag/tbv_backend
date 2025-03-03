@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"time"
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/dealer"
 	"tbvAssistant/entity"
@@ -19,17 +20,13 @@ import (
 // @Description send Email link
 // @Tags admin
 // @Accept json
-//
-//	@Param Authorization header	string true	"Authentication header"
-//
+// @Param Authorization header string true "Authentication header"
 // @Param admin body dealer.SendEmailDealerReqDto true "dealer"
 // @Produce json
 // @Success 200 {object} dealer.SendEmailDealerResDto
 // @Router /customerAdmin/common/send-email-link-md [post]
 func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
-	var (
-		data dealer.SendEmailDealerReqDto
-	)
+	var data dealer.SendEmailDealerReqDto
 
 	err := c.BodyParser(&data)
 	if err != nil {
@@ -65,23 +62,19 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 	}
 
 	tspIDBytes := []byte(strconv.FormatInt(store.TspId, 10))
-
 	encodedEmail := base64.StdEncoding.EncodeToString([]byte(email))
 	encodedRole := base64.StdEncoding.EncodeToString([]byte("dealer"))
-	encodedMainStore := base64.StdEncoding.EncodeToString([]byte(tspIDBytes))
-	emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore)
+	encodedMainStore := base64.StdEncoding.EncodeToString(tspIDBytes)
 
-	// sendErr := utils.SendInvitationUrlEmail(data.Email, emailLink)
-	// if sendErr != nil {
-	// 	return c.Status(500).JSON(customerAuth.CustomerResponseDto{
-	// 		Status:  false,
-	// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
-	// 	})
-	// }
+	expirationTimestamp := time.Now().Add(7 * 24 * time.Hour).Unix()
+	encodedExpiration := base64.StdEncoding.EncodeToString([]byte(strconv.FormatInt(expirationTimestamp, 10)))
+
+	emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s",
+		os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration)
 
 	_, sendErr := utils.SendEmail(email, emailLink)
 	if sendErr != nil {
-		return c.Status(500).JSON(dealer.AcceptRejectInvitationResDto{
+		return c.Status(500).JSON(dealer.SendEmailDealerResDto{
 			Status:  false,
 			Message: "Internal server error, while sending email: " + sendErr.Error(),
 		})

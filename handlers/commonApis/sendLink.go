@@ -61,7 +61,10 @@ func SendEmailLink(c *fiber.Ctx) error {
 	encodedEmail := base64.StdEncoding.EncodeToString([]byte(data.Email))
 	encodedRole := base64.StdEncoding.EncodeToString([]byte(data.Role))
 	encodedMainStore := base64.StdEncoding.EncodeToString([]byte(tspIDBytes))
-	emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore)
+	expirationTimestamp := time.Now().Add(7 * 24 * time.Hour).Unix()
+	encodedExpiration := base64.StdEncoding.EncodeToString([]byte(strconv.FormatInt(expirationTimestamp, 10)))
+
+	emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration)
 
 	districtIds := []primitive.ObjectID{}
 	if data.DistrictId != nil {
