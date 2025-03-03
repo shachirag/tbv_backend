@@ -138,9 +138,10 @@ func EditStore(c *fiber.Ctx) error {
 		}
 
 		var encryptedPassword string
+		var randomPassword string
 		var hashedPassword []byte
 		if data.IsSendLoginCreds != nil && *data.IsSendLoginCreds {
-			randomPassword := utils.GenerateRandomPassword(12)
+			randomPassword = utils.GenerateRandomPassword(12)
 			hashedPassword, err = bcrypt.GenerateFromPassword([]byte(randomPassword), bcrypt.DefaultCost)
 			if err != nil {
 				return c.Status(fiber.StatusInternalServerError).JSON(store.AddStoreResDto{
@@ -193,14 +194,14 @@ func EditStore(c *fiber.Ctx) error {
 			newMasterAgent.Login = entity.Login{
 				Password: encryptedPassword,
 			}
-			// sendErr := utils.SendInvitationUrlEmail(data.NewMasterAgent.Email, string(hashedPassword))
+			// sendErr := utils.SendInvitationUrlEmail(data.NewMasterAgent.Email, randomPassword
 			// if sendErr != nil {
 			// 	return c.Status(500).JSON(store.AddStoreResDto{
 			// 		Status:  false,
 			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
 			// 	})
 			// }
-			_, sendErr := utils.SendEmail(data.NewMasterAgent.Email, string(hashedPassword))
+			_, sendErr := utils.SendEmail(data.NewMasterAgent.Email, randomPassword)
 			if sendErr != nil {
 				return c.Status(500).JSON(store.AddStoreResDto{
 					Status:  false,
