@@ -66,6 +66,7 @@ func FetchUnusedMasterAgentsAndDealers(c *fiber.Ctx) error {
 		usersData = append(usersData, store.DealersRes{
 			Id:        user.Id,
 			FirstName: firstName,
+			Email:     user.Login.Email,
 			LastName:  lastName,
 		})
 	}

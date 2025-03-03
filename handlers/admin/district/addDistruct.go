@@ -42,7 +42,8 @@ func AddDistrict(c *fiber.Ctx) error {
 	}
 
 	filter := bson.M{
-		"name": primitive.Regex{Pattern: data.Name, Options: "i"},
+		"name":      primitive.Regex{Pattern: data.Name, Options: "i"},
+		"isDeleted": false,
 	}
 
 	exists, err := districtColl.CountDocuments(ctx, filter)

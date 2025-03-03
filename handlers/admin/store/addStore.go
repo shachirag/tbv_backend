@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/store"
@@ -43,7 +44,7 @@ func AddStore(c *fiber.Ctx) error {
 		})
 	}
 
-	filter := bson.M{"tspId": data.TspId}
+	filter := bson.M{"tspId": data.TspId, "isDeleted": false}
 	exists, err := storeColl.CountDocuments(ctx, filter)
 	if err != nil {
 		return c.Status(500).JSON(store.AddStoreResDto{
@@ -222,7 +223,7 @@ func AddStore(c *fiber.Ctx) error {
 				Email:          data.NewDealer.Email,
 				Stores:         []primitive.ObjectID{storeId},
 				ContactNumbers: []string{number},
-				ContactEmails:  []string{data.NewDealer.Email},
+				ContactEmails:  []string{data.NewDealer.Email, data.Email},
 			},
 			Permissions: &defaultPermissions,
 		}
@@ -243,9 +244,14 @@ func AddStore(c *fiber.Ctx) error {
 				email = data.NewMasterAgent.Email
 			}
 
+			tspIDBytes := []byte(strconv.FormatInt(data.TspId, 10))
 			encodedEmail := base64.StdEncoding.EncodeToString([]byte(email))
 			encodedRole := base64.StdEncoding.EncodeToString([]byte("dealer"))
-			emailLink := fmt.Sprintf("%s?email=%s&role=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole)
+			encodedMainStore := base64.StdEncoding.EncodeToString(tspIDBytes)
+
+			expirationTimestamp := time.Now().Add(7 * 24 * time.Hour).Unix()
+			encodedExpiration := base64.StdEncoding.EncodeToString([]byte(strconv.FormatInt(expirationTimestamp, 10)))
+			emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration)
 			fmt.Println(emailLink)
 			// sendErr := utils.SendInvitationUrlEmail(data.Email, emailLink)
 			// if sendErr != nil {
@@ -377,10 +383,8 @@ func AddStore(c *fiber.Ctx) error {
 		}
 
 		if data.IsSendLoginCreds != nil && *data.IsSendLoginCreds {
-			newMasterAgent.Login = entity.Login{
-				Password: encryptedPassword,
-			}
-			// sendErr := utils.SendInvitationUrlEmail(data.NewMasterAgent.Email, stringhashedPassword))(
+			newMasterAgent.Login.Password = encryptedPassword
+			// sendErr := utils.SendInvitationUrlEmail(data.NewMasterAgent.Email, randomPassword
 			// if sendErr != nil {
 			// 	return c.Status(500).JSON(store.AddStoreResDto{
 			// 		Status:  false,
@@ -391,7 +395,6 @@ func AddStore(c *fiber.Ctx) error {
 			if data.NewMasterAgent != nil {
 				email = data.NewMasterAgent.Email
 			}
-			fmt.Println(email)
 			_, sendErr := utils.SendEmailLoginCreds(email, randomPassword)
 			if sendErr != nil {
 				return c.Status(500).JSON(store.AddStoreResDto{

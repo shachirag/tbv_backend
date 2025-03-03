@@ -6,6 +6,7 @@ type DealersRes struct {
 	Id        primitive.ObjectID `json:"id" bson:"id"`
 	FirstName string             `json:"firstName" bson:"firstName"`
 	LastName  string             `json:"lastName" bson:"lastName"`
+	Email     string             `json:"email" bson:"email"`
 }
 
 type GetDealersRes struct {

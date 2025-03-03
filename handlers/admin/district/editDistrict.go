@@ -1,6 +1,7 @@
 package district
 
 import (
+	"fmt"
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/district"
 	"tbvAssistant/entity"
@@ -23,7 +24,7 @@ import (
 func EditDistrict(c *fiber.Ctx) error {
 	var (
 		districtColl = database.GetCollection("district")
-		userColl     = database.GetCollection("user") 
+		userColl     = database.GetCollection("user")
 		data         district.EditDistrictReqDto
 	)
 
@@ -34,7 +35,6 @@ func EditDistrict(c *fiber.Ctx) error {
 		})
 	}
 
-	// Fetch Old District Data
 	filter := bson.M{"_id": data.DistrictId}
 	var districtData entity.DistrictEntity
 	if err := districtColl.FindOne(ctx, filter).Decode(&districtData); err != nil {
@@ -44,11 +44,10 @@ func EditDistrict(c *fiber.Ctx) error {
 		})
 	}
 
-	// Get Old & New Stores
-	oldStores := districtData.Stores
-	newStores := data.StoreIds
+	fmt.Println(districtData.Stores)
+	commonStores := getIntersection(districtData.Stores, data.NewStoreIds)
+	fmt.Println("commonStores", commonStores)
 
-	// Get Old & New District Managers
 	oldDistrictManagers, err := fetchOldDistrictManagersByStores(districtData.Stores)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(district.EditDistrictResDto{
@@ -56,14 +55,21 @@ func EditDistrict(c *fiber.Ctx) error {
 			Message: "failed to get old district managers",
 		})
 	}
-	newDistrictManagers := data.DistrictManagers
+	fmt.Println("abc", oldDistrictManagers)
 
-	// Find stores to remove (old - common)
-	storesToRemove := getDifference(oldStores, newStores)
-	// Find stores to add (new - common)
-	storesToAdd := getDifference(newStores, oldStores)
-	// Common stores
-	commonStores := getIntersection(oldStores, newStores)
+	commonDistrictManagers := getIntersection(oldDistrictManagers, data.NewDistrictManagers)
+	fmt.Println("commonDistrictManagers", commonDistrictManagers)
+
+	// Find completely new stores
+	newStores := getDifference(data.NewStoreIds, commonStores)
+	fmt.Println("newStores", newStores)
+
+	// Find completely new district managers
+	newDistrictManagers := getDifference(data.NewDistrictManagers, commonDistrictManagers)
+	fmt.Println("newDistrictManagers", newDistrictManagers)
+
+	fmt.Println("oldStores", data.OldStoreIds)
+	fmt.Println("OldDistrictManagers", data.OldDistrictManagers)
 
 	session, err := database.GetMongoClient().StartSession()
 	if err != nil {
@@ -77,63 +83,66 @@ func EditDistrict(c *fiber.Ctx) error {
 	callback := func(sessCtx mongo.SessionContext) (any, error) {
 
 		// Step 1: Remove old stores from old district managers
-		_, err := userColl.UpdateMany(sessCtx, bson.M{
-			"_id": bson.M{"$in": oldDistrictManagers},
-		}, bson.M{
-			"$pull": bson.M{
-				"districtManager.stores":    bson.M{"$in": storesToRemove},
-				"districtManager.districts": data.DistrictId,
-			},
-		})
-		if err != nil {
-			return nil, err
+		if len(data.OldDistrictManagers) > 0 && len(data.OldStoreIds) > 0 {
+			_, err := userColl.UpdateMany(sessCtx, bson.M{
+				"_id": bson.M{"$in": data.OldDistrictManagers},
+			}, bson.M{
+				"$pull": bson.M{
+					"districtManager.stores":    bson.M{"$in": data.OldStoreIds},
+					"districtManager.districts": data.DistrictId,
+				},
+			})
+			if err != nil {
+				return nil, err
+			}
 		}
 
 		// Step 2: Add new stores to new district managers
-		_, err = userColl.UpdateMany(sessCtx, bson.M{
-			"_id": bson.M{"$in": newDistrictManagers},
-		}, bson.M{
-			"$addToSet": bson.M{
-				"districtManager.stores":    bson.M{"$each": storesToAdd},
-				"districtManager.districts": data.DistrictId,
-			},
-		})
-		if err != nil {
-			return nil, err
+		if len(newDistrictManagers) > 0 {
+			_, err := userColl.UpdateMany(sessCtx, bson.M{
+				"_id": bson.M{"$in": newDistrictManagers},
+			}, bson.M{
+				"$addToSet": bson.M{
+					"districtManager.stores":    bson.M{"$each": data.NewStoreIds},
+					"districtManager.districts": data.DistrictId,
+				},
+			})
+			if err != nil {
+				return nil, err
+			}
 		}
 
 		// Step 3: Update common stores (remove old first, then add new)
-		_, err = userColl.UpdateMany(sessCtx, bson.M{
-			"_id": bson.M{"$in": commonStores},
-		}, bson.M{
-			"$pull": bson.M{"districtManager.stores": bson.M{"$in": storesToRemove}},
-		})
-		if err != nil {
-			return nil, err
+		if len(commonDistrictManagers) > 0 && len(data.OldStoreIds) > 0 {
+			_, err := userColl.UpdateMany(sessCtx, bson.M{
+				"_id": bson.M{"$in": commonDistrictManagers},
+			}, bson.M{
+				"$pull": bson.M{"districtManager.stores": bson.M{"$in": data.OldStoreIds}},
+			})
+			if err != nil {
+				return nil, err
+			}
 		}
 
-		_, err = userColl.UpdateMany(sessCtx, bson.M{
-			"_id": bson.M{"$in": commonStores},
-		}, bson.M{
-			"$addToSet": bson.M{"districtManager.stores": bson.M{"$each": storesToAdd}},
-		})
-		if err != nil {
-			return nil, err
+		if len(commonDistrictManagers) > 0 && len(newStores) > 0 {
+			_, err := userColl.UpdateMany(sessCtx, bson.M{
+				"_id": bson.M{"$in": commonDistrictManagers},
+			}, bson.M{
+				"$addToSet": bson.M{"districtManager.stores": bson.M{"$each": newStores}},
+			})
+			if err != nil {
+				return nil, err
+			}
 		}
 
 		// Step 4: Update District Collection
-		_, err = districtColl.UpdateOne(sessCtx, bson.M{"_id": data.DistrictId}, bson.M{
-			"$pull": bson.M{"stores": bson.M{"$in": storesToRemove}}, // Remove old stores
-		})
-		if err != nil {
-			return nil, err
-		}
-
-		_, err = districtColl.UpdateOne(sessCtx, bson.M{"_id": data.DistrictId}, bson.M{
-			"$addToSet": bson.M{"stores": bson.M{"$each": storesToAdd}}, // Add new stores
-		})
-		if err != nil {
-			return nil, err
+		if len(data.NewStoreIds) > 0 {
+			_, err := districtColl.UpdateOne(sessCtx, bson.M{"_id": data.DistrictId}, bson.M{
+				"$push": bson.M{"stores": bson.M{"$each": data.NewStoreIds}},
+			})
+			if err != nil {
+				return nil, err
+			}
 		}
 
 		return nil, nil
@@ -170,7 +179,6 @@ func getDifference(a, b []primitive.ObjectID) []primitive.ObjectID {
 	}
 	return diff
 }
-
 
 func getIntersection(a, b []primitive.ObjectID) []primitive.ObjectID {
 	if len(a) == 0 || len(b) == 0 {

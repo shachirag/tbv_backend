@@ -45,6 +45,20 @@ func FetchCustomerById(c *fiber.Ctx) error {
 		})
 	}
 
+	isAddSaleEntry := false
+	if userDate.Permissions != nil {
+		for _, permission := range *userDate.Permissions {
+			if permission.ToolName == "salesEntry" {
+				for _, entity := range permission.Permissions {
+					if entity.Tag == "create" {
+						isAddSaleEntry = true
+						break
+					}
+				}
+			}
+		}
+	}
+
 	listings := []customerAuth.Listing{}
 	if userDate.Role != "admin" {
 		roleListings := map[string]struct {
@@ -264,16 +278,17 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			})
 		}
 		customerRes = customerAuth.CustomerResDto{
-			Id:            userDate.Id,
-			Role:          userDate.Role,
-			RoleShortName: userDate.RoleShortName,
-			FirstName:     userDate.StoreManager.FirstName,
-			LastName:      userDate.StoreManager.LastName,
-			Email:         userDate.Login.Email,
-			Status:        userDate.Status.Registration.RegistrationRequestStatus,
-			Image:         userDate.StoreManager.Image,
-			Listing:       &listings,
-			Stores:        &storeDetails,
+			Id:             userDate.Id,
+			Role:           userDate.Role,
+			RoleShortName:  userDate.RoleShortName,
+			FirstName:      userDate.StoreManager.FirstName,
+			LastName:       userDate.StoreManager.LastName,
+			Email:          userDate.Login.Email,
+			Status:         userDate.Status.Registration.RegistrationRequestStatus,
+			Image:          userDate.StoreManager.Image,
+			Listing:        &listings,
+			IsAddSaleEntry: isAddSaleEntry,
+			Stores:         &storeDetails,
 			MobileNumber: customerAuth.MobileNumber{
 				DialCode: userDate.StoreManager.MobileNumber.DialCode,
 				Number:   userDate.StoreManager.MobileNumber.Number,

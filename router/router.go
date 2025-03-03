@@ -166,7 +166,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	districts.Post("/add-district", district.AddDistrict)
 	districts.Delete("/delete-district", district.DeleteDistrict)
 	districts.Get("/get-district-detail", district.FetchDistrictById)
-	// districts.Put("/edit-district", district.EditDistrict)
+	districts.Put("/edit-district", district.EditDistrict)
 	districts.Get("/get-unused-stores", district.FetchStoresInDitrictTab)
 	districts.Get("/get-unused-district-managers", district.FetchDistrictManagersInDistrictTab)
 

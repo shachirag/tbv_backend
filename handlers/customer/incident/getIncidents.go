@@ -166,32 +166,21 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 		}
 
 		if middlewareData.Role != "storeAssociate" {
+			duration := now.Sub(incidentData.CreatedAt)
 			if isEdit {
-				if hasSpecificPermission(userData.Permissions, "incidentReports", "updateOwnSub24hr") {
-					duration := now.Sub(incidentData.CreatedAt)
-					if duration.Hours() > 2 {
-						isEdit = false
-					}
-				} else if hasSpecificPermission(userData.Permissions, "incidentReports", "updateOwnSub24hr") {
-					duration := now.Sub(incidentData.CreatedAt)
-					if duration.Hours() > 24 {
-						isEdit = false
-					}
-				}
+				if hasSpecificPermission(userData.Permissions, "incidentReports", "updateOwnTsp24hr") && duration.Hours() > 24 {
+					isEdit = false
+				} else if hasSpecificPermission(userData.Permissions, "incidentReports", "updateOwnSub24hr") && duration.Hours() > 24 && incidentData.UserId == middlewareData.Id {
+					isEdit = false
+				} 
 			}
 
 			if isDelete {
-				if hasSpecificPermission(userData.Permissions, "incidentReports", "deleteOwnSub24hr") {
-					duration := now.Sub(incidentData.CreatedAt)
-					if duration.Hours() > 2 {
-						isDelete = false
-					}
-				} else if hasSpecificPermission(userData.Permissions, "incidentReports", "deleteOwnSub24hr") {
-					duration := now.Sub(incidentData.CreatedAt)
-					if duration.Hours() > 24 {
-						isDelete = false
-					}
-				}
+				if hasSpecificPermission(userData.Permissions, "incidentReports", "deleteOwnTsp24hr") && duration.Hours() > 24 {
+					isDelete = false
+				} else if hasSpecificPermission(userData.Permissions, "incidentReports", "deleteOwnSub24hr") && duration.Hours() > 24 && incidentData.UserId == middlewareData.Id {
+					isDelete = false
+				} 
 			}
 		}
 

@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"os"
+	"strconv"
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/store"
 	"tbvAssistant/entity"
@@ -152,6 +153,8 @@ func EditStore(c *fiber.Ctx) error {
 			encryptedPassword = string(hashedPassword)
 		}
 
+		fmt.Println(data.NewMasterAgent.Email)
+
 		registrationRequestStatus := "accepted"
 		newMasterAgent := entity.VeryUserEntity{
 			Id:            primitive.NewObjectID(),
@@ -168,7 +171,8 @@ func EditStore(c *fiber.Ctx) error {
 				},
 			},
 			Login: entity.Login{
-				Email: data.NewMasterAgent.Email,
+				Email:    data.NewMasterAgent.Email,
+				Password: "",
 			},
 			MasterAgent: &entity.MasterAgentRoleEntity{
 				FirstName: data.NewMasterAgent.FirstName,
@@ -191,9 +195,7 @@ func EditStore(c *fiber.Ctx) error {
 		}
 
 		if data.IsSendLoginCreds != nil && *data.IsSendLoginCreds {
-			newMasterAgent.Login = entity.Login{
-				Password: encryptedPassword,
-			}
+			newMasterAgent.Login.Password = encryptedPassword
 			// sendErr := utils.SendInvitationUrlEmail(data.NewMasterAgent.Email, randomPassword
 			// if sendErr != nil {
 			// 	return c.Status(500).JSON(store.AddStoreResDto{
@@ -201,7 +203,11 @@ func EditStore(c *fiber.Ctx) error {
 			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
 			// 	})
 			// }
-			_, sendErr := utils.SendEmail(data.NewMasterAgent.Email, randomPassword)
+			email := ""
+			if data.NewMasterAgent != nil {
+				email = data.NewMasterAgent.Email
+			}
+			_, sendErr := utils.SendEmailLoginCreds(email, randomPassword)
 			if sendErr != nil {
 				return c.Status(500).JSON(store.AddStoreResDto{
 					Status:  false,
@@ -382,9 +388,13 @@ func EditStore(c *fiber.Ctx) error {
 		dealerLastName = data.NewDealer.LastName
 
 		if data.IssSendRegistrationLink != nil && *data.IssSendRegistrationLink {
+			tspIDBytes := []byte(strconv.FormatInt(data.TspId, 10))
 			encodedEmail := base64.StdEncoding.EncodeToString([]byte(data.NewDealer.Email))
 			encodedRole := base64.StdEncoding.EncodeToString([]byte("dealer"))
-			emailLink := fmt.Sprintf("%s?email=%s&role=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole)
+			encodedMainStore := base64.StdEncoding.EncodeToString(tspIDBytes)
+			expirationTimestamp := time.Now().Add(7 * 24 * time.Hour).Unix()
+			encodedExpiration := base64.StdEncoding.EncodeToString([]byte(strconv.FormatInt(expirationTimestamp, 10)))
+			emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration)
 			fmt.Println(emailLink)
 			// sendErr := utils.SendInvitationUrlEmail(data.Email, emailLink)
 			// if sendErr != nil {

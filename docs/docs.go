@@ -4093,6 +4093,9 @@ const docTemplate = `{
                 "image": {
                     "type": "string"
                 },
+                "isAddSaleEntry": {
+                    "type": "boolean"
+                },
                 "landline": {
                     "type": "string"
                 },
@@ -5261,16 +5264,28 @@ const docTemplate = `{
                 "districtId": {
                     "type": "string"
                 },
-                "districtManagers": {
+                "name": {
+                    "type": "string"
+                },
+                "newDistrictManagers": {
                     "type": "array",
                     "items": {
                         "type": "string"
                     }
                 },
-                "name": {
-                    "type": "string"
+                "newStoreIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
-                "storeIds": {
+                "oldDistrictManagers": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "oldStoreIds": {
                     "type": "array",
                     "items": {
                         "type": "string"
@@ -7584,6 +7599,9 @@ const docTemplate = `{
         "store.DealersRes": {
             "type": "object",
             "properties": {
+                "email": {
+                    "type": "string"
+                },
                 "firstName": {
                     "type": "string"
                 },
