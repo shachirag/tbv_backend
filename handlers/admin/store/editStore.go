@@ -196,24 +196,25 @@ func EditStore(c *fiber.Ctx) error {
 
 		if data.IsSendLoginCreds != nil && *data.IsSendLoginCreds {
 			newMasterAgent.Login.Password = encryptedPassword
-			// sendErr := utils.SendInvitationUrlEmail(data.NewMasterAgent.Email, randomPassword
-			// if sendErr != nil {
-			// 	return c.Status(500).JSON(store.AddStoreResDto{
-			// 		Status:  false,
-			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
-			// 	})
-			// }
 			email := ""
 			if data.NewMasterAgent != nil {
 				email = data.NewMasterAgent.Email
 			}
-			_, sendErr := utils.SendEmailLoginCreds(email, randomPassword)
+			sendErr := utils.SendUserPasswordEmail(email, "User", randomPassword)
 			if sendErr != nil {
 				return c.Status(500).JSON(store.AddStoreResDto{
 					Status:  false,
 					Message: "Internal server error, while sending email: " + sendErr.Error(),
 				})
 			}
+	
+			// _, sendErr := utils.SendEmailLoginCreds(email, randomPassword)
+			// if sendErr != nil {
+			// 	return c.Status(500).JSON(store.AddStoreResDto{
+			// 		Status:  false,
+			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+			// 	})
+			// }
 		}
 
 		res, err := userColl.InsertOne(ctx, newMasterAgent)
@@ -388,28 +389,34 @@ func EditStore(c *fiber.Ctx) error {
 		dealerLastName = data.NewDealer.LastName
 
 		if data.IssSendRegistrationLink != nil && *data.IssSendRegistrationLink {
+			email := ""
+			if data.NewDealer != nil {
+				email = data.NewDealer.Email
+			}
 			tspIDBytes := []byte(strconv.FormatInt(data.TspId, 10))
-			encodedEmail := base64.StdEncoding.EncodeToString([]byte(data.NewDealer.Email))
+			encodedEmail := base64.StdEncoding.EncodeToString([]byte(email))
 			encodedRole := base64.StdEncoding.EncodeToString([]byte("dealer"))
 			encodedMainStore := base64.StdEncoding.EncodeToString(tspIDBytes)
 			expirationTimestamp := time.Now().Add(7 * 24 * time.Hour).Unix()
 			encodedExpiration := base64.StdEncoding.EncodeToString([]byte(strconv.FormatInt(expirationTimestamp, 10)))
 			emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration)
-			fmt.Println(emailLink)
-			// sendErr := utils.SendInvitationUrlEmail(data.Email, emailLink)
-			// if sendErr != nil {
-			// 	return c.Status(500).JSON(customerAuth.CustomerResponseDto{
-			// 		Status:  false,
-			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
-			// 	})
-			// }
-			_, sendErr := utils.SendEmail(data.NewDealer.Email, emailLink)
+			// fmt.Println(emailLink)
+	
+			sendErr := utils.SendInvitationUrlEmail(email, emailLink)
 			if sendErr != nil {
 				return c.Status(500).JSON(store.AddStoreResDto{
 					Status:  false,
 					Message: "Internal server error, while sending email: " + sendErr.Error(),
 				})
 			}
+
+			// _, sendErr := utils.SendEmail(email, emailLink)
+			// if sendErr != nil {
+			// 	return c.Status(500).JSON(store.AddStoreResDto{
+			// 		Status:  false,
+			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+			// 	})
+			// }
 		}
 	}
 

@@ -275,21 +275,21 @@ func SendEmailLink(c *fiber.Ctx) error {
 		})
 	}
 
-	// sendErr := utils.SendInvitationUrlEmail(data.Email, emailLink)
-	// if sendErr != nil {
-	// 	return c.Status(500).JSON(customerAuth.CustomerResponseDto{
-	// 		Status:  false,
-	// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
-	// 	})
-	// }
-
-	_, sendErr := utils.SendEmail(data.Email, emailLink)
+	sendErr := utils.SendInvitationUrlEmail(data.Email, emailLink)
 	if sendErr != nil {
-		return c.Status(500).JSON(dealer.SendEmailDealerResDto{
+		return c.Status(500).JSON(dealer.AcceptRejectInvitationResDto{
 			Status:  false,
 			Message: "Internal server error, while sending email: " + sendErr.Error(),
 		})
 	}
+
+	// _, sendErr := utils.SendEmail(data.Email, emailLink)
+	// if sendErr != nil {
+	// 	return c.Status(500).JSON(dealer.SendEmailDealerResDto{
+	// 		Status:  false,
+	// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+	// 	})
+	// }
 
 	return c.Status(200).JSON(dealer.SendEmailDealerResDto{
 		Status:  true,

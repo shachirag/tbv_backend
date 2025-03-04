@@ -98,7 +98,7 @@ func getInvitationEmailData() string {
             create a new password.
           </p>
           <p>
-            If you didn't request this, please ignore this email. The link will expire in 20 minutes.
+            If you didn't request this, please ignore this email. The link will expire in 7 days.
           </p>
 
           <p>

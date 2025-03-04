@@ -44,18 +44,33 @@ func AddStore(c *fiber.Ctx) error {
 		})
 	}
 
-	filter := bson.M{"tspId": data.TspId, "isDeleted": false}
-	exists, err := storeColl.CountDocuments(ctx, filter)
+	existingFilter := bson.M{"tspId": data.TspId, "storeEmail": data.Email, "isDeleted": false}
+	tspExists, err := storeColl.CountDocuments(ctx, existingFilter)
 	if err != nil {
 		return c.Status(500).JSON(store.AddStoreResDto{
 			Status:  false,
 			Message: err.Error(),
 		})
 	}
-	if exists > 0 {
+	if tspExists > 0 {
 		return c.Status(400).JSON(store.AddStoreResDto{
 			Status:  false,
 			Message: "Store with this tspId already exists.",
+		})
+	}
+
+	storeEmailFilter := bson.M{"storeEmail": data.Email, "isDeleted": false}
+	storeEmailExists, err := storeColl.CountDocuments(ctx, storeEmailFilter)
+	if err != nil {
+		return c.Status(500).JSON(store.AddStoreResDto{
+			Status:  false,
+			Message: err.Error(),
+		})
+	}
+	if storeEmailExists > 0 {
+		return c.Status(400).JSON(store.AddStoreResDto{
+			Status:  false,
+			Message: "Store with this store email already exists.",
 		})
 	}
 
@@ -252,21 +267,21 @@ func AddStore(c *fiber.Ctx) error {
 			expirationTimestamp := time.Now().Add(7 * 24 * time.Hour).Unix()
 			encodedExpiration := base64.StdEncoding.EncodeToString([]byte(strconv.FormatInt(expirationTimestamp, 10)))
 			emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration)
-			fmt.Println(emailLink)
-			// sendErr := utils.SendInvitationUrlEmail(data.Email, emailLink)
-			// if sendErr != nil {
-			// 	return c.Status(500).JSON(customerAuth.CustomerResponseDto{
-			// 		Status:  false,
-			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
-			// 	})
-			// }
-			_, sendErr := utils.SendEmail(data.NewDealer.Email, emailLink)
+
+			sendErr := utils.SendInvitationUrlEmail(email, emailLink)
 			if sendErr != nil {
 				return c.Status(500).JSON(store.AddStoreResDto{
 					Status:  false,
 					Message: "Internal server error, while sending email: " + sendErr.Error(),
 				})
 			}
+			// _, sendErr := utils.SendEmail(email, emailLink)
+			// if sendErr != nil {
+			// 	return c.Status(500).JSON(store.AddStoreResDto{
+			// 		Status:  false,
+			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+			// 	})
+			// }
 		}
 	}
 
@@ -384,24 +399,25 @@ func AddStore(c *fiber.Ctx) error {
 
 		if data.IsSendLoginCreds != nil && *data.IsSendLoginCreds {
 			newMasterAgent.Login.Password = encryptedPassword
-			// sendErr := utils.SendInvitationUrlEmail(data.NewMasterAgent.Email, randomPassword
-			// if sendErr != nil {
-			// 	return c.Status(500).JSON(store.AddStoreResDto{
-			// 		Status:  false,
-			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
-			// 	})
-			// }
 			email := ""
 			if data.NewMasterAgent != nil {
 				email = data.NewMasterAgent.Email
 			}
-			_, sendErr := utils.SendEmailLoginCreds(email, randomPassword)
+			sendErr := utils.SendUserPasswordEmail(email, "User", randomPassword)
 			if sendErr != nil {
 				return c.Status(500).JSON(store.AddStoreResDto{
 					Status:  false,
 					Message: "Internal server error, while sending email: " + sendErr.Error(),
 				})
 			}
+
+			// _, sendErr := utils.SendEmailLoginCreds(email, randomPassword)
+			// if sendErr != nil {
+			// 	return c.Status(500).JSON(store.AddStoreResDto{
+			// 		Status:  false,
+			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+			// 	})
+			// }
 		}
 
 		result, err := userColl.InsertOne(ctx, newMasterAgent)
