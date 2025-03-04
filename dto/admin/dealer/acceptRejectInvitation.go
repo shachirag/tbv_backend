@@ -8,7 +8,7 @@ type AcceptRejectInvitationReqDto struct {
 	Status      string                `json:"status" bson:"status"`
 	StoreIds    *[]primitive.ObjectID `json:"storeIds" bson:"storeIds"`
 	DistrictIds *[]primitive.ObjectID `json:"districtIds" bson:"districtIds"`
-	Perimssions *[]Permissions        `json:"permissions" bson:"permissions"`
+	Perimssions *[]PermissionsData    `json:"permissions" bson:"permissions"`
 }
 
 type AcceptRejectInvitationResDto struct {

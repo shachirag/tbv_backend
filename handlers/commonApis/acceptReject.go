@@ -173,7 +173,7 @@ func updateUserData(ctx context.Context, id primitive.ObjectID, data dealer.Acce
 		update["$set"].(bson.M)["status.registration.registrationRequestStatus"] = data.Status
 		update["$set"].(bson.M)["status.registration.registrationAcceptedBy.id"] = middlewareData.Id
 		update["$set"].(bson.M)["status.registration.registrationAcceptedBy.role"] = middlewareData.Role
-		update["$set"].(bson.M)["permissions"] = mapPermissions(data.Perimssions)
+		update["$set"].(bson.M)["permissions"] = mapPermissionsAcceptReject(data.Perimssions)
 	} else if data.Status == "rejected" {
 		update["$set"].(bson.M)["status.registration.registrationRequestStatus"] = data.Status
 	} else {
@@ -204,4 +204,42 @@ func updateUserData(ctx context.Context, id primitive.ObjectID, data dealer.Acce
 	}
 
 	return nil
+}
+
+func mapPermissionsAcceptReject(entityPermissions *[]dealer.PermissionsData) *[]entity.PermissionsData {
+	if entityPermissions == nil {
+		return nil
+	}
+
+	result := make([]entity.PermissionsData, 0, len(*entityPermissions))
+
+	for _, permission := range *entityPermissions {
+		var mappedPermissions []entity.PermissionsEntityPart
+
+		for _, permEntity := range permission.Permissions {
+			var subPermissions []entity.SubPermissions
+			if permEntity.SubPermissions != nil {
+				for _, subPerm := range *permEntity.SubPermissions {
+					subPermissions = append(subPermissions, entity.SubPermissions{
+						Title: subPerm.Title,
+						Tag:   subPerm.Tag,
+					})
+				}
+			}
+
+			mappedPermissions = append(mappedPermissions, entity.PermissionsEntityPart{
+				Title:          permEntity.Title,
+				Tag:            permEntity.Tag,
+				SubPermissions: &subPermissions,
+			})
+		}
+
+		result = append(result, entity.PermissionsData{
+			ToolName:    permission.ToolName,
+			Tool:        permission.Tool,
+			Permissions: mappedPermissions,
+		})
+	}
+
+	return &result
 }

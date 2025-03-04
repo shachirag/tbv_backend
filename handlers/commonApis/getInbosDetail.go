@@ -1,6 +1,7 @@
 package commonApis
 
 import (
+	"fmt"
 	"tbvAssistant/database"
 	inbox "tbvAssistant/dto/admin/inbox"
 	"tbvAssistant/entity"
@@ -498,6 +499,9 @@ func mapPermissionsInboxDetail(entityPermissions *[]entity.PermissionsData) *[]i
 }
 
 func fetchDistrictsByStores(storeIds []primitive.ObjectID) ([]inbox.Districts, []primitive.ObjectID, error) {
+	if len(storeIds) == 0 {
+		return nil, nil, fmt.Errorf("storeIds array is empty")
+	}
 	var districtDetails []inbox.Districts
 	var standaloneStores []primitive.ObjectID
 	collection := database.GetCollection("district")

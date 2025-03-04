@@ -15,7 +15,13 @@ type SendEmailUserReqDto struct {
 	Role          string                `json:"role" bson:"role"`
 	StoreIds      *[]primitive.ObjectID `json:"storeIds" bson:"storeIds"`
 	DistrictId    *[]primitive.ObjectID `json:"districtId" bson:"districtId"`
-	Perimssions   *[]Permissions        `json:"permissions" bson:"permissions"`
+	Perimssions   *[]Permissions    `json:"permissions" bson:"permissions"`
+}
+
+type PermissionsData struct {
+	ToolName    string                  `json:"toolName" bson:"toolName"`
+	Tool        string                  `json:"tool" bson:"tool"`
+	Permissions []PermissionsEntityPart `json:"permissions" bson:"permissions"`
 }
 
 type Permissions struct {
