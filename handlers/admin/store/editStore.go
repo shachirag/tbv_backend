@@ -70,6 +70,20 @@ func EditStore(c *fiber.Ctx) error {
 				Message: "Failed to get masterAgent data: " + err.Error(),
 			})
 		}
+
+		update := bson.M{
+			"$push": bson.M{
+				"masterAgent.stores": storeId,
+			},
+		}
+
+		_, err = userColl.UpdateOne(ctx, bson.M{"_id": data.MasterAgentId}, update)
+		if err != nil {
+			return c.Status(500).JSON(store.EditStoreResDto{
+				Status:  false,
+				Message: "Failed to update masterAgent data: " + err.Error(),
+			})
+		}
 		if masterAgentData.MasterAgent != nil {
 			masterAgentFirstName = masterAgentData.MasterAgent.FirstName
 			masterAgentLastName = masterAgentData.MasterAgent.LastName
@@ -87,6 +101,20 @@ func EditStore(c *fiber.Ctx) error {
 			return c.Status(500).JSON(store.EditStoreResDto{
 				Status:  false,
 				Message: "Failed to get dealer data: " + err.Error(),
+			})
+		}
+
+		update := bson.M{
+			"$push": bson.M{
+				"dealer.stores": storeId,
+			},
+		}
+
+		_, err = userColl.UpdateOne(ctx, bson.M{"_id": data.DealerId}, update)
+		if err != nil {
+			return c.Status(500).JSON(store.EditStoreResDto{
+				Status:  false,
+				Message: "Failed to update dealer data: " + err.Error(),
 			})
 		}
 		if dealerData.Dealer != nil {
