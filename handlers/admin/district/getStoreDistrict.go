@@ -19,16 +19,18 @@ import (
 // @Success 200 {object} district.DistrictListingResDto
 // @Router /admin/stores/get-store-districts [get]
 func FetchStoreDistricts(c *fiber.Ctx) error {
+
 	districtColl := database.GetCollection("district")
 	storeColl := database.GetCollection("store")
 	userColl := database.GetCollection("user")
+
 	storeId := c.Query("storeId", "")
 
 	storeObjID, err := primitive.ObjectIDFromHex(storeId)
 	if err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(district.DistrictListingResDto{
 			Status:  false,
-			Message: "Invalid ID format",
+			Message: "Invalid store ID format",
 		})
 	}
 
@@ -50,8 +52,10 @@ func FetchStoreDistricts(c *fiber.Ctx) error {
 	}
 
 	var allStoreIds []primitive.ObjectID
+	var allDistrictIds []primitive.ObjectID
 	storeSet := make(map[primitive.ObjectID]struct{})
 	for _, dist := range districts {
+		allDistrictIds = append(allDistrictIds, dist.Id)
 		for _, storeID := range dist.Stores {
 			if _, exists := storeSet[storeID]; !exists {
 				allStoreIds = append(allStoreIds, storeID)
@@ -98,9 +102,9 @@ func FetchStoreDistricts(c *fiber.Ctx) error {
 		}
 	}
 
-	var districtManagersMap = make(map[primitive.ObjectID][]district.DistrictManagers)
-	if len(allStoreIds) > 0 {
-		userCursor, err := userColl.Find(ctx, bson.M{"districtManager.stores": bson.M{"$in": allStoreIds}})
+	districtManagersMap := make(map[primitive.ObjectID][]district.DistrictManagers)
+	if len(allDistrictIds) > 0 {
+		userCursor, err := userColl.Find(ctx, bson.M{"districtManager.districts": bson.M{"$in": allDistrictIds}})
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(district.DistrictListingResDto{
 				Status:  false,
@@ -119,8 +123,8 @@ func FetchStoreDistricts(c *fiber.Ctx) error {
 
 		for _, user := range users {
 			if user.DistrictManager != nil {
-				for _, storeID := range user.DistrictManager.Stores {
-					districtManagersMap[storeID] = append(districtManagersMap[storeID], district.DistrictManagers{
+				for _, districtID := range user.DistrictManager.Districts {
+					districtManagersMap[districtID] = append(districtManagersMap[districtID], district.DistrictManagers{
 						Id:   user.Id,
 						Name: user.DistrictManager.FirstName + " " + user.DistrictManager.LastName,
 					})
@@ -138,15 +142,9 @@ func FetchStoreDistricts(c *fiber.Ctx) error {
 			}
 		}
 
-		var districtManagers []district.DistrictManagers
-		for _, storeID := range dist.Stores {
-			if managers, exists := districtManagersMap[storeID]; exists {
-				districtManagers = append(districtManagers, managers...)
-			}
-		}
+		districtManagers := districtManagersMap[dist.Id]
 
-		dealerFirstName := ""
-		dealerLastName := ""
+		dealerFirstName, dealerLastName := "", ""
 		if dealerData.Dealer != nil {
 			dealerFirstName = dealerData.Dealer.FirstName
 			dealerLastName = dealerData.Dealer.LastName

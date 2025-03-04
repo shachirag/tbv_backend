@@ -1,7 +1,6 @@
 package district
 
 import (
-	"context"
 	"tbvAssistant/database"
 	district "tbvAssistant/dto/admin/district"
 	"tbvAssistant/entity"
@@ -20,12 +19,10 @@ import (
 // @Success 200 {object} district.DistrictListingResDto
 // @Router /customerAdmin/districts/get-all-districts [get]
 func FetchDistricts(c *fiber.Ctx) error {
-	ctx := context.Background()
 	districtColl := database.GetCollection("district")
 	storeColl := database.GetCollection("store")
 	userColl := database.GetCollection("user")
 
-	// Get dealerId from query params
 	dealerId := c.Query("dealerId", "")
 	dealerObjID, err := primitive.ObjectIDFromHex(dealerId)
 	if err != nil {
@@ -35,7 +32,6 @@ func FetchDistricts(c *fiber.Ctx) error {
 		})
 	}
 
-	// Fetch dealer details
 	var dealerData entity.VeryUserEntity
 	err = userColl.FindOne(ctx, bson.M{"_id": dealerObjID}).Decode(&dealerData)
 	if err != nil {
@@ -45,7 +41,6 @@ func FetchDistricts(c *fiber.Ctx) error {
 		})
 	}
 
-	// Fetch all districts for the dealer
 	var districts []entity.DistrictEntity
 	cursor, err := districtColl.Find(ctx, bson.M{"isDeleted": false, "dealerId": dealerObjID})
 	if err != nil {
@@ -63,15 +58,15 @@ func FetchDistricts(c *fiber.Ctx) error {
 		})
 	}
 
-	// Extract all store IDs from districts
 	var storeIDs []primitive.ObjectID
+	districtIDs := make([]primitive.ObjectID, len(districts))
 	districtMap := make(map[primitive.ObjectID]entity.DistrictEntity)
-	for _, dist := range districts {
+	for i, dist := range districts {
 		storeIDs = append(storeIDs, dist.Stores...)
+		districtIDs[i] = dist.Id
 		districtMap[dist.Id] = dist
 	}
 
-	// Fetch all stores in one query
 	storeMap := make(map[primitive.ObjectID]district.Stores)
 	var storeEntities []entity.StoreEntity
 	storeCursor, err := storeColl.Find(ctx, bson.M{"_id": bson.M{"$in": storeIDs}})
@@ -87,16 +82,15 @@ func FetchDistricts(c *fiber.Ctx) error {
 		storeCursor.Close(ctx)
 	}
 
-	// Fetch all district managers in one query
-	var districtManagersMap = make(map[primitive.ObjectID][]district.DistrictManagers)
-	userCursor, err := userColl.Find(ctx, bson.M{"districtManager.stores": bson.M{"$in": storeIDs}})
+	districtManagersMap := make(map[primitive.ObjectID][]district.DistrictManagers)
+	userCursor, err := userColl.Find(ctx, bson.M{"districtManager.districts": bson.M{"$in": districtIDs}})
 	if err == nil {
 		var users []entity.VeryUserEntity
 		if err = userCursor.All(ctx, &users); err == nil {
 			for _, user := range users {
 				if user.DistrictManager != nil {
-					for _, storeID := range user.DistrictManager.Stores {
-						districtManagersMap[storeID] = append(districtManagersMap[storeID], district.DistrictManagers{
+					for _, districtID := range user.DistrictManager.Districts {
+						districtManagersMap[districtID] = append(districtManagersMap[districtID], district.DistrictManagers{
 							Id:   user.Id,
 							Name: user.DistrictManager.FirstName + " " + user.DistrictManager.LastName,
 						})
@@ -107,22 +101,17 @@ func FetchDistricts(c *fiber.Ctx) error {
 		userCursor.Close(ctx)
 	}
 
-	// Prepare response
 	var districtResList []district.DistrictListingRes
 	for _, dist := range districts {
 		var stores []district.Stores
-		var districtManagers []district.DistrictManagers
-
 		for _, storeID := range dist.Stores {
 			if store, found := storeMap[storeID]; found {
 				stores = append(stores, store)
 			}
-			if managers, found := districtManagersMap[storeID]; found {
-				districtManagers = append(districtManagers, managers...)
-			}
 		}
 
-		// Prepare dealer name
+		districtManagers := districtManagersMap[dist.Id]
+
 		dealerFirstName, dealerLastName := "", ""
 		if dealerData.Dealer != nil {
 			dealerFirstName = dealerData.Dealer.FirstName
@@ -141,7 +130,6 @@ func FetchDistricts(c *fiber.Ctx) error {
 		})
 	}
 
-	// Return final response
 	return c.Status(fiber.StatusOK).JSON(district.DistrictListingResDto{
 		Status:             true,
 		Message:            "Districts fetched successfully",
