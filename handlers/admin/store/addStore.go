@@ -240,8 +240,8 @@ func AddStore(c *fiber.Ctx) error {
 		dealerLastName = data.NewDealer.LastName
 		if data.IssSendRegistrationLink != nil && *data.IssSendRegistrationLink {
 			email := ""
-			if data.NewMasterAgent != nil {
-				email = data.NewMasterAgent.Email
+			if data.NewDealer != nil {
+				email = data.NewDealer.Email
 			}
 
 			tspIDBytes := []byte(strconv.FormatInt(data.TspId, 10))
