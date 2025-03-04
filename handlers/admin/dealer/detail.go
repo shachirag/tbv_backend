@@ -141,7 +141,7 @@ func fetchStoresByIds(dealerId primitive.ObjectID, dealerStoreIds []primitive.Ob
 	masterAgents := make(map[primitive.ObjectID]dealer.MasterAgent)
 	if len(masterAgentIDs) > 0 {
 		var masterAgentEntities []entity.VeryUserEntity
-		cursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": masterAgentIDs}, "isDeleted": false})
+		cursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": masterAgentIDs}})
 		if err != nil {
 			return nil, err
 		}
@@ -169,7 +169,16 @@ func fetchStoresByIds(dealerId primitive.ObjectID, dealerStoreIds []primitive.Ob
 
 	var dealerStores []dealer.Stores
 	for _, store := range stores {
-		masterAgentData := masterAgents[store.MasterAgent.Id]
+		masterAgentData, exists := masterAgents[store.MasterAgent.Id]
+		if !exists {
+			// If master agent data is not found, return default empty values
+			masterAgentData = dealer.MasterAgent{
+				Id:           primitive.NilObjectID,
+				FirstName:    "",
+				LastName:     "",
+				IsRegistered: false,
+			}
+		}
 
 		dealerStores = append(dealerStores, dealer.Stores{
 			Id:           store.Id,
