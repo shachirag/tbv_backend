@@ -8,6 +8,7 @@ import (
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/dealer"
 	"tbvAssistant/entity"
+	"tbvAssistant/utils"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -79,13 +80,13 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 	// 	})
 	// }
 
-	// _, sendErr := utils.SendEmail(email, emailLink)
-	// if sendErr != nil {
-	// 	return c.Status(500).JSON(dealer.SendEmailDealerResDto{
-	// 		Status:  false,
-	// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
-	// 	})
-	// }
+	_, sendErr := utils.SendEmail(email, emailLink)
+	if sendErr != nil {
+		return c.Status(500).JSON(dealer.SendEmailDealerResDto{
+			Status:  false,
+			Message: "Internal server error, while sending email: " + sendErr.Error(),
+		})
+	}
 
 	return c.Status(200).JSON(dealer.SendEmailDealerResDto{
 		Status:  true,

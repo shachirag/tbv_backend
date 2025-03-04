@@ -252,7 +252,7 @@ func SendEmailLink(c *fiber.Ctx) error {
 			"status.isDeleted": false,
 			"status.isBlocked": false,
 		}
-		var existingUser interface{}
+		var existingUser any
 		err = database.GetCollection("user").FindOne(sessCtx, filter).Decode(&existingUser)
 		if err != nil {
 			if err == mongo.ErrNoDocuments {

@@ -289,13 +289,13 @@ func AddStore(c *fiber.Ctx) error {
 			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
 			// 	})
 			// }
-			// _, sendErr := utils.SendEmail(email, emailLink)
-			// if sendErr != nil {
-			// 	return c.Status(500).JSON(store.AddStoreResDto{
-			// 		Status:  false,
-			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
-			// 	})
-			// }
+			_, sendErr := utils.SendEmail(email, emailLink)
+			if sendErr != nil {
+				return c.Status(500).JSON(store.AddStoreResDto{
+					Status:  false,
+					Message: "Internal server error, while sending email: " + sendErr.Error(),
+				})
+			}
 		}
 	}
 
