@@ -199,19 +199,33 @@ func FetchCustomerById(c *fiber.Ctx) error {
 				Message: "Failed to fetch store details: " + err.Error(),
 			})
 		}
+
+		var masterAgentReps []customerAuth.MasterAgentRep
+		if userDate.MasterAgentRep != nil {
+			for _, masterAgentRep := range *userDate.MasterAgentRep {
+				masterAgentReps = append(masterAgentReps, customerAuth.MasterAgentRep{
+					Id:          masterAgentRep.Id,
+					RepName:     masterAgentRep.RepName,
+					RepMobile:   masterAgentRep.RepMobile,
+					RepPosition: masterAgentRep.RepPosition,
+				})
+
+			}
+		}
 		customerRes = customerAuth.CustomerResDto{
-			Id:            userDate.Id,
-			Role:          userDate.Role,
-			Listing:       &listings,
-			Domain:        &userDate.MasterAgent.Domain,
-			RoleShortName: userDate.RoleShortName,
-			FirstName:     userDate.MasterAgent.FirstName,
-			LastName:      userDate.MasterAgent.LastName,
-			Email:         userDate.Login.Email,
-			Landline:      &userDate.MasterAgent.Landline,
-			Status:        userDate.Status.Registration.RegistrationRequestStatus,
-			Image:         userDate.MasterAgent.Image,
-			Stores:        &storeDetails,
+			Id:             userDate.Id,
+			Role:           userDate.Role,
+			Listing:        &listings,
+			Domain:         &userDate.MasterAgent.Domain,
+			RoleShortName:  userDate.RoleShortName,
+			FirstName:      userDate.MasterAgent.FirstName,
+			LastName:       userDate.MasterAgent.LastName,
+			Email:          userDate.Login.Email,
+			Landline:       &userDate.MasterAgent.Landline,
+			Status:         userDate.Status.Registration.RegistrationRequestStatus,
+			Image:          userDate.MasterAgent.Image,
+			Stores:         &storeDetails,
+			MasterAgentRep: &masterAgentReps,
 			MobileNumber: customerAuth.MobileNumber{
 				DialCode: userDate.MasterAgent.MobileNumber.DialCode,
 				Number:   userDate.MasterAgent.MobileNumber.Number,

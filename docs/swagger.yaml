@@ -278,6 +278,10 @@ definitions:
         items:
           $ref: '#/definitions/customerAuth.Listing'
         type: array
+      masterAgentRep:
+        items:
+          $ref: '#/definitions/customerAuth.MasterAgentRep'
+        type: array
       mobileNumber:
         $ref: '#/definitions/customerAuth.MobileNumber'
       permissions:
@@ -367,6 +371,17 @@ definitions:
       isRegistered:
         type: boolean
       lastName:
+        type: string
+    type: object
+  customerAuth.MasterAgentRep:
+    properties:
+      id:
+        type: string
+      repMobile:
+        type: string
+      repName:
+        type: string
+      repPosition:
         type: string
     type: object
   customerAuth.MobileNumber:

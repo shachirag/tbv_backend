@@ -29,9 +29,17 @@ type CustomerResDto struct {
 	PinNumber      *string            `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
 	Landline       *string            `json:"landline,omitempty" bson:"landline,omitempty"`
 	StoreAddress   *StoreAddress      `json:"address,omitempty" bson:"address,omitempty"`
+	MasterAgentRep *[]MasterAgentRep  `json:"masterAgentRep,omitempty" bson:"masterAgentRep,omitempty"`
 	Listing        *[]Listing         `json:"listing" bson:"listing"`
 	Stores         *[]Stores          `json:"stores,omitempty" bson:"stores,omitempty"`
 	Permissions    *[]Permissions     `json:"permissions,omitempty" bson:"permissions,omitempty"`
+}
+
+type MasterAgentRep struct {
+	Id          primitive.ObjectID `json:"id" bson:"id"`
+	RepName     string             `json:"repName" bson:"repName"`
+	RepMobile   string             `json:"repMobile" bson:"repMobile"`
+	RepPosition string             `json:"repPosition" bson:"repPositions"`
 }
 
 type Stores struct {

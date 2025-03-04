@@ -4147,6 +4147,12 @@ const docTemplate = `{
                         "$ref": "#/definitions/customerAuth.Listing"
                     }
                 },
+                "masterAgentRep": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/customerAuth.MasterAgentRep"
+                    }
+                },
                 "mobileNumber": {
                     "$ref": "#/definitions/customerAuth.MobileNumber"
                 },
@@ -4284,6 +4290,23 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "lastName": {
+                    "type": "string"
+                }
+            }
+        },
+        "customerAuth.MasterAgentRep": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "repMobile": {
+                    "type": "string"
+                },
+                "repName": {
+                    "type": "string"
+                },
+                "repPosition": {
                     "type": "string"
                 }
             }
