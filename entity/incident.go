@@ -13,6 +13,7 @@ type IncidentEntity struct {
 	Brand            string             `json:"brand" bson:"brand"`
 	Number           string             `json:"number" bson:"number"`
 	Type             string             `json:"type" bson:"type"`
+	IsDeleted        bool               `json:"isDeleted" bson:"isDeleted"`
 	Esn              string             `json:"esn" bson:"esn"`
 	StoreId          primitive.ObjectID `json:"storeId" bson:"storeId"`
 	Sim              string             `json:"sim" bson:"sim"`

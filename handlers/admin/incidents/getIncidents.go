@@ -75,7 +75,7 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 	incidentColl := database.GetCollection("incident")
 	userColl := database.GetCollection("user")
 
-	filter := bson.M{}
+	filter := bson.M{"isDeleted": false}
 	if search != "" {
 		filter["shortDescription"] = bson.M{"$regex": search, "$options": "i"}
 	}

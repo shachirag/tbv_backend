@@ -91,6 +91,7 @@ func AddIncident(c *fiber.Ctx) error {
 		Type:             data.Type,
 		Esn:              data.Esn,
 		Sim:              data.Sim,
+		IsDeleted:        false,
 		IncidentId:       incidentId,
 		ShortDescription: data.ShortDescription,
 		LongDescription:  data.LongDescription,

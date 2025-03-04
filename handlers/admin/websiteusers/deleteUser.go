@@ -85,7 +85,7 @@ func DeleteUser(c *fiber.Ctx) error {
 			return nil, errors.New("failed to delete user")
 		}
 
-		incidentFilter := bson.M{"userId": userObjId}
+		incidentFilter := bson.M{"userId": userObjId, "isDeleted": false}
 		_, err = database.GetCollection("incident").DeleteMany(ctx, incidentFilter)
 		if err != nil {
 			return nil, errors.New("failed to delete incidents")

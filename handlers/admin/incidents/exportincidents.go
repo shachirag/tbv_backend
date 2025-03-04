@@ -1,4 +1,3 @@
-
 package incidentsHandlers
 
 import (
@@ -30,7 +29,7 @@ func ExportIncidents(c *fiber.Ctx) error {
 	incidentColl := database.GetCollection("incident")
 
 	var incidents []entity.IncidentEntity
-	cursor, err := incidentColl.Find(ctx, bson.M{})
+	cursor, err := incidentColl.Find(ctx, bson.M{"isDeleted": false})
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(incident.ExportIncidentResDto{
 			Status:  false,
@@ -140,7 +139,7 @@ func createExcelFile(incidents []entity.IncidentEntity) (*bytes.Buffer, error) {
 
 	for i, width := range maxWidths {
 		if width > 255 {
-			width = 255 
+			width = 255
 		}
 		err := f.SetColWidth(sheetName, columnNumberToName(i+1), columnNumberToName(i+1), float64(width))
 		if err != nil {

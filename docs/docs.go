@@ -1893,6 +1893,45 @@ const docTemplate = `{
                 }
             }
         },
+        "/customer/incidents/delete-incident": {
+            "delete": {
+                "description": "DeleteIncident",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "customer"
+                ],
+                "summary": "DeleteIncident",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "incidentId",
+                        "name": "incidentId",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/incident.DeleteIncidentResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/customer/incidents/get-brands-types": {
             "get": {
                 "description": "Fetch brands and types",
@@ -5686,6 +5725,17 @@ const docTemplate = `{
                 }
             }
         },
+        "incident.DeleteIncidentResDto": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
         "incident.ExportIncidentResDto": {
             "type": "object",
             "properties": {
@@ -6726,6 +6776,15 @@ const docTemplate = `{
                 },
                 "imei": {
                     "type": "string"
+                },
+                "isDelete": {
+                    "type": "boolean"
+                },
+                "isEdit": {
+                    "type": "boolean"
+                },
+                "isView": {
+                    "type": "boolean"
                 },
                 "lineNumber": {
                     "type": "integer"

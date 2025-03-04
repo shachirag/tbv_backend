@@ -58,7 +58,7 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 
 	incidentColl := database.GetCollection("incident")
 
-	filter := bson.M{}
+	filter := bson.M{"isDeleted": false}
 
 	if incidentType == "myself" {
 		filter["userId"] = middlewareData.Id
@@ -303,8 +303,8 @@ func getUserPermissions(userPermissions *[]entity.PermissionsData, tool string) 
 					permissionsMap["isEdit"] = true
 				case "delete":
 					permissionsMap["isDelete"] = true
-				// case "export":
-				// 	permissionsMap["isExport"] = true
+					// case "export":
+					// 	permissionsMap["isExport"] = true
 				}
 
 				if permEntity.SubPermissions != nil {

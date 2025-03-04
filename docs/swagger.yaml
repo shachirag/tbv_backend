@@ -1300,6 +1300,13 @@ definitions:
           type: string
         type: array
     type: object
+  incident.DeleteIncidentResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
   incident.ExportIncidentResDto:
     properties:
       exportedFile:
@@ -1981,6 +1988,12 @@ definitions:
         type: boolean
       imei:
         type: string
+      isDelete:
+        type: boolean
+      isEdit:
+        type: boolean
+      isView:
+        type: boolean
       lineNumber:
         type: integer
       modelSku:
@@ -4359,6 +4372,32 @@ paths:
           schema:
             $ref: '#/definitions/incident.AddIncidentResDto'
       summary: Add Incident
+      tags:
+      - customer
+  /customer/incidents/delete-incident:
+    delete:
+      consumes:
+      - multipart/form-data
+      description: DeleteIncident
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: incidentId
+        in: query
+        name: incidentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/incident.DeleteIncidentResDto'
+      summary: DeleteIncident
       tags:
       - customer
   /customer/incidents/get-brands-types:

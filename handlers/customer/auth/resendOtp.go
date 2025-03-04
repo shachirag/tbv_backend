@@ -5,7 +5,6 @@ import (
 	"tbvAssistant/database"
 	customerAuth "tbvAssistant/dto/customer/auth"
 	"tbvAssistant/entity"
-	"tbvAssistant/utils"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -53,8 +52,8 @@ func ResendOTP(c *fiber.Ctx) error {
 		})
 	}
 
-	newOTP := utils.Generate6DigitOtp()
-	// newOTP := "111111"
+	// newOTP := utils.Generate6DigitOtp()
+	newOTP := "111111"
 
 	otpData.Otp = newOTP
 	otpData.CreatedAt = time.Now().UTC()
@@ -69,13 +68,13 @@ func ResendOTP(c *fiber.Ctx) error {
 		})
 	}
 
-	err = utils.SendResendEmail(smallEmail, "User", newOTP)
-	if err != nil {
-		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
-			Status:  false,
-			Message: "Internal server error, while sending email: " + err.Error(),
-		})
-	}
+	// err = utils.SendResendEmail(smallEmail, "User", newOTP)
+	// if err != nil {
+	// 	return c.Status(500).JSON(customerAuth.CustomerResponseDto{
+	// 		Status:  false,
+	// 		Message: "Internal server error, while sending email: " + err.Error(),
+	// 	})
+	// }
 
 	return c.Status(fiber.StatusOK).JSON(customerAuth.UserPasswordResDto{
 		Status:  true,

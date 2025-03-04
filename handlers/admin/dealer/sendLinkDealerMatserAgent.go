@@ -8,12 +8,10 @@ import (
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/dealer"
 	"tbvAssistant/entity"
-	"tbvAssistant/utils"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
 // @Summary send Email link
@@ -46,19 +44,20 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 	}
 
 	email := ""
-	firstStoreId := primitive.ObjectID{}
 	if user.Dealer != nil {
 		email = user.Dealer.ContactEmails[0]
-		firstStoreId = user.Dealer.Stores[0]
 	}
 
 	var store entity.VeryNewStoreEntity
-	err = database.GetCollection("store").FindOne(ctx, bson.M{"_id": firstStoreId}).Decode(&store)
-	if err != nil {
-		return c.Status(500).JSON(dealer.SendEmailDealerResDto{
-			Status:  false,
-			Message: "failed to get store: " + err.Error(),
-		})
+	if user.Dealer != nil && len(user.Dealer.Stores) > 0 {
+		firstStoreId := user.Dealer.Stores[0]
+		err = database.GetCollection("store").FindOne(ctx, bson.M{"_id": firstStoreId}).Decode(&store)
+		if err != nil {
+			return c.Status(500).JSON(dealer.SendEmailDealerResDto{
+				Status:  false,
+				Message: "failed to get store: " + err.Error(),
+			})
+		}
 	}
 
 	tspIDBytes := []byte(strconv.FormatInt(store.TspId, 10))
@@ -72,13 +71,13 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 	emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s",
 		os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration)
 
-	sendErr := utils.SendInvitationUrlEmail(email, emailLink)
-	if sendErr != nil {
-		return c.Status(500).JSON(dealer.SendEmailDealerResDto{
-			Status:  false,
-			Message: "Internal server error, while sending email: " + sendErr.Error(),
-		})
-	}
+	// sendErr := utils.SendInvitationUrlEmail(email, emailLink)
+	// if sendErr != nil {
+	// 	return c.Status(500).JSON(dealer.SendEmailDealerResDto{
+	// 		Status:  false,
+	// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+	// 	})
+	// }
 
 	// _, sendErr := utils.SendEmail(email, emailLink)
 	// if sendErr != nil {

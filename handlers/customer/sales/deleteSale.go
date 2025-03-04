@@ -4,6 +4,8 @@ import (
 	"errors"
 	"tbvAssistant/database"
 	sales "tbvAssistant/dto/customer/sales"
+	"tbvAssistant/dto/middleware"
+	"tbvAssistant/entity"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -28,7 +30,27 @@ func DeleteSale(c *fiber.Ctx) error {
 		saleId   = c.Query("saleId", "")
 	)
 
+	middlewareData := middleware.GetMiddlewareData(c)
+
 	filter := bson.M{"saleId": saleId}
+
+	if middlewareData.Role == "storeAssociate" {
+		var incidentData entity.SalesEntity
+		err := database.GetCollection("sale").FindOne(ctx, filter).Decode(&incidentData)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(sales.DeleteSaleResDto{
+				Status:  false,
+				Message: "Failed to fetch sale: " + err.Error(),
+			})
+		}
+
+		if incidentData.User.Id != middlewareData.Id {
+			return c.Status(fiber.StatusInternalServerError).JSON(sales.DeleteSaleResDto{
+				Status:  false,
+				Message: "You cannot delete this sale because you did not create it.",
+			})
+		}
+	}
 
 	update := bson.M{
 		"$set": bson.M{
