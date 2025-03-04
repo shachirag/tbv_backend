@@ -113,7 +113,7 @@ func AddStore(c *fiber.Ctx) error {
 			"dealer.contactEmails":                          primitive.Regex{Pattern: data.NewDealer.Email, Options: "i"},
 			"status.isDeleted":                              false,
 			"status.isBlocked":                              false,
-			"status.registration.registrationRequestStatus": "accepted",
+			// "status.registration.registrationRequestStatus": "accepted",
 		}
 
 		emailCounts, err := userColl.CountDocuments(ctx, emailFilter)
@@ -135,7 +135,7 @@ func AddStore(c *fiber.Ctx) error {
 			"dealer.contactNumbers":                         data.NewDealer.ContactNumber,
 			"status.isDeleted":                              false,
 			"status.isBlocked":                              false,
-			"status.registration.registrationRequestStatus": "accepted",
+			// "status.registration.registrationRequestStatus": "accepted",
 		}
 
 		numberCounts, err := userColl.CountDocuments(ctx, numberFilter)
@@ -336,7 +336,7 @@ func AddStore(c *fiber.Ctx) error {
 			"login.email":      primitive.Regex{Pattern: data.NewMasterAgent.Email, Options: "i"},
 			"status.isDeleted": false,
 			"status.isBlocked": false,
-			"status.registration.registrationRequestStatus": "accpeted",
+			// "status.registration.registrationRequestStatus": "accpeted",
 		}
 
 		emailCounts, err := userColl.CountDocuments(ctx, emailFilter)
