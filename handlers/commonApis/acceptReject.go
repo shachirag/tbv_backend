@@ -174,33 +174,35 @@ func updateUserData(ctx context.Context, id primitive.ObjectID, data dealer.Acce
 		update["$set"].(bson.M)["status.registration.registrationAcceptedBy.id"] = middlewareData.Id
 		update["$set"].(bson.M)["status.registration.registrationAcceptedBy.role"] = middlewareData.Role
 		update["$set"].(bson.M)["permissions"] = mapPermissionsAcceptReject(data.Perimssions)
+		switch data.Role {
+		case "dealer":
+			update["$set"].(bson.M)["dealer.stores"] = data.StoreIds
+		case "districtManager":
+			update["$set"].(bson.M)["districtManager.stores"] = data.StoreIds
+			update["$set"].(bson.M)["districtManager.districts"] = data.DistrictIds
+		case "storeManager":
+			update["$set"].(bson.M)["storeManager.stores"] = data.StoreIds
+		case "storeAssistantManager":
+			update["$set"].(bson.M)["storeAssistantManager.stores"] = data.StoreIds
+		case "storeAssociate":
+			update["$set"].(bson.M)["storeAssociate.stores"] = data.StoreIds
+		case "operation":
+			update["$set"].(bson.M)["operation.stores"] = data.StoreIds
+		default:
+			return errors.New("invalid role")
+		}
+	
+		_, err := database.GetCollection("user").UpdateOne(ctx, filter, update)
+		if err != nil {
+			return errors.New("failed to update user: " + err.Error())
+		}
 	} else if data.Status == "rejected" {
-		update["$set"].(bson.M)["status.registration.registrationRequestStatus"] = data.Status
+		_, err := database.GetCollection("user").DeleteOne(ctx, filter)
+		if err != nil {
+			return errors.New("failed to delete user: " + err.Error())
+		}
 	} else {
 		return errors.New("invalid status")
-	}
-
-	switch data.Role {
-	case "dealer":
-		update["$set"].(bson.M)["dealer.stores"] = data.StoreIds
-	case "districtManager":
-		update["$set"].(bson.M)["districtManager.stores"] = data.StoreIds
-		update["$set"].(bson.M)["districtManager.districts"] = data.DistrictIds
-	case "storeManager":
-		update["$set"].(bson.M)["storeManager.stores"] = data.StoreIds
-	case "storeAssistantManager":
-		update["$set"].(bson.M)["storeAssistantManager.stores"] = data.StoreIds
-	case "storeAssociate":
-		update["$set"].(bson.M)["storeAssociate.stores"] = data.StoreIds
-	case "operation":
-		update["$set"].(bson.M)["operation.stores"] = data.StoreIds
-	default:
-		return errors.New("invalid role")
-	}
-
-	_, err := database.GetCollection("user").UpdateOne(ctx, filter, update)
-	if err != nil {
-		return errors.New("failed to update user: " + err.Error())
 	}
 
 	return nil
