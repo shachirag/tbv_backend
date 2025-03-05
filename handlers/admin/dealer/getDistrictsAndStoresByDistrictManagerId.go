@@ -93,6 +93,9 @@ func fetchDistrictsByStores(storeIds []primitive.ObjectID) ([]dealer.DistrictMan
 	var districtDetails []dealer.DistrictManagerDistrictStores
 	var standaloneStores []primitive.ObjectID
 	collection := database.GetCollection("district")
+	if len(storeIds) == 0 {
+		return []dealer.DistrictManagerDistrictStores{}, storeIds, nil
+	}
 	filter := bson.M{"stores": bson.M{"$in": storeIds}}
 	cursor, err := collection.Find(ctx, filter)
 	if err != nil {
@@ -122,6 +125,10 @@ func fetchDistrictsByStores(storeIds []primitive.ObjectID) ([]dealer.DistrictMan
 			Name:   district.Name,
 			Stores: districtStores,
 		})
+	}
+
+	if len(districtDetails) == 0 {
+		return []dealer.DistrictManagerDistrictStores{}, storeIds, nil
 	}
 
 	storeCollection := database.GetCollection("store")
