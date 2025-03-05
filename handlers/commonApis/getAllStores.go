@@ -53,6 +53,8 @@ func FetchStoresBasedOnRole(c *fiber.Ctx) error {
 		storeIDs = user.StoreManager.Stores
 	} else if user.StoreAssistantManager != nil {
 		storeIDs = user.StoreAssistantManager.Stores
+	} else if user.DistrictManager != nil {
+		storeIDs = user.DistrictManager.Stores
 	} else if user.StoreAssociate != nil {
 		storeIDs = user.StoreAssociate.Stores
 	} else if user.Operation != nil {
