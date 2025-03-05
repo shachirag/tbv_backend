@@ -193,14 +193,15 @@ func updateUserData(ctx context.Context, id primitive.ObjectID, data dealer.Acce
 			return errors.New("invalid role")
 		}
 
-		_, err := database.GetCollection("user").UpdateOne(ctx, filter, update)
-		if err != nil {
-			return errors.New("failed to update user: " + err.Error())
-		}
 	} else if data.Status == "rejected" {
 		update["$set"].(bson.M)["status.registration.registrationRequestStatus"] = data.Status
 	} else {
 		return errors.New("invalid status")
+	}
+
+	_, err := database.GetCollection("user").UpdateOne(ctx, filter, update)
+	if err != nil {
+		return errors.New("failed to update user: " + err.Error())
 	}
 
 	return nil
