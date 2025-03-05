@@ -168,27 +168,42 @@ func updateUserData(ctx context.Context, id primitive.ObjectID, data dealer.Acce
 
 	update := bson.M{"$set": bson.M{}}
 
-	update["$set"].(bson.M)["status.registration.isRegistered"] = true
 	update["$set"].(bson.M)["status.registration.registrationRequestStatus"] = data.Status
-	update["$set"].(bson.M)["status.registration.registrationAcceptedBy.id"] = middlewareData.Id
-	update["$set"].(bson.M)["status.registration.registrationAcceptedBy.role"] = middlewareData.Role
 	update["$set"].(bson.M)["permissions"] = mapPermissionsAcceptReject(data.Perimssions)
 
 	if data.Status == "accepted" {
 		switch data.Role {
 		case "dealer":
 			update["$set"].(bson.M)["dealer.stores"] = data.StoreIds
+			update["$set"].(bson.M)["status.registration.isRegistered"] = true
+			update["$set"].(bson.M)["status.registration.registrationAcceptedBy.id"] = middlewareData.Id
+			update["$set"].(bson.M)["status.registration.registrationAcceptedBy.role"] = middlewareData.Role
 		case "districtManager":
 			update["$set"].(bson.M)["districtManager.stores"] = data.StoreIds
 			update["$set"].(bson.M)["districtManager.districts"] = data.DistrictIds
+			update["$set"].(bson.M)["status.registration.isRegistered"] = true
+			update["$set"].(bson.M)["status.registration.registrationAcceptedBy.id"] = middlewareData.Id
+			update["$set"].(bson.M)["status.registration.registrationAcceptedBy.role"] = middlewareData.Role
 		case "storeManager":
 			update["$set"].(bson.M)["storeManager.stores"] = data.StoreIds
+			update["$set"].(bson.M)["status.registration.isRegistered"] = true
+			update["$set"].(bson.M)["status.registration.registrationAcceptedBy.id"] = middlewareData.Id
+			update["$set"].(bson.M)["status.registration.registrationAcceptedBy.role"] = middlewareData.Role
 		case "storeAssistantManager":
 			update["$set"].(bson.M)["storeAssistantManager.stores"] = data.StoreIds
+			update["$set"].(bson.M)["status.registration.isRegistered"] = true
+			update["$set"].(bson.M)["status.registration.registrationAcceptedBy.id"] = middlewareData.Id
+			update["$set"].(bson.M)["status.registration.registrationAcceptedBy.role"] = middlewareData.Role
 		case "storeAssociate":
 			update["$set"].(bson.M)["storeAssociate.stores"] = data.StoreIds
+			update["$set"].(bson.M)["status.registration.isRegistered"] = true
+			update["$set"].(bson.M)["status.registration.registrationAcceptedBy.id"] = middlewareData.Id
+			update["$set"].(bson.M)["status.registration.registrationAcceptedBy.role"] = middlewareData.Role
 		case "operation":
 			update["$set"].(bson.M)["operation.stores"] = data.StoreIds
+			update["$set"].(bson.M)["status.registration.isRegistered"] = true
+			update["$set"].(bson.M)["status.registration.registrationAcceptedBy.id"] = middlewareData.Id
+			update["$set"].(bson.M)["status.registration.registrationAcceptedBy.role"] = middlewareData.Role
 		default:
 			return errors.New("invalid role")
 		}
