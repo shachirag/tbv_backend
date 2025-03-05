@@ -42,8 +42,40 @@ func FetchDealerTabListing(c *fiber.Ctx) error {
 	}
 
 	stores := []primitive.ObjectID{}
-	if user.Dealer != nil {
-		stores = user.Dealer.Stores
+	switch listingType {
+	case "dealer":
+		if user.Dealer != nil {
+			stores = user.Dealer.Stores
+		}
+	case "masterAgent":
+		if user.MasterAgent != nil {
+			stores = user.MasterAgent.Stores
+		}
+	case "districtManager":
+		if user.DistrictManager != nil {
+			stores = user.DistrictManager.Stores
+		}
+	case "storeManager":
+		if user.StoreManager != nil {
+			stores = user.StoreManager.Stores
+		}
+	case "storeAsistantManager":
+		if user.StoreAssistantManager != nil {
+			stores = user.StoreAssistantManager.Stores
+		}
+	case "storeAssociate":
+		if user.StoreAssociate != nil {
+			stores = user.StoreAssociate.Stores
+		}
+	case "operation":
+		if user.Operation != nil {
+			stores = user.Operation.Stores
+		}
+	default:
+		return c.Status(fiber.StatusBadRequest).JSON(dealer.GetDistrictManagerRes{
+			Status:  false,
+			Message: "Invalid role",
+		})
 	}
 
 	if len(stores) == 0 {
