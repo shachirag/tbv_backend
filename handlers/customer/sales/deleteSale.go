@@ -47,9 +47,13 @@ func DeleteSale(c *fiber.Ctx) error {
 		for _, permission := range *userData.Permissions {
 			if permission.Tool == "salesEntry" {
 				for _, entity := range permission.Permissions {
-					if entity.Tag == "deleteOwnSub" {
-						isDeleteOwnSub = true
-						break
+					if entity.SubPermissions != nil {
+						for _, subPermissions := range *entity.SubPermissions {
+							if subPermissions.Tag == "deleteOwnSub" || subPermissions.Tag == "deleteOwnSub24hr" {
+								isDeleteOwnSub = true
+								break
+							}
+						}
 					}
 				}
 			}

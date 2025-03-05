@@ -72,9 +72,13 @@ func EditSalesChirag(c *fiber.Ctx) error {
 		for _, permission := range *userData.Permissions {
 			if permission.Tool == "salesEntry" {
 				for _, entity := range permission.Permissions {
-					if entity.Tag == "updateOwnSub" {
-						isUpdateOwnSub = true
-						break
+					if entity.SubPermissions != nil {
+						for _, subPermissions := range *entity.SubPermissions {
+							if subPermissions.Tag == "updateOwnSub" || subPermissions.Tag == "updateOwnSub24hr" {
+								isUpdateOwnSub = true
+								break
+							}
+						}
 					}
 				}
 			}
