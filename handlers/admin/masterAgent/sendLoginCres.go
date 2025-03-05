@@ -3,6 +3,7 @@ package masterAgent
 import (
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/masterAgent"
+	"tbvAssistant/entity"
 	"tbvAssistant/utils"
 
 	"github.com/gofiber/fiber/v2"
@@ -35,35 +36,27 @@ func SendLoginCredsToMasterAgent(c *fiber.Ctx) error {
 		})
 	}
 
-	passwordFilter := bson.M{
-		"login.password": bson.M{
-			"$ne": "", 
-		},
-		"status.isDeleted": false,
-		"status.isBlocked": false,
-		"status.registration.registrationRequestStatus": "accepted",
-	}
-
-	passwordCount, err := userColl.CountDocuments(ctx, passwordFilter)
-	if err != nil {
-		return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
-			Status:  false,
-			Message: "Failed to insert agent representative data: " + err.Error(),
-		})
-	}
-
-	if passwordCount > 0 {
-		return c.Status(400).JSON(masterAgent.AddMasterAgentRepResDto{
-			Status:  false,
-			Message: "You have already sent a password for this masteragent",
-		})
-	}
-
 	userFilter := bson.M{
 		"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
 		"status.isDeleted": false,
 		"status.isBlocked": false,
 		"status.registration.registrationRequestStatus": "accepted",
+	}
+
+	var user entity.VeryUserEntity
+	err = database.GetCollection("user").FindOne(ctx, userFilter).Decode(&user)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(masterAgent.AddMasterAgentRepResDto{
+			Status:  false,
+			Message: "Failed to hash the password: " + err.Error(),
+		})
+	}
+
+	if user.Login.Password != "" {
+		return c.Status(400).JSON(masterAgent.AddMasterAgentRepResDto{
+			Status:  false,
+			Message: "You have already sent a password for this masteragent",
+		})
 	}
 
 	randomPassword := utils.GenerateRandomPassword(12)
