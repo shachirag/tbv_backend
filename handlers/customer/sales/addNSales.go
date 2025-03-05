@@ -176,7 +176,7 @@ func AddSales(c *fiber.Ctx) error {
 
 	saleId := primitive.NewObjectID().Hex()
 
-	var salesDocs []interface{}
+	var salesDocs []any
 	for _, sale := range data.Sales {
 		newSaleId := primitive.NewObjectID()
 		salesDocs = append(salesDocs, entity.SalesEntity{

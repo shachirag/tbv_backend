@@ -138,7 +138,7 @@ func EditDistrict(c *fiber.Ctx) error {
 		// Step 4: Update District Collection
 		if len(data.NewStoreIds) > 0 {
 			_, err := districtColl.UpdateOne(sessCtx, bson.M{"_id": data.DistrictId}, bson.M{
-				"$push": bson.M{"stores": bson.M{"$each": data.NewStoreIds}},
+				"$set": bson.M{"stores": data.NewStoreIds},
 			})
 			if err != nil {
 				return nil, err
