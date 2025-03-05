@@ -175,6 +175,7 @@ func fetchStoresByIdsDealer(userStoreIds []primitive.ObjectID, searchQuery strin
 		"_id": bson.M{
 			"$in": userStoreIds,
 		},
+		"isDeleted": false,
 	}
 
 	if searchQuery != "" {

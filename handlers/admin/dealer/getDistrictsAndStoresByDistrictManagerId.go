@@ -96,7 +96,7 @@ func fetchDistrictsByStores(storeIds []primitive.ObjectID) ([]dealer.DistrictMan
 	if len(storeIds) == 0 {
 		return []dealer.DistrictManagerDistrictStores{}, storeIds, nil
 	}
-	filter := bson.M{"stores": bson.M{"$in": storeIds}}
+	filter := bson.M{"stores": bson.M{"$in": storeIds}, "isDeleted": false}
 	cursor, err := collection.Find(ctx, filter)
 	if err != nil {
 		return nil, nil, err
