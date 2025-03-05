@@ -110,9 +110,9 @@ func AddStore(c *fiber.Ctx) error {
 		dealerId = dealerData.Id
 	} else if data.NewDealer != nil {
 		emailFilter := bson.M{
-			"dealer.contactEmails":                          primitive.Regex{Pattern: data.NewDealer.Email, Options: "i"},
-			"status.isDeleted":                              false,
-			"status.isBlocked":                              false,
+			"dealer.contactEmails": primitive.Regex{Pattern: data.NewDealer.Email, Options: "i"},
+			"status.isDeleted":     false,
+			"status.isBlocked":     false,
 			// "status.registration.registrationRequestStatus": "accepted",
 		}
 
@@ -132,9 +132,9 @@ func AddStore(c *fiber.Ctx) error {
 		}
 
 		numberFilter := bson.M{
-			"dealer.contactNumbers":                         data.NewDealer.ContactNumber,
-			"status.isDeleted":                              false,
-			"status.isBlocked":                              false,
+			"dealer.contactNumbers": data.NewDealer.ContactNumber,
+			"status.isDeleted":      false,
+			"status.isBlocked":      false,
 			// "status.registration.registrationRequestStatus": "accepted",
 		}
 
@@ -247,9 +247,12 @@ func AddStore(c *fiber.Ctx) error {
 			CreatedAt: time.Now().UTC(),
 			UpdatedAt: time.Now().UTC(),
 			Dealer: &entity.DealerRoleEntity{
-				FirstName:      data.NewDealer.FirstName,
-				LastName:       data.NewDealer.LastName,
-				Email:          data.NewDealer.Email,
+				FirstName: data.NewDealer.FirstName,
+				LastName:  data.NewDealer.LastName,
+				Email:     data.NewDealer.Email,
+				MobileNumber: entity.MobileNumber{
+					Number: number,
+				},
 				Stores:         []primitive.ObjectID{storeId},
 				ContactNumbers: []string{number},
 				ContactEmails:  []string{data.NewDealer.Email, data.Email},
