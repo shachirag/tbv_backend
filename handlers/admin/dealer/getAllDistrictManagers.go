@@ -60,7 +60,7 @@ func FetchDealerTabListing(c *fiber.Ctx) error {
 		if user.StoreManager != nil {
 			stores = user.StoreManager.Stores
 		}
-	case "storeAsistantManager":
+	case "storeAssistantManager":
 		if user.StoreAssistantManager != nil {
 			stores = user.StoreAssistantManager.Stores
 		}
