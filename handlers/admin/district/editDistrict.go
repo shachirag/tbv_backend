@@ -5,6 +5,7 @@ import (
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/district"
 	"tbvAssistant/entity"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -138,7 +139,11 @@ func EditDistrict(c *fiber.Ctx) error {
 		// Step 4: Update District Collection
 		if len(data.NewStoreIds) > 0 {
 			_, err := districtColl.UpdateOne(sessCtx, bson.M{"_id": data.DistrictId}, bson.M{
-				"$set": bson.M{"stores": data.NewStoreIds},
+				"$set": bson.M{
+					"stores":    data.NewStoreIds,
+					"name":      data.Name,
+					"updatedAt": time.Now().UTC(),
+				},
 			})
 			if err != nil {
 				return nil, err
