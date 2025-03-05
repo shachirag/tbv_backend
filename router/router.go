@@ -157,7 +157,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	masterAgents.Use(jwt, middlewares.Data)
 	masterAgents.Get("/get-all-masterAgents", masterAgent.FetchMasterAgentsWithPagination)
 	masterAgents.Post("/add-masterAgent-representative", masterAgent.AddMasterAgentRepresentative)
-	masterAgents.Delete("/delete-masterAgent-representative", masterAgent.DeleteMasterAgentRepresentative)
+	masterAgents.Post("/delete-masterAgent-representative", masterAgent.DeleteMasterAgentRepresentative)
 	masterAgents.Post("/send-login-creds", masterAgent.SendLoginCredsToMasterAgent)
 	masterAgents.Get("/get-masterAgent-detail", masterAgent.FetchMasterAgentById)
 
