@@ -4125,6 +4125,9 @@
                 "image": {
                     "type": "string"
                 },
+                "isAddIncident": {
+                    "type": "boolean"
+                },
                 "isAddSaleEntry": {
                     "type": "boolean"
                 },
@@ -4545,7 +4548,7 @@
                 "permissions": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/dealer.Permissions"
+                        "$ref": "#/definitions/dealer.PermissionsData"
                     }
                 },
                 "requestId": {
@@ -4997,6 +5000,23 @@
             "type": "object",
             "properties": {
                 "defaultPermissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dealer.PermissionsEntityPart"
+                    }
+                },
+                "tool": {
+                    "type": "string"
+                },
+                "toolName": {
+                    "type": "string"
+                }
+            }
+        },
+        "dealer.PermissionsData": {
+            "type": "object",
+            "properties": {
+                "permissions": {
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/dealer.PermissionsEntityPart"

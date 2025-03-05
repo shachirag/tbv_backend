@@ -4132,6 +4132,9 @@ const docTemplate = `{
                 "image": {
                     "type": "string"
                 },
+                "isAddIncident": {
+                    "type": "boolean"
+                },
                 "isAddSaleEntry": {
                     "type": "boolean"
                 },
@@ -4552,7 +4555,7 @@ const docTemplate = `{
                 "permissions": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/dealer.Permissions"
+                        "$ref": "#/definitions/dealer.PermissionsData"
                     }
                 },
                 "requestId": {
@@ -5004,6 +5007,23 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "defaultPermissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dealer.PermissionsEntityPart"
+                    }
+                },
+                "tool": {
+                    "type": "string"
+                },
+                "toolName": {
+                    "type": "string"
+                }
+            }
+        },
+        "dealer.PermissionsData": {
+            "type": "object",
+            "properties": {
+                "permissions": {
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/dealer.PermissionsEntityPart"

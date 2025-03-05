@@ -59,6 +59,20 @@ func FetchCustomerById(c *fiber.Ctx) error {
 		}
 	}
 
+	isAddIncident := false
+	if userDate.Permissions != nil {
+		for _, permission := range *userDate.Permissions {
+			if permission.ToolName == "incidentReports" {
+				for _, entity := range permission.Permissions {
+					if entity.Tag == "create" {
+						isAddIncident = true
+						break
+					}
+				}
+			}
+		}
+	}
+
 	listings := []customerAuth.Listing{}
 	if userDate.Role != "admin" {
 		roleListings := map[string]struct {
@@ -141,6 +155,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			Status:        userDate.Status.Registration.RegistrationRequestStatus,
 			Email:         userDate.Login.Email,
 			Listing:       nil,
+			IsAddIncident: isAddIncident,
 			Image:         userDate.Admin.Image,
 			MobileNumber: customerAuth.MobileNumber{
 				DialCode: userDate.Admin.MobileNumber.DialCode,
@@ -176,7 +191,9 @@ func FetchCustomerById(c *fiber.Ctx) error {
 				DialCode: userDate.Dealer.MobileNumber.DialCode,
 				Number:   userDate.Dealer.MobileNumber.Number,
 			},
-			PinNumber: userDate.Dealer.PinNumber,
+			IsAddSaleEntry: isAddSaleEntry,
+			IsAddIncident:  isAddIncident,
+			PinNumber:      userDate.Dealer.PinNumber,
 			StoreAddress: &customerAuth.StoreAddress{
 				MainOfficeAddress: userDate.Dealer.Address.MainOfficeAddress,
 				Address:           userDate.Dealer.Address.Address,
@@ -230,7 +247,9 @@ func FetchCustomerById(c *fiber.Ctx) error {
 				DialCode: userDate.MasterAgent.MobileNumber.DialCode,
 				Number:   userDate.MasterAgent.MobileNumber.Number,
 			},
-			PinNumber: userDate.MasterAgent.PinNumber,
+			IsAddSaleEntry: isAddSaleEntry,
+			IsAddIncident:  isAddIncident,
+			PinNumber:      userDate.MasterAgent.PinNumber,
 			StoreAddress: &customerAuth.StoreAddress{
 				MainOfficeAddress: userDate.MasterAgent.Address.MainOfficeAddress,
 				Address:           userDate.MasterAgent.Address.Address,
@@ -268,7 +287,9 @@ func FetchCustomerById(c *fiber.Ctx) error {
 				DialCode: userDate.DistrictManager.MobileNumber.DialCode,
 				Number:   userDate.DistrictManager.MobileNumber.Number,
 			},
-			PinNumber: userDate.DistrictManager.PinNumber,
+			IsAddSaleEntry: isAddSaleEntry,
+			IsAddIncident:  isAddIncident,
+			PinNumber:      userDate.DistrictManager.PinNumber,
 			StoreAddress: &customerAuth.StoreAddress{
 				MainOfficeAddress: userDate.DistrictManager.Address.MainOfficeAddress,
 				Address:           userDate.DistrictManager.Address.Address,
@@ -302,6 +323,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			Image:          userDate.StoreManager.Image,
 			Listing:        &listings,
 			IsAddSaleEntry: isAddSaleEntry,
+			IsAddIncident:  isAddIncident,
 			Stores:         &storeDetails,
 			MobileNumber: customerAuth.MobileNumber{
 				DialCode: userDate.StoreManager.MobileNumber.DialCode,
@@ -331,16 +353,18 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			})
 		}
 		customerRes = customerAuth.CustomerResDto{
-			Id:            userDate.Id,
-			Role:          userDate.Role,
-			RoleShortName: userDate.RoleShortName,
-			FirstName:     userDate.StoreAssistantManager.FirstName,
-			LastName:      userDate.StoreAssistantManager.LastName,
-			Email:         userDate.Login.Email,
-			Image:         userDate.StoreAssistantManager.Image,
-			Listing:       &listings,
-			Stores:        &storeDetails,
-			Status:        userDate.Status.Registration.RegistrationRequestStatus,
+			Id:             userDate.Id,
+			Role:           userDate.Role,
+			RoleShortName:  userDate.RoleShortName,
+			FirstName:      userDate.StoreAssistantManager.FirstName,
+			LastName:       userDate.StoreAssistantManager.LastName,
+			Email:          userDate.Login.Email,
+			Image:          userDate.StoreAssistantManager.Image,
+			Listing:        &listings,
+			IsAddSaleEntry: isAddSaleEntry,
+			IsAddIncident:  isAddIncident,
+			Stores:         &storeDetails,
+			Status:         userDate.Status.Registration.RegistrationRequestStatus,
 			MobileNumber: customerAuth.MobileNumber{
 				DialCode: userDate.StoreAssistantManager.MobileNumber.DialCode,
 				Number:   userDate.StoreAssistantManager.MobileNumber.Number,
@@ -369,16 +393,18 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			})
 		}
 		customerRes = customerAuth.CustomerResDto{
-			Id:            userDate.Id,
-			Role:          userDate.Role,
-			RoleShortName: userDate.RoleShortName,
-			FirstName:     userDate.StoreAssociate.FirstName,
-			LastName:      userDate.StoreAssociate.LastName,
-			Listing:       &listings,
-			Stores:        &storeDetails,
-			Status:        userDate.Status.Registration.RegistrationRequestStatus,
-			Email:         userDate.Login.Email,
-			Image:         userDate.StoreAssociate.Image,
+			Id:             userDate.Id,
+			Role:           userDate.Role,
+			RoleShortName:  userDate.RoleShortName,
+			FirstName:      userDate.StoreAssociate.FirstName,
+			LastName:       userDate.StoreAssociate.LastName,
+			Listing:        &listings,
+			Stores:         &storeDetails,
+			IsAddSaleEntry: isAddSaleEntry,
+			IsAddIncident:  isAddIncident,
+			Status:         userDate.Status.Registration.RegistrationRequestStatus,
+			Email:          userDate.Login.Email,
+			Image:          userDate.StoreAssociate.Image,
 			MobileNumber: customerAuth.MobileNumber{
 				DialCode: userDate.StoreAssociate.MobileNumber.DialCode,
 				Number:   userDate.StoreAssociate.MobileNumber.Number,
@@ -407,15 +433,17 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			})
 		}
 		customerRes = customerAuth.CustomerResDto{
-			Id:            userDate.Id,
-			Role:          userDate.Role,
-			Listing:       &listings,
-			RoleShortName: userDate.RoleShortName,
-			FirstName:     userDate.Operation.FirstName,
-			LastName:      userDate.Operation.LastName,
-			Email:         userDate.Login.Email,
-			Image:         userDate.Operation.Image,
-			Status:        userDate.Status.Registration.RegistrationRequestStatus,
+			Id:             userDate.Id,
+			Role:           userDate.Role,
+			Listing:        &listings,
+			RoleShortName:  userDate.RoleShortName,
+			FirstName:      userDate.Operation.FirstName,
+			LastName:       userDate.Operation.LastName,
+			Email:          userDate.Login.Email,
+			IsAddSaleEntry: isAddSaleEntry,
+			IsAddIncident:  isAddIncident,
+			Image:          userDate.Operation.Image,
+			Status:         userDate.Status.Registration.RegistrationRequestStatus,
 			MobileNumber: customerAuth.MobileNumber{
 				DialCode: userDate.Operation.MobileNumber.DialCode,
 				Number:   userDate.Operation.MobileNumber.Number,
