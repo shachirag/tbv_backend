@@ -99,7 +99,7 @@ func FetchDistrictById(c *fiber.Ctx) error {
 	var districtManagerRes []district.DistrictManagers
 	if len(districtData.Stores) > 0 {
 		var districtManagers []entity.VeryUserEntity
-		cursor, err := database.GetCollection("user").Find(ctx, bson.M{"districtManager.districts": bson.M{"$in": districtObjId}})
+		cursor, err := database.GetCollection("user").Find(ctx, bson.M{"districtManager.districts": districtObjId})
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(district.DistrictDetailResDto{
 				Status:  false,
