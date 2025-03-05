@@ -141,7 +141,7 @@ func EditUser(c *fiber.Ctx) error {
 				"operation.address.state":             data.Address.State,
 				"operation.address.city":              data.Address.City,
 				"operation.address.zipCode":           data.Address.ZipCode,
-				"storeAssociate.stores":               data.Stores,
+				"operation.stores":                    data.Stores,
 				"permissions":                         mapEditPermissions(data.Perimssions),
 				"updatedAt":                           time.Now().UTC(),
 			},
