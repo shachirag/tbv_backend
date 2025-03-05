@@ -14,7 +14,7 @@ var (
 	senderEmail = os.Getenv("SENDER_EMAIL")
 	charSet     = aws.String("UTF-8")
 	sender      = aws.String(senderEmail)
-	subject     = aws.String("OTP for reset password")
+	subject     = aws.String("Registration link")
 )
 
 func SendEmail(to string, link string) (*ses.SendEmailOutput, error) {

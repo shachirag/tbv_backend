@@ -67,6 +67,20 @@ func EditSalesChirag(c *fiber.Ctx) error {
 		})
 	}
 
+	isUpdateOwnSub := false
+	if userData.Permissions != nil {
+		for _, permission := range *userData.Permissions {
+			if permission.Tool == "salesEntry" {
+				for _, entity := range permission.Permissions {
+					if entity.Tag == "updateOwnSub" {
+						isUpdateOwnSub = true
+						break
+					}
+				}
+			}
+		}
+	}
+
 	var storeData entity.VeryNewStoreEntity
 	storeColl := database.GetCollection("store")
 	err = storeColl.FindOne(ctx, bson.M{"_id": data.StoreId}).Decode(&storeData)
@@ -83,25 +97,20 @@ func EditSalesChirag(c *fiber.Ctx) error {
 		})
 	}
 
-	if middlewareData.Role == "storeAssociate" {
-		saleFilter := bson.M{
-			"saleId": saleId,
-		}
-		var saleData entity.SalesEntity
-		err = database.GetCollection("sale").FindOne(ctx, saleFilter).Decode(&saleData)
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(sales.AddSalesResDto{
-				Status:  false,
-				Message: "Failed to fetch sale: " + err.Error(),
-			})
-		}
+	var salesData entity.SalesEntity
+	err = database.GetCollection("sale").FindOne(ctx, bson.M{"saleId": saleId, "isDeleted": false}).Decode(&salesData)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(sales.DeleteSaleResDto{
+			Status:  false,
+			Message: "Failed to fetch sale: " + err.Error(),
+		})
+	}
 
-		if saleData.User.Id != middlewareData.Id {
-			return c.Status(fiber.StatusInternalServerError).JSON(sales.AddSalesResDto{
-				Status:  false,
-				Message: "You cannot edit this sale because you did not create it.",
-			})
-		}
+	if isUpdateOwnSub && salesData.User.Id != middlewareData.Id {
+		return c.Status(fiber.StatusForbidden).JSON(sales.DeleteSaleResDto{
+			Status:  false,
+			Message: "You do not have permission to update this sale.",
+		})
 	}
 
 	displayedDate, err := time.Parse("02-01-2006", data.DisplayDate)

@@ -31,6 +31,16 @@ func DeleteIncident(c *fiber.Ctx) error {
 	incidentId := c.Query("incidentId", "")
 	middlewareData := middleware.GetMiddlewareData(c)
 
+	var userData entity.VeryUserEntity
+	userColl := database.GetCollection("user")
+	err := userColl.FindOne(ctx, bson.M{"_id": middlewareData.Id}).Decode(&userData)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
+			Status:  false,
+			Message: "Failed to fetch user from MongoDB: " + err.Error(),
+		})
+	}
+
 	incidentObjId, err := primitive.ObjectIDFromHex(incidentId)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
@@ -39,26 +49,38 @@ func DeleteIncident(c *fiber.Ctx) error {
 		})
 	}
 
+	isDeleteOwnSub := false
+	if userData.Permissions != nil {
+		for _, permission := range *userData.Permissions {
+			if permission.Tool == "incidentReports" {
+				for _, entity := range permission.Permissions {
+					if entity.Tag == "deleteOwnSub" {
+						isDeleteOwnSub = true
+						break
+					}
+				}
+			}
+		}
+	}
+
 	incidentFilter := bson.M{
 		"_id": incidentObjId,
 	}
 
-	if middlewareData.Role == "storeAssociate" {
-		var incidentData entity.IncidentEntity
-		err = database.GetCollection("incident").FindOne(ctx, incidentFilter).Decode(&incidentData)
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(incident.DeleteIncidentResDto{
-				Status:  false,
-				Message: "Failed to fetch incident: " + err.Error(),
-			})
-		}
+	var incidentData entity.IncidentEntity
+	err = database.GetCollection("incident").FindOne(ctx, incidentFilter).Decode(&incidentData)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
+			Status:  false,
+			Message: "Failed to fetch incident: " + err.Error(),
+		})
+	}
 
-		if incidentData.UserId != middlewareData.Id {
-			return c.Status(fiber.StatusInternalServerError).JSON(incident.DeleteIncidentResDto{
-				Status:  false,
-				Message: "You cannot delete this incident because you did not create it.",
-			})
-		}
+	if isDeleteOwnSub && incidentData.UserId != middlewareData.Id {
+		return c.Status(fiber.StatusForbidden).JSON(incident.GetIncidentsPaginationRes{
+			Status:  false,
+			Message: "You do not have permission to delete this incident.",
+		})
 	}
 
 	update := bson.M{

@@ -32,24 +32,46 @@ func DeleteSale(c *fiber.Ctx) error {
 
 	middlewareData := middleware.GetMiddlewareData(c)
 
+	var userData entity.VeryUserEntity
+	userColl := database.GetCollection("user")
+	err := userColl.FindOne(ctx, bson.M{"_id": middlewareData.Id}).Decode(&userData)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(sales.DeleteSaleResDto{
+			Status:  false,
+			Message: "Failed to fetch user from MongoDB: " + err.Error(),
+		})
+	}
+
+	isDeleteOwnSub := false
+	if userData.Permissions != nil {
+		for _, permission := range *userData.Permissions {
+			if permission.Tool == "salesEntry" {
+				for _, entity := range permission.Permissions {
+					if entity.Tag == "deleteOwnSub" {
+						isDeleteOwnSub = true
+						break
+					}
+				}
+			}
+		}
+	}
+
 	filter := bson.M{"saleId": saleId}
 
-	if middlewareData.Role == "storeAssociate" {
-		var incidentData entity.SalesEntity
-		err := database.GetCollection("sale").FindOne(ctx, filter).Decode(&incidentData)
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(sales.DeleteSaleResDto{
-				Status:  false,
-				Message: "Failed to fetch sale: " + err.Error(),
-			})
-		}
+	var salesData entity.SalesEntity
+	err = database.GetCollection("sale").FindOne(ctx, filter).Decode(&salesData)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(sales.DeleteSaleResDto{
+			Status:  false,
+			Message: "Failed to fetch sale: " + err.Error(),
+		})
+	}
 
-		if incidentData.User.Id != middlewareData.Id {
-			return c.Status(fiber.StatusInternalServerError).JSON(sales.DeleteSaleResDto{
-				Status:  false,
-				Message: "You cannot delete this sale because you did not create it.",
-			})
-		}
+	if isDeleteOwnSub && salesData.User.Id != middlewareData.Id {
+		return c.Status(fiber.StatusForbidden).JSON(sales.DeleteSaleResDto{
+			Status:  false,
+			Message: "You do not have permission to delete this sale.",
+		})
 	}
 
 	update := bson.M{
