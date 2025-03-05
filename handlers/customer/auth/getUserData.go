@@ -48,7 +48,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 	isAddSaleEntry := false
 	if userDate.Permissions != nil {
 		for _, permission := range *userDate.Permissions {
-			if permission.ToolName == "salesEntry" {
+			if permission.Tool == "salesEntry" {
 				for _, entity := range permission.Permissions {
 					if entity.Tag == "create" {
 						isAddSaleEntry = true
@@ -62,7 +62,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 	isAddIncident := false
 	if userDate.Permissions != nil {
 		for _, permission := range *userDate.Permissions {
-			if permission.ToolName == "incidentReports" {
+			if permission.Tool == "incidentReports" {
 				for _, entity := range permission.Permissions {
 					if entity.Tag == "create" {
 						isAddIncident = true

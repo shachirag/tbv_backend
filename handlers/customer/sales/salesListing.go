@@ -438,7 +438,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	isExportSaleEntry := false
 	if user.Permissions != nil {
 		for _, permission := range *user.Permissions {
-			if permission.ToolName == "salesEntry" {
+			if permission.Tool == "salesEntry" {
 				for _, entity := range permission.Permissions {
 					if entity.Tag == "export" {
 						isExportSaleEntry = true

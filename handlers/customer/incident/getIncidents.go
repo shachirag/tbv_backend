@@ -255,7 +255,7 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 	isExportIncidentReport := false
 	if userData.Permissions != nil {
 		for _, permission := range *userData.Permissions {
-			if permission.ToolName == "incidentReports" {
+			if permission.Tool == "incidentReports" {
 				for _, entity := range permission.Permissions {
 					if entity.Tag == "export" {
 						isExportIncidentReport = true
