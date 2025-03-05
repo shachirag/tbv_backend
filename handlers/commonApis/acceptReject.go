@@ -168,12 +168,13 @@ func updateUserData(ctx context.Context, id primitive.ObjectID, data dealer.Acce
 
 	update := bson.M{"$set": bson.M{}}
 
+	update["$set"].(bson.M)["status.registration.isRegistered"] = true
+	update["$set"].(bson.M)["status.registration.registrationRequestStatus"] = data.Status
+	update["$set"].(bson.M)["status.registration.registrationAcceptedBy.id"] = middlewareData.Id
+	update["$set"].(bson.M)["status.registration.registrationAcceptedBy.role"] = middlewareData.Role
+	update["$set"].(bson.M)["permissions"] = mapPermissionsAcceptReject(data.Perimssions)
+
 	if data.Status == "accepted" {
-		update["$set"].(bson.M)["status.registration.isRegistered"] = true
-		update["$set"].(bson.M)["status.registration.registrationRequestStatus"] = data.Status
-		update["$set"].(bson.M)["status.registration.registrationAcceptedBy.id"] = middlewareData.Id
-		update["$set"].(bson.M)["status.registration.registrationAcceptedBy.role"] = middlewareData.Role
-		update["$set"].(bson.M)["permissions"] = mapPermissionsAcceptReject(data.Perimssions)
 		switch data.Role {
 		case "dealer":
 			update["$set"].(bson.M)["dealer.stores"] = data.StoreIds
@@ -191,15 +192,10 @@ func updateUserData(ctx context.Context, id primitive.ObjectID, data dealer.Acce
 		default:
 			return errors.New("invalid role")
 		}
-	
+
 		_, err := database.GetCollection("user").UpdateOne(ctx, filter, update)
 		if err != nil {
 			return errors.New("failed to update user: " + err.Error())
-		}
-	} else if data.Status == "rejected" {
-		_, err := database.GetCollection("user").DeleteOne(ctx, filter)
-		if err != nil {
-			return errors.New("failed to delete user: " + err.Error())
 		}
 	} else {
 		return errors.New("invalid status")

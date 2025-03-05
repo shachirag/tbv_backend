@@ -41,6 +41,20 @@ func AddDistrict(c *fiber.Ctx) error {
 		})
 	}
 
+	if len(data.StoreIds) == 0 {
+		return c.Status(500).JSON(district.AddDistrictResDto{
+			Status:  false,
+			Message: "You must add at least one store to proceed.",
+		})
+	}
+
+	if len(data.DistrictManagerIds) == 0 {
+		return c.Status(500).JSON(district.AddDistrictResDto{
+			Status:  false,
+			Message: "You must add at least one district manager to proceed.",
+		})
+	}
+
 	filter := bson.M{
 		"name":      primitive.Regex{Pattern: data.Name, Options: "i"},
 		"isDeleted": false,
