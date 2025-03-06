@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"strconv"
 	"tbvAssistant/database"
 	customerAuth "tbvAssistant/dto/customer/auth"
@@ -13,7 +12,6 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v2"
-	jtoken "github.com/golang-jwt/jwt/v4"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -208,30 +206,30 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		})
 	}
 
-	_secret := os.Getenv("JWT_SECRET_KEY")
+	// _secret := os.Getenv("JWT_SECRET_KEY")
 
-	month := (time.Hour * 24) * 30
-	claims := jtoken.MapClaims{
-		"email": data.Email,
-		"role":  data.Role,
-		"sub":   userId,
-		"aud":   os.Getenv("MONGODB_APP_SERVICE_ID"),
-		"exp":   time.Now().Add(month * 6).Unix(),
-	}
+	// month := (time.Hour * 24) * 30
+	// claims := jtoken.MapClaims{
+	// 	"email": data.Email,
+	// 	"role":  data.Role,
+	// 	"sub":   userId,
+	// 	"aud":   os.Getenv("MONGODB_APP_SERVICE_ID"),
+	// 	"exp":   time.Now().Add(month * 6).Unix(),
+	// }
 
-	token := jtoken.NewWithClaims(jtoken.SigningMethodHS256, claims)
-	_token, err := token.SignedString([]byte(_secret))
-	if err != nil {
-		return c.Status(400).JSON(customerAuth.LoginCustomerResDto{
-			Status:  false,
-			Message: "Token is not valid" + err.Error(),
-		})
-	}
+	// token := jtoken.NewWithClaims(jtoken.SigningMethodHS256, claims)
+	// _token, err := token.SignedString([]byte(_secret))
+	// if err != nil {
+	// 	return c.Status(400).JSON(customerAuth.LoginCustomerResDto{
+	// 		Status:  false,
+	// 		Message: "Token is not valid" + err.Error(),
+	// 	})
+	// }
 
 	return c.Status(200).JSON(customerAuth.SignupVerifyOtpResDto{
 		Status:  true,
 		Message: "OTP verified successfully and user data inserted",
-		Token:   _token,
+		Token:   "_token",
 		Customer: customerAuth.CustomerResDto{
 			Id:        *userId,
 			FirstName: data.FirstName,
