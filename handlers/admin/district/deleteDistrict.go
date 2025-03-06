@@ -78,8 +78,8 @@ func DeleteDistrict(c *fiber.Ctx) error {
 
 		userUpdate := bson.M{
 			"$pull": bson.M{
-				"districtManager.stores": bson.M{"$in": districtData.Stores},
-				"districts":              districtObjId,
+				// "districtManager.stores": bson.M{"$in": districtData.Stores},
+				"districtManager.districts": districtObjId,
 			},
 		}
 

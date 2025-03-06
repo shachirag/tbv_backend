@@ -1,7 +1,6 @@
 package incidentsHandlers
 
 import (
-	"fmt"
 	"tbvAssistant/database"
 	incident "tbvAssistant/dto/admin/incidents"
 	"tbvAssistant/dto/middleware"
@@ -71,9 +70,7 @@ func UpdateIncident(c *fiber.Ctx) error {
 	if userData.Permissions != nil {
 		for _, permission := range *userData.Permissions {
 			if permission.Tool == "incidentReports" {
-				fmt.Println(permission.Tool)
 				for _, entity := range permission.Permissions {
-					fmt.Println(entity.Tag)
 					if entity.SubPermissions != nil {
 						for _, subPermissions := range *entity.SubPermissions {
 							if subPermissions.Tag == "updateOwnSub" || subPermissions.Tag == "updateOwnSub24hr" {
@@ -97,7 +94,7 @@ func UpdateIncident(c *fiber.Ctx) error {
 			Message: "Failed to fetch incident: " + err.Error(),
 		})
 	}
-	fmt.Println(isUpdateOwnSub)
+
 	if isUpdateOwnSub && incidentData.UserId != middlewareData.Id {
 		return c.Status(fiber.StatusForbidden).JSON(incident.GetIncidentsPaginationRes{
 			Status:  false,
