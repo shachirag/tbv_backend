@@ -10,7 +10,6 @@ import (
 	"tbvAssistant/handlers/admin/salesEntry"
 	storeHandlers "tbvAssistant/handlers/admin/store"
 	textHandler "tbvAssistant/handlers/admin/textHandler"
-	userRoleHandlers "tbvAssistant/handlers/admin/userRole"
 	websiteUsersHandlers "tbvAssistant/handlers/admin/websiteusers"
 	"tbvAssistant/handlers/commonApis"
 	auth "tbvAssistant/handlers/customer/auth"
@@ -171,8 +170,8 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	districts.Get("/get-unused-stores", district.FetchStoresInDitrictTab)
 	districts.Get("/get-unused-district-managers", district.FetchDistrictManagersInDistrictTab)
 
-	userRole := customerAdmin.Group("/userRole")
-	userRole.Use(jwt, middlewares.Data)
-	userRole.Get("/fetchDistrictStores", userRoleHandlers.FetchDistrictStores)
+	// userRole := customerAdmin.Group("/userRole")
+	// userRole.Use(jwt, middlewares.Data)
+	// userRole.Get("/fetchDistrictStores", userRoleHandlers.FetchDistrictStores)
 
 }

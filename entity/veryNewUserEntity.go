@@ -7,23 +7,24 @@ import (
 )
 
 type VeryUserEntity struct {
-	Id                    primitive.ObjectID               `json:"id" bson:"_id"`
-	Login                 Login                            `json:"login" bson:"login"`
-	Status                Status                           `json:"status" bson:"status"`
-	Role                  string                           `json:"role" bson:"role"`
-	RoleShortName         string                           `json:"roleShortName" bson:"roleShortName"`
-	Dealer                *DealerRoleEntity                `json:"dealer,omitempty" bson:"dealer,omitempty"`
-	MasterAgent           *MasterAgentRoleEntity           `json:"masterAgent,omitempty" bson:"masterAgent,omitempty"`
-	StoreManager          *StoreManagerRoleEntity          `json:"storeManager,omitempty" bson:"storeManager,omitempty"`
-	DistrictManager       *DistrictManagerRoleEntity       `json:"districtManager,omitempty" bson:"districtManager,omitempty"`
-	StoreAssistantManager *StoreAssistantManagerRoleEntity `json:"storeAssistantManager,omitempty" bson:"storeAssistantManager,omitempty"`
-	StoreAssociate        *StoreAssociateRoleEntity        `json:"storeAssociate,omitempty" bson:"storeAssociate,omitempty"`
-	Operation             *OperationRoleEntity             `json:"operation,omitempty" bson:"operation,omitempty"`
-	Admin                 *AdminRoleEntity                 `json:"admin,omitempty" bson:"admin,omitempty"`
-	Permissions           *[]PermissionsData               `json:"permissions,omitempty" bson:"permissions,omitempty"`
-	MasterAgentRep        *[]MasterAgentRep                `json:"masterAgentRep,omitempty" bson:"masterAgentRep,omitempty"`
-	CreatedAt             time.Time                        `json:"createdAt" bson:"createdAt"`
-	UpdatedAt             time.Time                        `json:"updatedAt" bson:"updatedAt"`
+	Id                        primitive.ObjectID                   `json:"id" bson:"_id"`
+	Login                     Login                                `json:"login" bson:"login"`
+	Status                    Status                               `json:"status" bson:"status"`
+	Role                      string                               `json:"role" bson:"role"`
+	RoleShortName             string                               `json:"roleShortName" bson:"roleShortName"`
+	Dealer                    *DealerRoleEntity                    `json:"dealer,omitempty" bson:"dealer,omitempty"`
+	MasterAgent               *MasterAgentRoleEntity               `json:"masterAgent,omitempty" bson:"masterAgent,omitempty"`
+	MasterAgentRepresentative *MasterAgentRepresentativeRoleEntity `json:"masterAgentRepresentative,omitempty" bson:"masterAgentRepresentative,omitempty"`
+	StoreManager              *StoreManagerRoleEntity              `json:"storeManager,omitempty" bson:"storeManager,omitempty"`
+	DistrictManager           *DistrictManagerRoleEntity           `json:"districtManager,omitempty" bson:"districtManager,omitempty"`
+	StoreAssistantManager     *StoreAssistantManagerRoleEntity     `json:"storeAssistantManager,omitempty" bson:"storeAssistantManager,omitempty"`
+	StoreAssociate            *StoreAssociateRoleEntity            `json:"storeAssociate,omitempty" bson:"storeAssociate,omitempty"`
+	Operation                 *OperationRoleEntity                 `json:"operation,omitempty" bson:"operation,omitempty"`
+	Admin                     *AdminRoleEntity                     `json:"admin,omitempty" bson:"admin,omitempty"`
+	Permissions               *[]PermissionsData                   `json:"permissions,omitempty" bson:"permissions,omitempty"`
+	// MasterAgentRep            *[]MasterAgentRep                    `json:"masterAgentRep,omitempty" bson:"masterAgentRep,omitempty"`
+	CreatedAt time.Time `json:"createdAt" bson:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt" bson:"updatedAt"`
 }
 
 type PermissionsData struct {
@@ -146,16 +147,30 @@ type MobileNumber struct {
 }
 
 type MasterAgentRoleEntity struct {
-	FirstName      string               `json:"firstName" bson:"firstName"`
-	LastName       string               `json:"lastName" bson:"lastName"`
-	PinNumber      *string              `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	MobileNumber   MobileNumber         `json:"mobileNumber" bson:"mobileNumber"`
-	Landline       string               `json:"landline" bson:"landline"`
-	Stores         []primitive.ObjectID `json:"stores" bson:"stores"`
-	Domain         string               `json:"domain" bson:"domain"`
-	Email          string               `json:"email" bson:"email"`
-	Image          string               `json:"image" bson:"image"`
-	Address        Address              `json:"address" bson:"address"`
-	ContactEmails  *[]string            `json:"contactEmails,omitempty" bson:"contactEmails,omitempty"`
-	ContactNumbers *[]string            `json:"contactNumbers,omitempty" bson:"contactNumbers,omitempty"`
+	FirstName    string               `json:"firstName" bson:"firstName"`
+	LastName     string               `json:"lastName" bson:"lastName"`
+	PinNumber    *string              `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber MobileNumber         `json:"mobileNumber" bson:"mobileNumber"`
+	Landline     string               `json:"landline" bson:"landline"`
+	Stores       []primitive.ObjectID `json:"stores" bson:"stores"`
+	Domain       string               `json:"domain" bson:"domain"`
+	Email        string               `json:"email" bson:"email"`
+	Image        string               `json:"image" bson:"image"`
+	Address      Address              `json:"address" bson:"address"`
+	// ContactEmails  *[]string            `json:"contactEmails,omitempty" bson:"contactEmails,omitempty"`
+	// ContactNumbers *[]string            `json:"contactNumbers,omitempty" bson:"contactNumbers,omitempty"`
+}
+
+type MasterAgentRepresentativeRoleEntity struct {
+	FirstName     string               `json:"firstName" bson:"firstName"`
+	LastName      string               `json:"lastName" bson:"lastName"`
+	Email         string               `json:"email" bson:"email"`
+	MobileNumber  MobileNumber         `json:"mobileNumber" bson:"mobileNumber"`
+	Position      string               `json:"position" bson:"position"`
+	Stores        []primitive.ObjectID `json:"stores" bson:"stores"`
+	Domain        string               `json:"domain" bson:"domain"`
+	Image         string               `json:"image" bson:"image"`
+	MasterAgentId *primitive.ObjectID  `json:"masterAgentId,omitempty" bson:"masterAgentId,omitempty"`
+	// ContactEmails  *[]string            `json:"contactEmails,omitempty" bson:"contactEmails,omitempty"`
+	// ContactNumbers *[]string            `json:"contactNumbers,omitempty" bson:"contactNumbers,omitempty"`
 }

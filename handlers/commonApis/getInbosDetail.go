@@ -73,6 +73,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 	var email string
 	var dialCode string
 	var number string
+	var position *string
 	var pinCode *string
 	var domain string
 	var userStoreIds []primitive.ObjectID
@@ -155,6 +156,42 @@ func FetchInboxById(c *fiber.Ctx) error {
 			Address:           userData.StoreManager.Address.Address,
 			ZipCode:           userData.StoreManager.Address.ZipCode,
 		}
+		if userData.StoreManager.Stores != nil && len(userData.StoreManager.Stores) > 0 {
+			userStoreIds = userData.StoreManager.Stores
+		}
+		permissions = mapPermissionsInboxDetail(userData.Permissions)
+		var dealerIDs []primitive.ObjectID
+		if len(userStoreIds) > 0 {
+			dealerFilter := bson.M{
+				"dealer.stores": bson.M{"$in": userStoreIds},
+			}
+
+			dealerCursor, err := database.GetCollection("user").Find(ctx, dealerFilter)
+			if err != nil {
+				return c.Status(fiber.StatusInternalServerError).JSON(inbox.InboxDetailResDto{
+					Status:  false,
+					Message: "Error fetching dealer details: " + err.Error(),
+				})
+			}
+			defer dealerCursor.Close(ctx)
+
+			for dealerCursor.Next(ctx) {
+				var dealer entity.VeryUserEntity
+				if err := dealerCursor.Decode(&dealer); err != nil {
+					continue
+				}
+				dealerIDs = append(dealerIDs, dealer.Id)
+			}
+			dealerId = dealerIDs[0]
+		}
+	case "masterAgentRepresentative":
+		firstName = userData.MasterAgentRepresentative.FirstName
+		lastName = userData.MasterAgentRepresentative.LastName
+		email = userData.Login.Email
+		dialCode = userData.MasterAgentRepresentative.MobileNumber.DialCode
+		number = userData.MasterAgentRepresentative.MobileNumber.Number
+		position = &userData.MasterAgentRepresentative.Position
+		domain = userData.MasterAgentRepresentative.Domain
 		if userData.StoreManager.Stores != nil && len(userData.StoreManager.Stores) > 0 {
 			userStoreIds = userData.StoreManager.Stores
 		}
@@ -354,6 +391,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 			Domain:    &domain,
 			Role:      userData.Role,
 			LastName:  lastName,
+			Position:  position,
 			DealerId:  dealerId,
 			Email:     email,
 			MobileNumber: inbox.MobileNumber{

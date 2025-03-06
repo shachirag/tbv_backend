@@ -147,12 +147,16 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 	var roleShortName string
 	var permissions *[]customerAuth.Permissions
 	var status *string
+	var masterAgentId *primitive.ObjectID
 	callback := func(sessCtx mongo.SessionContext) (any, error) {
 		displayedOnly := []string{}
 		switch data.Role {
 		case "dealer":
 			displayedOnly = []string{"admin"}
 			userId, roleShortName, status, permissions, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
+		case "masterAgentRepresentative":
+			displayedOnly = []string{"masterAgent"}
+			userId, roleShortName, status, permissions, masterAgentId, err = processDefaultUserMasterAgentRepresentative(sessCtx, data, storeData.Id, hashedPassword)
 		case "districtManager":
 			displayedOnly = []string{"admin", "dealer"}
 			userId, roleShortName, status, permissions, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
@@ -182,6 +186,8 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 			LastName:      data.LastName,
 			UserId:        *userId,
 			Status:        "pending",
+			MasterAgentId: masterAgentId,
+			Role:          data.Role,
 			DisplayedOnly: displayedOnly,
 			CreatedAt:     time.Now().UTC(),
 			UpdatedAt:     time.Now().UTC(),
@@ -261,6 +267,93 @@ func convertAddAddressRes(input *customerAuth.StoreAddress) *customerAuth.StoreA
 	}
 
 	return &keyEventsEntity
+}
+
+func processDefaultUserMasterAgentRepresentative(sessCtx context.Context, data customerAuth.SignupVerifyOtpReqDto, mainTspId primitive.ObjectID, hashedPassword []byte) (*primitive.ObjectID, string, *string, *[]customerAuth.Permissions, *primitive.ObjectID, error) {
+	userColl := database.GetCollection("user")
+
+	filter := bson.M{
+		"login.email":                      data.Email,
+		"status.isDeleted":                 false,
+		"status.isBlocked":                 false,
+		"status.registration.isRegistered": false,
+	}
+	result := userColl.FindOne(sessCtx, filter)
+	if result.Err() != nil {
+		if result.Err() == mongo.ErrNoDocuments {
+			return nil, "", nil, nil, nil, result.Err()
+		}
+		return nil, "", nil, nil, nil, result.Err()
+	}
+
+	var userData entity.VeryUserEntity
+	if err := result.Decode(&userData); err != nil {
+		return nil, "", nil, nil, nil, err
+	}
+
+	if data.Role != "dealer" {
+		var tspIdFound bool
+		if userData.MasterAgentRepresentative != nil {
+			for _, storeId := range userData.MasterAgentRepresentative.Stores {
+				if storeId == mainTspId {
+					tspIdFound = true
+					break
+				}
+			}
+		}
+		if !tspIdFound {
+			return nil, "", nil, nil, nil, fmt.Errorf("invalid tspId: The provided tspId does not match any of your assigned store IDs. Please check your tspId")
+		}
+	}
+
+	masterAgentId := primitive.ObjectID{}
+	if userData.MasterAgentRepresentative != nil {
+		masterAgentId = *userData.MasterAgentRepresentative.MasterAgentId
+	}
+
+	var customerEntity subEntity.VeryUserEntitySubEntity
+	registrationRequestStatus := "pending"
+	customerEntity = subEntity.VeryUserEntitySubEntity{
+		Login: subEntity.Login{
+			Email:    data.Email,
+			Password: string(hashedPassword),
+		},
+		Status: subEntity.Status{
+			Registration: subEntity.Registration{
+				RegistrationRequestStatus: &registrationRequestStatus,
+			},
+		},
+		MasterAgentRepresentative: &subEntity.MasterAgentRepresentativeRoleEntity{
+			FirstName: data.FirstName,
+			LastName:  data.LastName,
+			Email:     data.Email,
+			MobileNumber: subEntity.MobileNumber{
+				DialCode: data.MobileNumber.DialCode,
+				Number:   data.MobileNumber.Number,
+			},
+			Position:      userData.MasterAgentRepresentative.Position,
+			Stores:        userData.MasterAgentRepresentative.Stores,
+			Domain:        userData.MasterAgentRepresentative.Domain,
+			MasterAgentId: &masterAgentId,
+		},
+		UpdatedAt: time.Now().UTC(),
+	}
+
+	userUpdateFilter := bson.M{
+		"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
+		"status.isDeleted": false,
+		"status.isBlocked": false,
+	}
+
+	_, err := userColl.UpdateOne(sessCtx, userUpdateFilter, bson.M{"$set": customerEntity})
+	if err != nil {
+		return nil, "", nil, nil, nil, err
+	}
+
+	mappedPermissions := mapPermissions(userData.Permissions)
+	userStatus := "pending"
+
+	return &userData.Id, userData.RoleShortName, &userStatus, mappedPermissions, &masterAgentId, nil
 }
 
 func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyOtpReqDto, mainTspId primitive.ObjectID, storeEmail string, hashedPassword []byte) (*primitive.ObjectID, string, *string, *[]customerAuth.Permissions, error) {

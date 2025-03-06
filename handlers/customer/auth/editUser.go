@@ -119,6 +119,18 @@ func UpdateCustomer(c *fiber.Ctx) error {
 				"updatedAt":                             time.Now().UTC(),
 			},
 		}
+	case "masterAgentRepresentative":
+		update = bson.M{
+			"$set": bson.M{
+				"masterAgentRepresentative.firstName":           data.FirstName,
+				"masterAgentRepresentative.lastName":            data.LastName,
+				"masterAgentRepresentative.domain":              data.Domain,
+				"masterAgentRepresentative.mobileNumber.number": data.Number,
+				"masterAgentRepresentative.position":            data.Position,
+				"masterAgentRepresentative.image":               imageURL,
+				"updatedAt":                                     time.Now().UTC(),
+			},
+		}
 	case "dealer":
 		update = bson.M{
 			"$set": bson.M{

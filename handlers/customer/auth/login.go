@@ -184,6 +184,24 @@ func LoginCustomer(c *fiber.Ctx) error {
 			},
 			Permissions: mapPermissions(selectedEntity.Permissions),
 		}
+	case "masterAgentRepresentative":
+		customerRes = customerAuth.CustomerResDto{
+			Id:            selectedEntity.Id,
+			Role:          selectedEntity.Role,
+			RoleShortName: selectedEntity.RoleShortName,
+			FirstName:     selectedEntity.MasterAgentRepresentative.FirstName,
+			LastName:      selectedEntity.MasterAgentRepresentative.LastName,
+			Domain:        &selectedEntity.MasterAgentRepresentative.Domain,
+			Email:         selectedEntity.Login.Email,
+			Image:         selectedEntity.MasterAgentRepresentative.Image,
+			MobileNumber: customerAuth.MobileNumber{
+				DialCode: selectedEntity.MasterAgentRepresentative.MobileNumber.DialCode,
+				Number:   selectedEntity.MasterAgentRepresentative.MobileNumber.Number,
+			},
+			Position:    &selectedEntity.MasterAgentRepresentative.Position,
+			Status:      &registrationRequestStatus,
+			Permissions: mapPermissions(selectedEntity.Permissions),
+		}
 	case "districtManager":
 		customerRes = customerAuth.CustomerResDto{
 			Id:            selectedEntity.Id,

@@ -82,6 +82,7 @@ func DeleteStore(c *fiber.Ctx) error {
 			"$or": []bson.M{
 				{"dealer.stores": storeObjId},
 				{"masterAgent.stores": storeObjId},
+				{"masterAgentRepresentative.stores": storeObjId},
 				{"districtManager.stores": storeObjId},
 				{"storeManager.stores": storeObjId},
 				{"storeAssistantManager.stores": storeObjId},
@@ -92,13 +93,14 @@ func DeleteStore(c *fiber.Ctx) error {
 
 		userUpdate := bson.M{
 			"$pull": bson.M{
-				"dealer.stores":                storeObjId,
-				"masterAgent.stores":           storeObjId,
-				"districtManager.stores":       storeObjId,
-				"storeManager.stores":          storeObjId,
-				"storeAssistantManager.stores": storeObjId,
-				"storeAssociate.stores":        storeObjId,
-				"operation.stores":             storeObjId,
+				"dealer.stores":                    storeObjId,
+				"masterAgentRepresentative.stores": storeObjId,
+				"masterAgent.stores":               storeObjId,
+				"districtManager.stores":           storeObjId,
+				"storeManager.stores":              storeObjId,
+				"storeAssistantManager.stores":     storeObjId,
+				"storeAssociate.stores":            storeObjId,
+				"operation.stores":                 storeObjId,
 			},
 		}
 

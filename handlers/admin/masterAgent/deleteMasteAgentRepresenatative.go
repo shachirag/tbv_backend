@@ -33,17 +33,12 @@ func DeleteMasterAgentRepresentative(c *fiber.Ctx) error {
 	}
 
 	filter := bson.M{
-		"_id": data.MasterAgentId,
-		"masterAgentRep": bson.M{
-			"$elemMatch": bson.M{
-				"id": data.RepId,
-			},
-		},
+		"_id": data.MasterAgentRepresentativeId,
 	}
 
 	repUpdate := bson.M{
-		"$pull": bson.M{
-			"masterAgentRep": bson.M{"id": data.RepId},
+		"$set": bson.M{
+			"status.isDeleted": true,
 		},
 	}
 

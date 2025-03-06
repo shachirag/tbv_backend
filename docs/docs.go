@@ -3450,6 +3450,11 @@ const docTemplate = `{
                         "in": "formData"
                     },
                     {
+                        "type": "string",
+                        "name": "position",
+                        "in": "formData"
+                    },
+                    {
                         "type": "file",
                         "description": "customer profile image",
                         "name": "newCustomerImage",
@@ -3529,29 +3534,6 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/customerAuth.CustomerResponseDto"
-                        }
-                    }
-                }
-            }
-        },
-        "/customerAdmin/userRole/fetchDistrictStores": {
-            "get": {
-                "description": "Fetch districts stores",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "admin"
-                ],
-                "summary": "Fetch districts stores",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/dealer.DistrictStoresResDto"
                         }
                     }
                 }
@@ -4168,6 +4150,9 @@ const docTemplate = `{
                 "pinNumber": {
                     "type": "string"
                 },
+                "position": {
+                    "type": "string"
+                },
                 "role": {
                     "type": "string"
                 },
@@ -4777,51 +4762,6 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
-                }
-            }
-        },
-        "dealer.DistrictStores": {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                }
-            }
-        },
-        "dealer.DistrictStoresRes": {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "stores": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/dealer.DistrictStores"
-                    }
-                }
-            }
-        },
-        "dealer.DistrictStoresResDto": {
-            "type": "object",
-            "properties": {
-                "data": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/dealer.DistrictStoresRes"
-                    }
-                },
-                "message": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "boolean"
                 }
             }
         },
@@ -5564,6 +5504,9 @@ const docTemplate = `{
                 "pinNumber": {
                     "type": "string"
                 },
+                "position": {
+                    "type": "string"
+                },
                 "role": {
                     "type": "string"
                 },
@@ -6008,6 +5951,12 @@ const docTemplate = `{
         "masterAgent.AddMasterAgentRepReqDto": {
             "type": "object",
             "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "isMasterAgentAutoApproval": {
+                    "type": "boolean"
+                },
                 "masterAgentId": {
                     "type": "string"
                 },
@@ -6073,10 +6022,8 @@ const docTemplate = `{
         "masterAgent.DeleteMasterAgentRepReqDto": {
             "type": "object",
             "properties": {
-                "masterAgentId": {
-                    "type": "string"
-                },
-                "repId": {
+                "masterAgentRepresentativeId": {
+                    "description": "RepId                       primitive.ObjectID ` + "`" + `json:\"repId\" bson:\"repId\"` + "`" + `",
                     "type": "string"
                 }
             }

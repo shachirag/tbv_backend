@@ -7,17 +7,32 @@ import (
 )
 
 type VeryUserEntitySubEntity struct {
-	Login                 Login                               `json:"login" bson:"login"`
-	Status                Status                              `json:"status" bson:"status"`
-	Dealer                *DealerRoleSubEntity                `json:"dealer,omitempty" bson:"dealer,omitempty"`
-	MasterAgent           *MasterAgentRoleSubEntity           `json:"masterAgent,omitempty" bson:"masterAgent,omitempty"`
-	StoreManager          *StoreManagerRoleSubEntity          `json:"storeManager,omitempty" bson:"storeManager,omitempty"`
-	DistrictManager       *DistrictManagerRoleSubEntity       `json:"districtManager,omitempty" bson:"districtManager,omitempty"`
-	StoreAssistantManager *StoreAssistantManagerRoleSubEntity `json:"storeAssistantManager,omitempty" bson:"storeAssistantManager,omitempty"`
-	StoreAssociate        *StoreAssociateRoleSubEntity        `json:"storeAssociate,omitempty" bson:"storeAssociate,omitempty"`
-	Operation             *OperationRoleSubEntity             `json:"operation,omitempty" bson:"operation,omitempty"`
-	Admin                 *AdminRoleSubEntity                 `json:"admin,omitempty" bson:"admin,omitempty"`
-	UpdatedAt             time.Time                           `json:"updatedAt" bson:"updatedAt"`
+	Login                     Login                                `json:"login" bson:"login"`
+	Status                    Status                               `json:"status" bson:"status"`
+	Dealer                    *DealerRoleSubEntity                 `json:"dealer,omitempty" bson:"dealer,omitempty"`
+	MasterAgent               *MasterAgentRoleSubEntity            `json:"masterAgent,omitempty" bson:"masterAgent,omitempty"`
+	MasterAgentRepresentative *MasterAgentRepresentativeRoleEntity `json:"masterAgentRepresentative,omitempty" bson:"masterAgentRepresentative,omitempty"`
+	StoreManager              *StoreManagerRoleSubEntity           `json:"storeManager,omitempty" bson:"storeManager,omitempty"`
+	DistrictManager           *DistrictManagerRoleSubEntity        `json:"districtManager,omitempty" bson:"districtManager,omitempty"`
+	StoreAssistantManager     *StoreAssistantManagerRoleSubEntity  `json:"storeAssistantManager,omitempty" bson:"storeAssistantManager,omitempty"`
+	StoreAssociate            *StoreAssociateRoleSubEntity         `json:"storeAssociate,omitempty" bson:"storeAssociate,omitempty"`
+	Operation                 *OperationRoleSubEntity              `json:"operation,omitempty" bson:"operation,omitempty"`
+	Admin                     *AdminRoleSubEntity                  `json:"admin,omitempty" bson:"admin,omitempty"`
+	UpdatedAt                 time.Time                            `json:"updatedAt" bson:"updatedAt"`
+}
+
+type MasterAgentRepresentativeRoleEntity struct {
+	FirstName     string               `json:"firstName" bson:"firstName"`
+	LastName      string               `json:"lastName" bson:"lastName"`
+	Email         string               `json:"email" bson:"email"`
+	MobileNumber  MobileNumber         `json:"mobileNumber" bson:"mobileNumber"`
+	Position      string               `json:"position" bson:"position"`
+	Stores        []primitive.ObjectID `json:"stores" bson:"stores"`
+	Domain        string               `json:"domain" bson:"domain"`
+	Image         string               `json:"image" bson:"image"`
+	MasterAgentId *primitive.ObjectID  `json:"masterAgentId,omitempty" bson:"masterAgentId,omitempty"`
+	// ContactEmails  *[]string            `json:"contactEmails,omitempty" bson:"contactEmails,omitempty"`
+	// ContactNumbers *[]string            `json:"contactNumbers,omitempty" bson:"contactNumbers,omitempty"`
 }
 
 type Login struct {

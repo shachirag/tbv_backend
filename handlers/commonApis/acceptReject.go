@@ -89,7 +89,7 @@ func AcceptOrRejectRequest(c *fiber.Ctx) error {
 		switch data.Role {
 		case "dealer":
 			updateErr = updateUserData(sessCtx, inboxData.UserId, data, middlewareData)
-		case "masterAgent":
+		case "masterAgentRepresentative":
 			updateErr = updateUserData(sessCtx, inboxData.UserId, data, middlewareData)
 		case "districtManager":
 			updateErr = updateUserData(sessCtx, inboxData.UserId, data, middlewareData)
@@ -175,6 +175,11 @@ func updateUserData(ctx context.Context, id primitive.ObjectID, data dealer.Acce
 		switch data.Role {
 		case "dealer":
 			update["$set"].(bson.M)["dealer.stores"] = data.StoreIds
+			update["$set"].(bson.M)["status.registration.isRegistered"] = true
+			update["$set"].(bson.M)["status.registration.registrationAcceptedBy.id"] = middlewareData.Id
+			update["$set"].(bson.M)["status.registration.registrationAcceptedBy.role"] = middlewareData.Role
+		case "masterAgentRepresentative":
+			update["$set"].(bson.M)["masterAgentRepresentative.stores"] = data.StoreIds
 			update["$set"].(bson.M)["status.registration.isRegistered"] = true
 			update["$set"].(bson.M)["status.registration.registrationAcceptedBy.id"] = middlewareData.Id
 			update["$set"].(bson.M)["status.registration.registrationAcceptedBy.role"] = middlewareData.Role

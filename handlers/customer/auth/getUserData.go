@@ -87,6 +87,12 @@ func FetchCustomerById(c *fiber.Ctx) error {
 				isEdit:   false,
 				isDelete: false,
 			},
+			"masterAgentRepresentative": {
+				roles:    []string{"District Managers", "Store Managers", "Store Assistant Managers", "Store Associates", "Operations"},
+				isAdd:    false,
+				isEdit:   false,
+				isDelete: false,
+			},
 			"dealer": {
 				roles:    []string{"District Managers", "Store Managers", "Store Assistant Managers", "Store Associates", "Operations"},
 				isAdd:    true,
@@ -217,18 +223,51 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			})
 		}
 
-		var masterAgentReps []customerAuth.MasterAgentRep
-		if userDate.MasterAgentRep != nil {
-			for _, masterAgentRep := range *userDate.MasterAgentRep {
-				masterAgentReps = append(masterAgentReps, customerAuth.MasterAgentRep{
-					Id:          masterAgentRep.Id,
-					RepName:     masterAgentRep.RepName,
-					RepMobile:   masterAgentRep.RepMobile,
-					RepPosition: masterAgentRep.RepPosition,
-				})
-
-			}
+		var masterAgentRepsData []entity.VeryUserEntity
+		masterAgentRepresentativeFilter := bson.M{
+			"masterAgentRepresentative.masterAgentId": userDate.Id,
+			"status.isDeleted":                        false,
+			"status.isBlocked":                        false,
 		}
+		cur, err := database.GetCollection("user").Find(ctx, masterAgentRepresentativeFilter)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.LoginCustomerResDto{
+				Status:  false,
+				Message: "Failed to fetch master agent representatives: " + err.Error(),
+			})
+		}
+		defer cur.Close(ctx)
+
+		err = cur.All(ctx, &masterAgentRepsData)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.LoginCustomerResDto{
+				Status:  false,
+				Message: "Failed to decode master agent representatives: " + err.Error(),
+			})
+		}
+
+		var masterAgentReps []customerAuth.MasterAgentRep
+		for _, masterAgentRep := range masterAgentRepsData {
+			firstName := ""
+			lastName := ""
+			dialCode := ""
+			number := ""
+			position := ""
+			if masterAgentRep.MasterAgentRepresentative != nil {
+				firstName = masterAgentRep.MasterAgentRepresentative.FirstName
+				lastName = masterAgentRep.MasterAgentRepresentative.LastName
+				dialCode = masterAgentRep.MasterAgentRepresentative.MobileNumber.DialCode
+				number = masterAgentRep.MasterAgentRepresentative.MobileNumber.Number
+				position = masterAgentRep.MasterAgentRepresentative.Position
+			}
+			masterAgentReps = append(masterAgentReps, customerAuth.MasterAgentRep{
+				Id:          masterAgentRep.Id,
+				RepName:     firstName + " " + lastName,
+				RepMobile:   dialCode + " " + number,
+				RepPosition: position,
+			})
+		}
+
 		customerRes = customerAuth.CustomerResDto{
 			Id:             userDate.Id,
 			Role:           userDate.Role,
@@ -258,6 +297,41 @@ func FetchCustomerById(c *fiber.Ctx) error {
 				City:              userDate.MasterAgent.Address.City,
 			},
 			Permissions: mapPermissions(userDate.Permissions),
+		}
+	case "masterAgentRepresentative":
+		storeIds := []primitive.ObjectID{}
+		if userDate.MasterAgentRepresentative != nil {
+			storeIds = userDate.MasterAgentRepresentative.Stores
+		}
+
+		storeDetails, err := fetchStoresByIds(storeIds)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.LoginCustomerResDto{
+				Status:  false,
+				Message: "Failed to fetch store details: " + err.Error(),
+			})
+		}
+
+		customerRes = customerAuth.CustomerResDto{
+			Id:            userDate.Id,
+			Role:          userDate.Role,
+			Listing:       &listings,
+			Domain:        &userDate.MasterAgentRepresentative.Domain,
+			RoleShortName: userDate.RoleShortName,
+			FirstName:     userDate.MasterAgentRepresentative.FirstName,
+			LastName:      userDate.MasterAgentRepresentative.LastName,
+			Email:         userDate.Login.Email,
+			Status:        userDate.Status.Registration.RegistrationRequestStatus,
+			Image:         userDate.MasterAgentRepresentative.Image,
+			Stores:        &storeDetails,
+			MobileNumber: customerAuth.MobileNumber{
+				DialCode: userDate.MasterAgentRepresentative.MobileNumber.DialCode,
+				Number:   userDate.MasterAgentRepresentative.MobileNumber.Number,
+			},
+			IsAddSaleEntry: isAddSaleEntry,
+			IsAddIncident:  isAddIncident,
+			Position:       &userDate.MasterAgentRepresentative.Position,
+			Permissions:    mapPermissions(userDate.Permissions),
 		}
 	case "districtManager":
 		storeIds := []primitive.ObjectID{}

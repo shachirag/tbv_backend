@@ -1,15 +1,22 @@
 package masterAgent
 
 import (
-	"strings"
+	"encoding/base64"
+	"fmt"
+	"os"
+	"strconv"
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/masterAgent"
+	"tbvAssistant/dto/middleware"
 	"tbvAssistant/entity"
+	"tbvAssistant/utils"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.mongodb.org/mongo-driver/mongo"
+	"golang.org/x/crypto/bcrypt"
 )
 
 // @Summary add master agent represenatative
@@ -24,8 +31,7 @@ import (
 // @Router /admin/masterAgents/add-masterAgent-representative [post]
 func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 	var (
-		userColl = database.GetCollection("user")
-		data     masterAgent.AddMasterAgentRepReqDto
+		data masterAgent.AddMasterAgentRepReqDto
 	)
 
 	err := c.BodyParser(&data)
@@ -36,60 +42,208 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 		})
 	}
 
-	filter := bson.M{
-		"_id": data.MasterAgentId,
-		"masterAgentRep": bson.M{
-			"$elemMatch": bson.M{
-				"repName":   strings.ToLower(data.RepName),
-				"repMobile": data.RepMobile,
-			},
-		},
+	middlewareData := middleware.GetMiddlewareData(c)
+
+	filter := bson.M{"_id": middlewareData.Id}
+
+	existingFilter := bson.M{
+		"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
+		"status.isDeleted": false,
+		"status.isBlocked": false,
 	}
 
-	exists, err := userColl.CountDocuments(ctx, filter)
-	if err != nil {
-		return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
+	result := database.GetCollection("user").FindOne(ctx, existingFilter)
+	if result.Err() != nil {
+		if result.Err() == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(masterAgent.AddMasterAgentRepResDto{
+				Status:  false,
+				Message: "user not found",
+			})
+		}
+
+		return c.Status(fiber.StatusInternalServerError).JSON(masterAgent.AddMasterAgentRepResDto{
 			Status:  false,
-			Message: err.Error(),
+			Message: "Error finding user",
+		})
+	}
+
+	var user entity.VeryUserEntity
+	err = result.Decode(&user)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(masterAgent.AddMasterAgentRepResDto{
+			Status:  false,
+			Message: "Failed to decode user data: " + err.Error(),
+		})
+	}
+
+	userFilter := bson.M{
+		"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
+		"status.isDeleted": false,
+		"status.isBlocked": false,
+		"status.registration.registrationRequestStatus": "accepted",
+	}
+
+	exists, err := database.GetCollection("user").CountDocuments(ctx, userFilter)
+	if err != nil {
+		return c.Status(400).JSON(masterAgent.AddMasterAgentRepResDto{
+			Status:  false,
+			Message: "failed to count docs",
 		})
 	}
 
 	if exists > 0 {
 		return c.Status(400).JSON(masterAgent.AddMasterAgentRepResDto{
 			Status:  false,
-			Message: "master agent representative with this email already exists.",
+			Message: "email is already in use",
 		})
 	}
 
-	repFilter := bson.M{
-		"_id": data.MasterAgentId,
+	storeIds := []primitive.ObjectID{}
+	domain := ""
+	if user.MasterAgent != nil {
+		domain = user.MasterAgent.Domain
 	}
 
-	newRep := entity.MasterAgentRep{
-		Id:          primitive.NewObjectID(),
-		RepMobile:   data.RepMobile,
-		RepName:     data.RepName,
-		RepPosition: data.RepPosition,
-	}
+	if data.IsMasterAgentAutoApproval {
+		var encryptedPassword string
+		var randomPassword string
+		var hashedPassword []byte
+		randomPassword = utils.GenerateRandomPassword(12)
+		hashedPassword, err = bcrypt.GenerateFromPassword([]byte(randomPassword), bcrypt.DefaultCost)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(masterAgent.AddMasterAgentRepResDto{
+				Status:  false,
+				Message: "Failed to hash the password: " + err.Error(),
+			})
+		}
+		encryptedPassword = string(hashedPassword)
 
-	repUpdate := bson.M{
-		"$push": bson.M{"masterAgentRep": newRep},
-	}
+		requestStatus := "accepted"
+		newEntity := entity.VeryUserEntity{
+			Id:            primitive.NewObjectID(),
+			Role:          "masterAgentRepresentative",
+			RoleShortName: "MAR",
+			Status: entity.Status{
+				IsDeleted: false,
+				IsBlocked: false,
+				Registration: entity.Registration{
+					RegistrationRequestStatus: &requestStatus,
+					IsRegistered:              true,
+				},
+			},
+			Login: entity.Login{
+				Email:    data.Email,
+				Password: encryptedPassword,
+			},
+			MasterAgentRepresentative: &entity.MasterAgentRepresentativeRoleEntity{
+				FirstName: data.RepName,
+				Stores:    storeIds,
+				Email:     data.Email,
+				MobileNumber: entity.MobileNumber{
+					Number: data.RepMobile,
+				},
+				Domain:        domain,
+				Position:      data.RepPosition,
+				MasterAgentId: (*primitive.ObjectID)(&middlewareData.Id),
+			},
+			CreatedAt:   time.Now().UTC(),
+			UpdatedAt:   time.Now().UTC(),
+			Permissions: user.Permissions,
+		}
 
-	opts := options.Update().SetUpsert(true)
-	updateResult, err := userColl.UpdateOne(ctx, repFilter, repUpdate, opts)
-	if err != nil {
-		return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
-			Status:  false,
-			Message: "Failed to insert agent representative data: " + err.Error(),
-		})
-	}
+		var existingUser any
+		err = database.GetCollection("user").FindOne(ctx, filter).Decode(&existingUser)
+		if err != nil {
+			if err == mongo.ErrNoDocuments {
+				_, insertErr := database.GetCollection("user").InsertOne(ctx, newEntity)
+				if insertErr != nil {
+					return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
+						Status:  false,
+						Message: "failed to add user",
+					})
+				}
+			} else {
+				return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
+					Status:  false,
+					Message: "Internal server error" + err.Error(),
+				})
+			}
+		}
 
-	if updateResult.ModifiedCount == 0 && updateResult.UpsertedCount == 0 {
-		return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
-			Status:  false,
-			Message: "Update operation did not modify any document.",
-		})
+		_, sendErr := utils.SendEmailLoginCreds(data.Email, randomPassword)
+		if sendErr != nil {
+			return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
+				Status:  false,
+				Message: "Internal server error, while sending email: " + sendErr.Error(),
+			})
+		}
+	} else {
+		var mainTspId int64
+		if user.MasterAgent != nil {
+			if len(user.MasterAgent.Stores) > 0 {
+				var storeData entity.VeryNewStoreEntity
+				err := database.GetCollection("store").FindOne(ctx, bson.M{"_id": user.MasterAgent.Stores[0]}).Decode(&storeData)
+				if err != nil {
+					return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
+						Status:  false,
+						Message: "failed to get store",
+					})
+				}
+				mainTspId = storeData.TspId
+			}
+		}
+		tspIDBytes := []byte(strconv.FormatInt(mainTspId, 10))
+		encodedEmail := base64.StdEncoding.EncodeToString([]byte(data.Email))
+		encodedRole := base64.StdEncoding.EncodeToString([]byte("masterAgentRepresentative"))
+		encodedMainStore := base64.StdEncoding.EncodeToString(tspIDBytes)
+
+		expirationTimestamp := time.Now().Add(7 * 24 * time.Hour).Unix()
+		encodedExpiration := base64.StdEncoding.EncodeToString([]byte(strconv.FormatInt(expirationTimestamp, 10)))
+		emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration)
+		fmt.Println(emailLink)
+		// sendErr := utils.SendInvitationUrlEmail(email, emailLink)
+		// if sendErr != nil {
+		// 	return c.Status(500).JSON(store.AddStoreResDto{
+		// 		Status:  false,
+		// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+		// 	})
+		// }
+		_, sendErr := utils.SendEmail(data.Email, emailLink)
+		if sendErr != nil {
+			return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
+				Status:  false,
+				Message: "Internal server error, while sending email: " + sendErr.Error(),
+			})
+		}
+		newEntity := entity.VeryUserEntity{
+			Id:            primitive.NewObjectID(),
+			Role:          "masterAgentRepresentative",
+			RoleShortName: "MAR",
+			Login: entity.Login{
+				Email: data.Email,
+			},
+			MasterAgentRepresentative: &entity.MasterAgentRepresentativeRoleEntity{
+				FirstName: data.RepName,
+				Stores:    storeIds,
+				Email:     data.Email,
+				MobileNumber: entity.MobileNumber{
+					Number: data.RepMobile,
+				},
+				Domain:        domain,
+				Position:      data.RepPosition,
+				MasterAgentId: (*primitive.ObjectID)(&middlewareData.Id),
+			},
+			CreatedAt:   time.Now().UTC(),
+			UpdatedAt:   time.Now().UTC(),
+			Permissions: user.Permissions,
+		}
+		_, insertErr := database.GetCollection("user").InsertOne(ctx, newEntity)
+		if insertErr != nil {
+			return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
+				Status:  false,
+				Message: "failed to add user",
+			})
+		}
 	}
 
 	return c.Status(200).JSON(masterAgent.AddMasterAgentRepResDto{

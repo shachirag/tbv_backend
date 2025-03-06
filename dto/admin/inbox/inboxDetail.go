@@ -9,6 +9,7 @@ type InboxDetailRes struct {
 	Role         string             `json:"role" bson:"role"`
 	LastName     string             `json:"lastName" bson:"lastName"`
 	Email        string             `json:"email" bson:"email"`
+	Position     *string            `json:"position" bson:"position"`
 	Domain       *string            `json:"domain" bson:"domain"`
 	MobileNumber MobileNumber       `json:"mobileNumber" bson:"mobileNumber"`
 	PinNumber    *string            `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`

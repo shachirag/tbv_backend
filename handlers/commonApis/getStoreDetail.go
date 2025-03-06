@@ -100,6 +100,12 @@ func FetchStoreById(c *fiber.Ctx) error {
 			isEdit:   false,
 			isDelete: false,
 		},
+		"masterAgentRepresentative": {
+			roles:    []string{"District Managers", "Store Managers", "Store Assistant Managers", "Store Associates", "Operations"},
+			isAdd:    false,
+			isEdit:   false,
+			isDelete: false,
+		},
 		"admin": {
 			roles:    []string{"District Managers", "Store Managers", "Store Assistant Managers", "Store Associates", "Operations"},
 			isAdd:    true,

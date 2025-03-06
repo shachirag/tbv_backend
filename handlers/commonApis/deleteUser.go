@@ -25,8 +25,8 @@ import (
 // @Router /customerAdmin/common/delete-user [delete]
 func DeleteUser(c *fiber.Ctx) error {
 	var (
-		districtColl = database.GetCollection("user")
-		userId       = c.Query("userId", "")
+		userColl = database.GetCollection("user")
+		userId   = c.Query("userId", "")
 	)
 
 	userObjId, err := primitive.ObjectIDFromHex(userId)
@@ -77,7 +77,7 @@ func DeleteUser(c *fiber.Ctx) error {
 	defer session.EndSession(ctx)
 
 	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
-		updateRes, err := districtColl.UpdateOne(sessCtx, filter, update)
+		updateRes, err := userColl.UpdateOne(sessCtx, filter, update)
 		if err != nil {
 			return nil, errors.New("failed to delete user")
 		}
@@ -92,6 +92,8 @@ func DeleteUser(c *fiber.Ctx) error {
 					"$or": []bson.M{
 						{"districtManager.stores": bson.M{"$in": userData.Dealer.Stores}},
 						{"storeManager.stores": bson.M{"$in": userData.Dealer.Stores}},
+						{"masterAgent.stores": bson.M{"$in": userData.Dealer.Stores}},
+						{"masterAgentRepresentative.stores": bson.M{"$in": userData.Dealer.Stores}},
 						{"storeAssistantManager.stores": bson.M{"$in": userData.Dealer.Stores}},
 						{"storeAssociate.stores": bson.M{"$in": userData.Dealer.Stores}},
 						{"operation.stores": bson.M{"$in": userData.Dealer.Stores}},
@@ -123,6 +125,23 @@ func DeleteUser(c *fiber.Ctx) error {
 			_, err = database.GetCollection("district").UpdateMany(sessCtx, districtFilter, districtUpdate)
 			if err != nil {
 				return nil, errors.New("failed to delete users from district collection")
+			}
+		}
+
+		if userData.Role == "masterAgent" {
+			masterAgentRepresentativeFilter := bson.M{
+				"masterAgentRepresentative.masterAgentId": userObjId,
+			}
+
+			masterAgentRepresentativeUpdate := bson.M{
+				"$set": bson.M{
+					"status.isDeleted": true,
+				},
+			}
+
+			_, err = userColl.UpdateOne(sessCtx, masterAgentRepresentativeFilter, masterAgentRepresentativeUpdate)
+			if err != nil {
+				return nil, errors.New("failed to delete user")
 			}
 		}
 

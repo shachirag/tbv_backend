@@ -49,6 +49,8 @@ func FetchStoresBasedOnRole(c *fiber.Ctx) error {
 		storeIDs = user.Dealer.Stores
 	} else if user.MasterAgent != nil {
 		storeIDs = user.MasterAgent.Stores
+	} else if user.MasterAgentRepresentative != nil {
+		storeIDs = user.MasterAgentRepresentative.Stores
 	} else if user.StoreManager != nil {
 		storeIDs = user.StoreManager.Stores
 	} else if user.StoreAssistantManager != nil {

@@ -6,6 +6,7 @@ type UpdateCustomerReqDto struct {
 	PinNumber   *string  `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
 	Domain      *string  `json:"domain,omitempty" bson:"domain,omitempty"`
 	Number      string   `json:"number" bson:"number"`
+	Position    *string  `json:"position" bson:"position"`
 	Address     *Address `json:"address" bson:"address"`
 	Landline    *string  `json:"landline" bson:"landline"`
 	OldImageUrl string   `json:"oldImageUrl" bson:"oldImageUrl"`

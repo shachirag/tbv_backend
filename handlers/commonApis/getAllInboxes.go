@@ -40,11 +40,17 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 
 	inboxColl := database.GetCollection("inbox")
 	userColl := database.GetCollection("user")
-	filter := bson.M{
-		"status":        "pending",
-		"displayedOnly": middlewareData.Role,
-	}
 
+	filter := bson.M{
+		"status": "pending",
+	}
+	
+	if middlewareData.Role == "masterAgent" {
+		filter["masterAgentId"] = middlewareData.Id 
+	} else {
+		filter["displayedOnly"] = middlewareData.Role
+	}
+	
 	if search != "" {
 		words := strings.Fields(search)
 		var nameConditions []bson.M
@@ -170,6 +176,13 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 			role = userDetails.Role
 			dialCode = userDetails.Operation.MobileNumber.DialCode
 			number = userDetails.Operation.MobileNumber.Number
+		case "masterAgentRepresentative":
+			firstName = userDetails.MasterAgentRepresentative.FirstName
+			lastName = userDetails.MasterAgentRepresentative.LastName
+			email = userDetails.Login.Email
+			role = userDetails.Role
+			dialCode = userDetails.MasterAgentRepresentative.MobileNumber.DialCode
+			number = userDetails.MasterAgentRepresentative.MobileNumber.Number
 		default:
 			return c.Status(fiber.StatusInternalServerError).JSON(inbox.GetInboxPaginationRes{
 				Status:  false,

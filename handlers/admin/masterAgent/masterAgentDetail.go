@@ -52,6 +52,52 @@ func FetchMasterAgentById(c *fiber.Ctx) error {
 		})
 	}
 
+	var masterAgentRepsData []entity.VeryUserEntity
+	masterAgentRepresentativeFilter := bson.M{
+		"masterAgentRepresentative.masterAgentId": objID,
+		"status.isDeleted":                        false,
+		"status.isBlocked":                        false,
+	}
+	cur, err := database.GetCollection("user").Find(ctx, masterAgentRepresentativeFilter)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(masterAgent.MasterAgentDetailResDto{
+			Status:  false,
+			Message: "Failed to fetch master agent representatives: " + err.Error(),
+		})
+	}
+	defer cur.Close(ctx)
+
+	err = cur.All(ctx, &masterAgentRepsData)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(masterAgent.MasterAgentDetailResDto{
+			Status:  false,
+			Message: "Failed to decode master agent representatives: " + err.Error(),
+		})
+	}
+
+	var masterAgentReps []masterAgent.MasterAgentRep
+	for _, masterAgentRep := range masterAgentRepsData {
+		firstName := ""
+		lastName := ""
+		dialCode := ""
+		number := ""
+		position := ""
+		if masterAgentRep.MasterAgentRepresentative != nil {
+			firstName = masterAgentRep.MasterAgentRepresentative.FirstName
+			lastName = masterAgentRep.MasterAgentRepresentative.LastName
+			dialCode = masterAgentRep.MasterAgentRepresentative.MobileNumber.DialCode
+			number = masterAgentRep.MasterAgentRepresentative.MobileNumber.Number
+			position = masterAgentRep.MasterAgentRepresentative.Position
+		}
+		masterAgentReps = append(masterAgentReps, masterAgent.MasterAgentRep{
+			Id:          masterAgentRep.Id,
+			RepName:     firstName + " " + lastName,
+			RepMobile:   dialCode + " " + number,
+			RepPosition: position,
+		})
+
+	}
+
 	address := &masterAgent.Address{
 		MainOfficeAddress: masterAgentData.MasterAgent.Address.MainOfficeAddress,
 		City:              masterAgentData.MasterAgent.Address.City,
@@ -71,19 +117,6 @@ func FetchMasterAgentById(c *fiber.Ctx) error {
 			Status:  false,
 			Message: "Failed to fetch store details: " + err.Error(),
 		})
-	}
-
-	var masterAgentReps []masterAgent.MasterAgentRep
-	if masterAgentData.MasterAgentRep != nil {
-		for _, masterAgentRep := range *masterAgentData.MasterAgentRep {
-			masterAgentReps = append(masterAgentReps, masterAgent.MasterAgentRep{
-				Id:          masterAgentRep.Id,
-				RepName:     masterAgentRep.RepName,
-				RepMobile:   masterAgentRep.RepMobile,
-				RepPosition: masterAgentRep.RepPosition,
-			})
-
-		}
 	}
 
 	return c.Status(fiber.StatusOK).JSON(masterAgent.MasterAgentDetailResDto{
