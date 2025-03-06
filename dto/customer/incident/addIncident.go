@@ -14,8 +14,9 @@ type AddIncidentReqDto struct {
 }
 
 type AddIncidentResDto struct {
-	Status  bool   `json:"status" bson:"status"`
-	Message string `json:"message" bson:"message"`
+	Status     bool               `json:"status" bson:"status"`
+	Message    string             `json:"message" bson:"message"`
+	IncidentId primitive.ObjectID `json:"incidentId" bson:"incidentId"`
 }
 
 type DeleteIncidentResDto struct {

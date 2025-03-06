@@ -1,7 +1,6 @@
 package auth
 
 import (
-	"fmt"
 	"tbvAssistant/database"
 	customerAuth "tbvAssistant/dto/customer/auth"
 	middleware "tbvAssistant/dto/middleware"
@@ -605,8 +604,6 @@ func fetchStoresByIds(userStoreIds []primitive.ObjectID) ([]customerAuth.Stores,
 			}
 		}
 	}
-
-	fmt.Println(dealerIDs)
 
 	// Collect Master Agent IDs
 	var masterAgentIDs []primitive.ObjectID

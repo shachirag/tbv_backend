@@ -53,6 +53,49 @@ func EditStore(c *fiber.Ctx) error {
 		})
 	}
 
+	if storeData.TspId != data.TspId {
+		existingFilter := bson.M{"tspId": data.TspId, "isDeleted": false}
+		tspExists, err := storeColl.CountDocuments(ctx, existingFilter)
+		if err != nil {
+			return c.Status(500).JSON(store.AddStoreResDto{
+				Status:  false,
+				Message: err.Error(),
+			})
+		}
+		if tspExists > 0 {
+			return c.Status(400).JSON(store.AddStoreResDto{
+				Status:  false,
+				Message: "Store with this tspId already exists.",
+			})
+		}
+	}
+
+	if storeData.StoreEmail != data.StoreEmail {
+		storeEmailFilter := bson.M{"storeEmail": data.StoreEmail, "isDeleted": false}
+		storeEmailExists, err := storeColl.CountDocuments(ctx, storeEmailFilter)
+		if err != nil {
+			return c.Status(500).JSON(store.AddStoreResDto{
+				Status:  false,
+				Message: err.Error(),
+			})
+		}
+		if storeEmailExists > 0 {
+			return c.Status(400).JSON(store.AddStoreResDto{
+				Status:  false,
+				Message: "Store with this store email already exists.",
+			})
+		}
+	}
+
+	if data.NewDealer != nil && data.NewMasterAgent != nil {
+		if data.NewDealer.Email == data.NewMasterAgent.Email {
+			return c.Status(400).JSON(store.AddStoreResDto{
+				Status:  false,
+				Message: "A dealer and a master agent cannot have the same email.",
+			})
+		}
+	}
+
 	storeId := data.StoreId
 	if data.NewDealer != nil || (data.DealerId != nil && *data.DealerId != storeData.Dealer.Id) {
 		storeId = primitive.NewObjectID()
@@ -233,7 +276,7 @@ func EditStore(c *fiber.Ctx) error {
 			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
 			// 	})
 			// }
-	
+
 			_, sendErr := utils.SendEmailLoginCreds(email, randomPassword)
 			if sendErr != nil {
 				return c.Status(500).JSON(store.AddStoreResDto{
@@ -257,9 +300,9 @@ func EditStore(c *fiber.Ctx) error {
 
 	if data.NewDealer != nil {
 		emailFilter := bson.M{
-			"dealer.contactEmails":                          primitive.Regex{Pattern: data.NewDealer.Email, Options: "i"},
-			"status.isDeleted":                              false,
-			"status.isBlocked":                              false,
+			"dealer.contactEmails": primitive.Regex{Pattern: data.NewDealer.Email, Options: "i"},
+			"status.isDeleted":     false,
+			"status.isBlocked":     false,
 			// "status.registration.registrationRequestStatus": "accepted",
 		}
 
@@ -279,9 +322,9 @@ func EditStore(c *fiber.Ctx) error {
 		}
 
 		numberFilter := bson.M{
-			"dealer.contactNumbers":                         data.NewDealer.ContactNumber,
-			"status.isDeleted":                              false,
-			"status.isBlocked":                              false,
+			"dealer.contactNumbers": data.NewDealer.ContactNumber,
+			"status.isDeleted":      false,
+			"status.isBlocked":      false,
 			// "status.registration.registrationRequestStatus": "accepted",
 		}
 
@@ -427,7 +470,7 @@ func EditStore(c *fiber.Ctx) error {
 			encodedExpiration := base64.StdEncoding.EncodeToString([]byte(strconv.FormatInt(expirationTimestamp, 10)))
 			emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration)
 			// fmt.Println(emailLink)
-	
+
 			// sendErr := utils.SendInvitationUrlEmail(email, emailLink)
 			// if sendErr != nil {
 			// 	return c.Status(500).JSON(store.AddStoreResDto{

@@ -74,6 +74,15 @@ func AddStore(c *fiber.Ctx) error {
 		})
 	}
 
+	if data.NewDealer != nil && data.NewMasterAgent != nil {
+		if data.NewDealer.Email == data.NewMasterAgent.Email {
+			return c.Status(400).JSON(store.AddStoreResDto{
+				Status:  false,
+				Message: "A dealer and a master agent cannot have the same email.",
+			})
+		}
+	}
+
 	storeId := primitive.NewObjectID()
 
 	dealerFirstName := ""
@@ -292,13 +301,13 @@ func AddStore(c *fiber.Ctx) error {
 			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
 			// 	})
 			// }
-			_, sendErr := utils.SendEmail(email, emailLink)
-			if sendErr != nil {
-				return c.Status(500).JSON(store.AddStoreResDto{
-					Status:  false,
-					Message: "Internal server error, while sending email: " + sendErr.Error(),
-				})
-			}
+			// _, sendErr := utils.SendEmail(email, emailLink)
+			// if sendErr != nil {
+			// 	return c.Status(500).JSON(store.AddStoreResDto{
+			// 		Status:  false,
+			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+			// 	})
+			// }
 		}
 	}
 
@@ -444,13 +453,13 @@ func AddStore(c *fiber.Ctx) error {
 			// 	})
 			// }
 
-			_, sendErr := utils.SendEmailLoginCreds(email, randomPassword)
-			if sendErr != nil {
-				return c.Status(500).JSON(store.AddStoreResDto{
-					Status:  false,
-					Message: "Internal server error, while sending email: " + sendErr.Error(),
-				})
-			}
+			// _, sendErr := utils.SendEmailLoginCreds(email, randomPassword)
+			// if sendErr != nil {
+			// 	return c.Status(500).JSON(store.AddStoreResDto{
+			// 		Status:  false,
+			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+			// 	})
+			// }
 		}
 
 		result, err := userColl.InsertOne(ctx, newMasterAgent)

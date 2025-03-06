@@ -82,8 +82,9 @@ func AddIncident(c *fiber.Ctx) error {
 
 	incidentId := fmt.Sprintf("%06d", currentCount+1)
 
+	incidentObjectId := primitive.NewObjectID()
 	incidentData = entity.IncidentEntity{
-		Id:               primitive.NewObjectID(),
+		Id:               incidentObjectId,
 		Brand:            data.Brand,
 		Number:           data.Number,
 		StoreId:          *data.StoreId,
@@ -154,8 +155,9 @@ func AddIncident(c *fiber.Ctx) error {
 	}
 
 	fitnessRes := incident.AddIncidentResDto{
-		Status:  true,
-		Message: "Incident added successfully",
+		Status:     true,
+		Message:    "Incident added successfully",
+		IncidentId: incidentObjectId,
 	}
 	return c.Status(fiber.StatusOK).JSON(fitnessRes)
 }
