@@ -56,6 +56,7 @@ func AddDistrict(c *fiber.Ctx) error {
 	}
 
 	filter := bson.M{
+		"dealerId":  data.DealerId,
 		"name":      primitive.Regex{Pattern: data.Name, Options: "i"},
 		"isDeleted": false,
 	}

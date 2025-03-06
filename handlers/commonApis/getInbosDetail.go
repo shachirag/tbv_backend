@@ -192,8 +192,8 @@ func FetchInboxById(c *fiber.Ctx) error {
 		number = userData.MasterAgentRepresentative.MobileNumber.Number
 		position = &userData.MasterAgentRepresentative.Position
 		domain = userData.MasterAgentRepresentative.Domain
-		if userData.StoreManager.Stores != nil && len(userData.StoreManager.Stores) > 0 {
-			userStoreIds = userData.StoreManager.Stores
+		if userData.MasterAgentRepresentative.Stores != nil && len(userData.MasterAgentRepresentative.Stores) > 0 {
+			userStoreIds = userData.MasterAgentRepresentative.Stores
 		}
 		permissions = mapPermissionsInboxDetail(userData.Permissions)
 		var dealerIDs []primitive.ObjectID

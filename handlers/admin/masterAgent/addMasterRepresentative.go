@@ -96,6 +96,7 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 	domain := ""
 	if user.MasterAgent != nil {
 		domain = user.MasterAgent.Domain
+		storeIds = user.MasterAgent.Stores
 	}
 
 	if data.IsMasterAgentAutoApproval {
