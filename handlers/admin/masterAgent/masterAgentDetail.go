@@ -90,10 +90,11 @@ func FetchMasterAgentById(c *fiber.Ctx) error {
 			position = masterAgentRep.MasterAgentRepresentative.Position
 		}
 		masterAgentReps = append(masterAgentReps, masterAgent.MasterAgentRep{
-			Id:          masterAgentRep.Id,
-			RepName:     firstName + " " + lastName,
-			RepMobile:   dialCode + " " + number,
-			RepPosition: position,
+			Id:           masterAgentRep.Id,
+			RepName:      firstName + " " + lastName,
+			RepMobile:    dialCode + " " + number,
+			RepPosition:  position,
+			IsRegistered: masterAgentRep.Status.Registration.IsRegistered,
 		})
 
 	}
@@ -144,7 +145,9 @@ func FetchMasterAgentById(c *fiber.Ctx) error {
 func fetchStoresByIds(masterAgentId primitive.ObjectID, masterAgentStoreIds []primitive.ObjectID) ([]masterAgent.Stores, error) {
 	storeColl := database.GetCollection("store")
 	userColl := database.GetCollection("user")
-
+	if len(masterAgentStoreIds) == 0 {
+		return []masterAgent.Stores{}, nil
+	}
 	cursor, err := storeColl.Find(ctx, bson.M{"_id": bson.M{"$in": masterAgentStoreIds}})
 	if err != nil {
 		return nil, err

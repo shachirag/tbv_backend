@@ -46,13 +46,7 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 
 	filter := bson.M{"_id": middlewareData.Id}
 
-	existingFilter := bson.M{
-		"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
-		"status.isDeleted": false,
-		"status.isBlocked": false,
-	}
-
-	result := database.GetCollection("user").FindOne(ctx, existingFilter)
+	result := database.GetCollection("user").FindOne(ctx, filter)
 	if result.Err() != nil {
 		if result.Err() == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(masterAgent.AddMasterAgentRepResDto{
@@ -152,7 +146,13 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 		}
 
 		var existingUser any
-		err = database.GetCollection("user").FindOne(ctx, filter).Decode(&existingUser)
+		existingFilter := bson.M{
+			"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
+			"status.isDeleted": false,
+			"status.isBlocked": false,
+			"status.registration.registrationRequestStatus": "accepted",
+		}
+		err = database.GetCollection("user").FindOne(ctx, existingFilter).Decode(&existingUser)
 		if err != nil {
 			if err == mongo.ErrNoDocuments {
 				_, insertErr := database.GetCollection("user").InsertOne(ctx, newEntity)
@@ -170,13 +170,13 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 			}
 		}
 
-		_, sendErr := utils.SendEmailLoginCreds(data.Email, randomPassword)
-		if sendErr != nil {
-			return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
-				Status:  false,
-				Message: "Internal server error, while sending email: " + sendErr.Error(),
-			})
-		}
+		// _, sendErr := utils.SendEmailLoginCreds(data.Email, randomPassword)
+		// if sendErr != nil {
+		// 	return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
+		// 		Status:  false,
+		// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+		// 	})
+		// }
 	} else {
 		var mainTspId int64
 		if user.MasterAgent != nil {
@@ -208,13 +208,13 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 		// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
 		// 	})
 		// }
-		_, sendErr := utils.SendEmail(data.Email, emailLink)
-		if sendErr != nil {
-			return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
-				Status:  false,
-				Message: "Internal server error, while sending email: " + sendErr.Error(),
-			})
-		}
+		// _, sendErr := utils.SendEmail(data.Email, emailLink)
+		// if sendErr != nil {
+		// 	return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
+		// 		Status:  false,
+		// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+		// 	})
+		// }
 		newEntity := entity.VeryUserEntity{
 			Id:            primitive.NewObjectID(),
 			Role:          "masterAgentRepresentative",

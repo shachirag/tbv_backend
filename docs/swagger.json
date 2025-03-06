@@ -4281,6 +4281,9 @@
                 "id": {
                     "type": "string"
                 },
+                "isRegistered": {
+                    "type": "boolean"
+                },
                 "repMobile": {
                     "type": "string"
                 },
@@ -6144,6 +6147,9 @@
             "properties": {
                 "id": {
                     "type": "string"
+                },
+                "isRegistered": {
+                    "type": "boolean"
                 },
                 "repMobile": {
                     "type": "string"

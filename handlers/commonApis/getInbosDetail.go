@@ -410,6 +410,11 @@ func FetchInboxById(c *fiber.Ctx) error {
 func fetchStoresByIds(userStoreIds []primitive.ObjectID) ([]inbox.Stores, error) {
 	storeColl := database.GetCollection("store")
 	userColl := database.GetCollection("user")
+
+	if len(userStoreIds) == 0 {
+		return []inbox.Stores{}, nil
+	}
+	
 	filter := bson.M{
 		"_id": bson.M{
 			"$in": userStoreIds,

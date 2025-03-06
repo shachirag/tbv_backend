@@ -4288,6 +4288,9 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "isRegistered": {
+                    "type": "boolean"
+                },
                 "repMobile": {
                     "type": "string"
                 },
@@ -6151,6 +6154,9 @@ const docTemplate = `{
             "properties": {
                 "id": {
                     "type": "string"
+                },
+                "isRegistered": {
+                    "type": "boolean"
                 },
                 "repMobile": {
                     "type": "string"

@@ -96,7 +96,9 @@ func FetchDealerById(c *fiber.Ctx) error {
 func fetchStoresByIds(dealerId primitive.ObjectID, dealerStoreIds []primitive.ObjectID) ([]dealer.Stores, error) {
 	storeColl := database.GetCollection("store")
 	userColl := database.GetCollection("user")
-
+	if len(dealerStoreIds) == 0 {
+		return []dealer.Stores{}, nil 
+	}
 	cursor, err := storeColl.Find(ctx, bson.M{"_id": bson.M{"$in": dealerStoreIds}})
 	if err != nil {
 		return nil, err

@@ -381,6 +381,8 @@ definitions:
     properties:
       id:
         type: string
+      isRegistered:
+        type: boolean
       repMobile:
         type: string
       repName:
@@ -1592,6 +1594,8 @@ definitions:
     properties:
       id:
         type: string
+      isRegistered:
+        type: boolean
       repMobile:
         type: string
       repName:

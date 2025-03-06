@@ -1,7 +1,6 @@
 package dealer
 
 import (
-	"fmt"
 	"tbvAssistant/database"
 	dealer "tbvAssistant/dto/admin/dealer"
 	"tbvAssistant/entity"
@@ -78,7 +77,7 @@ func FetchDealerTabListing(c *fiber.Ctx) error {
 			Message: "Invalid role",
 		})
 	}
-	fmt.Println(stores)
+
 	if len(stores) == 0 {
 		return c.Status(fiber.StatusOK).JSON(dealer.GetDistrictManagerRes{
 			Status:  true,

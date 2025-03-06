@@ -17,10 +17,11 @@ type MasterAgentDetailRes struct {
 }
 
 type MasterAgentRep struct {
-	Id          primitive.ObjectID `json:"id" bson:"id"`
-	RepName     string             `json:"repName" bson:"repName"`
-	RepMobile   string             `json:"repMobile" bson:"repMobile"`
-	RepPosition string             `json:"repPosition" bson:"repPositions"`
+	Id           primitive.ObjectID `json:"id" bson:"id"`
+	RepName      string             `json:"repName" bson:"repName"`
+	RepMobile    string             `json:"repMobile" bson:"repMobile"`
+	RepPosition  string             `json:"repPosition" bson:"repPositions"`
+	IsRegistered bool               `json:"isRegistered" bson:"isRegistered"`
 }
 
 type Stores struct {
