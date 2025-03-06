@@ -4285,6 +4285,9 @@ const docTemplate = `{
         "customerAuth.MasterAgentRep": {
             "type": "object",
             "properties": {
+                "email": {
+                    "type": "string"
+                },
                 "id": {
                     "type": "string"
                 },
@@ -5689,6 +5692,9 @@ const docTemplate = `{
         "incident.AddIncidentResDto": {
             "type": "object",
             "properties": {
+                "incidentId": {
+                    "type": "string"
+                },
                 "message": {
                     "type": "string"
                 },
@@ -6152,6 +6158,9 @@ const docTemplate = `{
         "masterAgent.MasterAgentRep": {
             "type": "object",
             "properties": {
+                "email": {
+                    "type": "string"
+                },
                 "id": {
                     "type": "string"
                 },

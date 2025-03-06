@@ -42,7 +42,8 @@ type MasterAgentRep struct {
 	RepName      string             `json:"repName" bson:"repName"`
 	RepMobile    string             `json:"repMobile" bson:"repMobile"`
 	RepPosition  string             `json:"repPosition" bson:"repPositions"`
-	IsRegistered bool             `json:"isRegistered" bson:"isRegistered"`
+	Email        string             `json:"email" bson:"email"`
+	IsRegistered bool               `json:"isRegistered" bson:"isRegistered"`
 }
 
 type Stores struct {

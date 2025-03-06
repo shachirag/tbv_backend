@@ -264,6 +264,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 				RepName:      firstName + " " + lastName,
 				RepMobile:    dialCode + " " + number,
 				RepPosition:  position,
+				Email:        masterAgentRep.Login.Email,
 				IsRegistered: masterAgentRep.Status.Registration.IsRegistered,
 			})
 		}

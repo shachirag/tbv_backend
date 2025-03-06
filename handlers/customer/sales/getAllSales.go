@@ -40,13 +40,6 @@ type StoreResponse struct {
 func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 	typeParam := c.Query("type", "")
 	storeId := c.Query("storeId", "")
-	storeObjId, err := primitive.ObjectIDFromHex(storeId)
-	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"status":  false,
-			"message": "Failed to convert objectId",
-		})
-	}
 
 	salesColl := database.GetCollection("sale")
 
@@ -55,6 +48,13 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 	}
 
 	if storeId != "" {
+		storeObjId, err := primitive.ObjectIDFromHex(storeId)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+				"status":  false,
+				"message": "Failed to convert objectId",
+			})
+		}
 		filter["store.id"] = storeObjId
 	}
 

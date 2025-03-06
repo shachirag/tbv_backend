@@ -39,6 +39,16 @@ func FetchIncidentsWithPagination(c *fiber.Ctx) error {
 
 	middlewareData := middleware.GetMiddlewareData(c)
 
+	if storeId == "" {
+		return c.Status(fiber.StatusOK).JSON(incident.GetIncidentsPaginationRes{
+			Status:  true,
+			Message: "No incidents found",
+			Data: incident.IncidentsPaginationResponse{
+				IncidentsRes: []incident.GetIncidentsRes{},
+			},
+		})
+	}
+
 	var storeObjId primitive.ObjectID
 	var err error
 	userFilter := bson.M{

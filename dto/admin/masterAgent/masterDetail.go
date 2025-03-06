@@ -21,6 +21,7 @@ type MasterAgentRep struct {
 	RepName      string             `json:"repName" bson:"repName"`
 	RepMobile    string             `json:"repMobile" bson:"repMobile"`
 	RepPosition  string             `json:"repPosition" bson:"repPositions"`
+	Email        string             `json:"email" bson:"email"`
 	IsRegistered bool               `json:"isRegistered" bson:"isRegistered"`
 }
 

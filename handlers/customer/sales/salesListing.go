@@ -73,6 +73,16 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	lineNumber := c.Query("line")
 	storeId := c.Query("storeId", "")
 
+	if storeId == "" {
+		return c.Status(fiber.StatusOK).JSON(sales.GetSalesPaginationRes{
+			Status:  true,
+			Message: "No sales found",
+			Data: sales.SalesPaginationResponse{
+				SalesRes: []sales.GetSalesRes{},
+			},
+		})
+	}
+
 	var sortDirection int
 	if sortOrder == "ascending" {
 		sortDirection = 1
