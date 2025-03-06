@@ -170,13 +170,21 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 			}
 		}
 
-		// _, sendErr := utils.SendEmailLoginCreds(data.Email, randomPassword)
+		// sendErr := utils.SendUserPasswordEmail(data.Email, "User", randomPassword)
 		// if sendErr != nil {
-		// 	return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
+		// 	return c.Status(500).JSON(store.AddStoreResDto{
 		// 		Status:  false,
 		// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
 		// 	})
 		// }
+
+		_, sendErr := utils.SendEmailLoginCreds(data.Email, randomPassword)
+		if sendErr != nil {
+			return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
+				Status:  false,
+				Message: "Internal server error, while sending email: " + sendErr.Error(),
+			})
+		}
 	} else {
 		var mainTspId int64
 		if user.MasterAgent != nil {
@@ -208,13 +216,13 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 		// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
 		// 	})
 		// }
-		// _, sendErr := utils.SendEmail(data.Email, emailLink)
-		// if sendErr != nil {
-		// 	return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
-		// 		Status:  false,
-		// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
-		// 	})
-		// }
+		_, sendErr := utils.SendEmail(data.Email, emailLink)
+		if sendErr != nil {
+			return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
+				Status:  false,
+				Message: "Internal server error, while sending email: " + sendErr.Error(),
+			})
+		}
 		newEntity := entity.VeryUserEntity{
 			Id:            primitive.NewObjectID(),
 			Role:          "masterAgentRepresentative",
