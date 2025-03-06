@@ -1,5 +1,5 @@
 trigger:
-  - chirag-client-work-tbv
+  - masterAgentRepresentativeWork
 pool:
   vmImage: ubuntu-latest
 
