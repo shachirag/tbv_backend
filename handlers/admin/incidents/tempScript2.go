@@ -14,7 +14,7 @@ import (
 
 func UpdateDealerEmails(c *fiber.Ctx) error {
 	var (
-		tempColl = database.GetCollection("user")
+		tempColl = database.GetCollection("usersTest")
 		ctx      = context.Background()
 	)
 

@@ -25,7 +25,7 @@ type GetSalesRes struct {
 	Id            primitive.ObjectID `json:"id" bson:"id"`
 	Type          string             `json:"type" bson:"type"`                   //done
 	VpOrderNumber int64              `json:"vpOrderNumber" bson:"vpOrderNumber"` //done
-	TspId         *int64             `json:"tspId" bson:"tspId"`                 //done
+	TspId         *string            `json:"tspId" bson:"tspId"`                 //done
 	Store         *Store             `json:"store" bson:"store"`                 //done
 	RepName       string             `json:"repName" bson:"repName"`             //done
 	RepId         string             `json:"repId" bson:"repId"`

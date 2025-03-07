@@ -12,9 +12,9 @@ import (
 var ctx = context.Background()
 
 func AddIsDeletedInIncident(c *fiber.Ctx) error {
-	var incidentColl = database.GetCollection("incident")
+	var incidentColl = database.GetCollection("usersTest")
 
-	_, err := incidentColl.UpdateMany(ctx, bson.M{}, bson.M{"$set": bson.M{"isDeleted": false}})
+	_, err := incidentColl.UpdateMany(ctx, bson.M{}, bson.M{"$unset": bson.M{"permissions": ""}})
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.ChangeCustomerPasswordResDto{
 			Status:  false,

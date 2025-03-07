@@ -3,7 +3,7 @@ package store
 import "go.mongodb.org/mongo-driver/bson/primitive"
 
 type AddStoreReqDto struct {
-	TspId                   int64               `json:"tspId" bson:"tspId"`
+	TspId                   string               `json:"tspId" bson:"tspId"`
 	DealerId                *primitive.ObjectID `json:"dealerId" bson:"dealerId"`
 	ContactNumber           string              `json:"contactNumber" bson:"contactNumber"`
 	BusinessAddress         Address             `json:"businessAddress" bson:"businessAddress"`

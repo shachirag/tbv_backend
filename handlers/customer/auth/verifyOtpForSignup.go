@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strconv"
 	"tbvAssistant/database"
 	customerAuth "tbvAssistant/dto/customer/auth"
 	"tbvAssistant/entity"
@@ -95,16 +94,16 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		})
 	}
 
-	tspIdInt, err := strconv.Atoi(data.MainTspId)
-	if err != nil {
-		return c.Status(400).JSON(customerAuth.SignupVerifyOtpResDto{
-			Status:  false,
-			Message: "Invalid TSP ID format",
-		})
-	}
+	// tspIdInt, err := strconv.Atoi(data.MainTspId)
+	// if err != nil {
+	// 	return c.Status(400).JSON(customerAuth.SignupVerifyOtpResDto{
+	// 		Status:  false,
+	// 		Message: "Invalid TSP ID format",
+	// 	})
+	// }
 
 	storeFilter := bson.M{
-		"tspId":     tspIdInt,
+		"tspId":     data.MainTspId,
 		"isDeleted": false,
 	}
 

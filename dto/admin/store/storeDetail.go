@@ -9,12 +9,12 @@ type StoreDetailRes struct {
 	StorePhoneNumber string             `json:"storePhoneNumber" bson:"storePhoneNumber"`
 	Whatsapp         string             `json:"whatsapp" bson:"whatsapp"`
 	Address          Address            `json:"address" bson:"address"`
-	TspId            int64              `json:"tspId" bson:"tspId"`
+	TspId            string             `json:"tspId" bson:"tspId"`
 	Email            string             `json:"email" bson:"email"`
 	Dealer           Dealer             `json:"dealer" bson:"dealer"`
 	MasterAgent      MasterAgent        `json:"masterAgent" bson:"masterAgent"`
 	// Districts        Districts          `json:"districts" bson:"districts"`
-	Listing          *[]Listing         `json:"listing" bson:"listing"`
+	Listing *[]Listing `json:"listing" bson:"listing"`
 }
 
 type Districts struct {

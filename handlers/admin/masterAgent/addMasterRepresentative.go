@@ -187,7 +187,7 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 			})
 		}
 	} else {
-		var mainTspId int64
+		var mainTspId string
 		if user.MasterAgent != nil {
 			if len(user.MasterAgent.Stores) > 0 {
 				var storeData entity.VeryNewStoreEntity
@@ -201,10 +201,10 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 				mainTspId = storeData.TspId
 			}
 		}
-		tspIDBytes := []byte(strconv.FormatInt(mainTspId, 10))
+		// tspIDBytes := []byte(strconv.FormatInt(mainTspId, 10))
 		encodedEmail := base64.StdEncoding.EncodeToString([]byte(data.Email))
 		encodedRole := base64.StdEncoding.EncodeToString([]byte("masterAgentRepresentative"))
-		encodedMainStore := base64.StdEncoding.EncodeToString(tspIDBytes)
+		encodedMainStore := base64.StdEncoding.EncodeToString([]byte(mainTspId))
 
 		expirationTimestamp := time.Now().Add(7 * 24 * time.Hour).Unix()
 		encodedExpiration := base64.StdEncoding.EncodeToString([]byte(strconv.FormatInt(expirationTimestamp, 10)))

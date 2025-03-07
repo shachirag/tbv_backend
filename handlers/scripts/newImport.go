@@ -3,7 +3,6 @@ package scripts
 import (
 	"fmt"
 	"os"
-	"strconv"
 	"tbvAssistant/database"
 	salesentry "tbvAssistant/dto/admin/salesEntry"
 	"tbvAssistant/entity"
@@ -105,7 +104,7 @@ func NewImportStore(c *fiber.Ctx) error {
 			tspId = "0"
 		}
 
-		tspIdInt, _ := strconv.ParseInt(tspId, 10, 64)
+		// tspIdInt, _ := strconv.ParseInt(tspId, 10, 64)
 
 		dealerFirstName, dealerLastName := splitName(dealerName)
 		masterAgentFirstName, masterAgentLastName := splitName(masterAgentName)
@@ -122,7 +121,7 @@ func NewImportStore(c *fiber.Ctx) error {
 		store := entity.VeryNewStoreEntity{
 			Id:           primitive.NewObjectID(),
 			TwsNumber:    twsNumber,
-			TspId:        tspIdInt,
+			TspId:        tspId,
 			BusinessName: businessName,
 			Dealer: entity.VeryDealerStoreEntity{
 				Id:        dealerObjID,

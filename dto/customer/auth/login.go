@@ -49,7 +49,7 @@ type MasterAgentRep struct {
 type Stores struct {
 	Id           primitive.ObjectID `json:"id" bson:"id"`
 	BusinessName string             `json:"businessName" bson:"businessName"`
-	TspId        int64              `json:"tspId" bson:"tspId"`
+	TspId        string             `json:"tspId" bson:"tspId"`
 	Email        string             `json:"email" bson:"email"`
 	Dealer       Dealer             `json:"dealer" bson:"dealer"`
 	MasterAgent  MasterAgent        `json:"masterAgent" bson:"masterAgent"`

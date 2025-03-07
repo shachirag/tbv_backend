@@ -38,9 +38,9 @@ type SalesEntity struct {
 type OldSalesEntity struct {
 	Id            primitive.ObjectID `json:"id" bson:"_id"`
 	Customer      Customer           `json:"customer" bson:"customer"`
-	Line          int64             `json:"line" bson:"line"`
+	Line          int64              `json:"line" bson:"line"`
 	SaleId        string             `json:"saleId" bson:"saleId"`
-	VpOrderNumber int64             `json:"vpOrderNumber" bson:"vpOrderNumber"`
+	VpOrderNumber int64              `json:"vpOrderNumber" bson:"vpOrderNumber"`
 	User          UserOld            `json:"user" bson:"user"`
 	Plan          Plan               `json:"plan" bson:"plan"`
 	Number        string             `json:"number" bson:"number"`
@@ -83,7 +83,7 @@ type User struct {
 	Id        primitive.ObjectID `json:"id" bson:"id"`
 	FirstName string             `json:"firstName" bson:"firstName"`
 	LastName  string             `json:"lastName" bson:"lastName"`
-	TspId     *int64             `json:"tspId" bson:"tspId"`
+	TspId     *string            `json:"tspId" bson:"tspId"`
 	// Role      string             `json:"role" bson:"role"`
 }
 

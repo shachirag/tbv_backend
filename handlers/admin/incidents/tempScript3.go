@@ -13,11 +13,11 @@ import (
 
 func UpdateDealerPermissions(c *fiber.Ctx) error {
 	var (
-		tempColl = database.GetCollection("user")
+		tempColl = database.GetCollection("usersTest")
 	)
 
 	filter := bson.M{
-		"role": "admin",
+		"role": "dealer",
 	}
 
 	cursor, err := tempColl.Find(ctx, filter)

@@ -16,6 +16,7 @@ import (
 	incidentHandlers "tbvAssistant/handlers/customer/incident"
 	"tbvAssistant/handlers/customer/sales"
 	"tbvAssistant/handlers/scripts"
+	"tbvAssistant/handlers/scripts/newScripts"
 	"tbvAssistant/middlewares"
 
 	"github.com/gofiber/fiber/v2"
@@ -24,8 +25,8 @@ import (
 func CustomerSetupsRoutes(app *fiber.App) {
 
 	app.Static("/", ".puplic")
-	// app.Get("/get-data", incidentsHandlers.TempUpdateIncident)
-	// app.Get("/get-data", newScripts.AddRoleInSale)
+	// app.Get("/get-data", incidentsHandlers.UpdateStoreIds)
+	app.Get("/get-data", newScripts.TspIdIntoString)
 
 	app.Get("/get-all-stores", auth.FetchAllStores)
 	app.Post("/import-stores", scripts.NewImportStore)

@@ -58,7 +58,7 @@ type StoreAddress struct {
 type Stores struct {
 	Id    primitive.ObjectID `json:"id" bson:"id"`
 	Name  string             `json:"name" bson:"name"`
-	TspId int64              `json:"tspId" bson:"tspId"`
+	TspId string             `json:"tspId" bson:"tspId"`
 }
 
 type GetTabDetailRes struct {

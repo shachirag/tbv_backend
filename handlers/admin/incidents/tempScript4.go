@@ -15,11 +15,11 @@ import (
 // UpdateStoreIds updates the stores field for users with role 'dealer' based on store records
 func UpdateStoreIds(c *fiber.Ctx) error {
 
-	userColl := database.GetCollection("user")
-	storeColl := database.GetCollection("store")
+	userColl := database.GetCollection("usersTest")
+	storeColl := database.GetCollection("storesTest")
 
 	// Step 1: Find users with role "dealer"
-	filter := bson.M{"role": "dealer"}
+	filter := bson.M{"role": "masterAgent"}
 	cursor, err := userColl.Find(ctx, filter)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(incident.UpdateIncidentResDto{
@@ -48,7 +48,7 @@ func UpdateStoreIds(c *fiber.Ctx) error {
 	dealerStoreMap := make(map[primitive.ObjectID][]primitive.ObjectID)
 
 	for _, dealer := range dealers {
-		storeFilter := bson.M{"dealer.id": dealer.Id} // Find stores linked to dealer
+		storeFilter := bson.M{"masterAgent.id": dealer.Id} // Find stores linked to dealer
 		storeCursor, err := storeColl.Find(ctx, storeFilter)
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(incident.UpdateIncidentResDto{
@@ -58,7 +58,7 @@ func UpdateStoreIds(c *fiber.Ctx) error {
 		}
 		defer storeCursor.Close(ctx)
 
-		var stores []entity.VeryNewStoreEntity
+		var stores []entity.VeryNewStoreEntityOld
 		if err := storeCursor.All(ctx, &stores); err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(incident.UpdateIncidentResDto{
 				Status:  false,
@@ -74,7 +74,7 @@ func UpdateStoreIds(c *fiber.Ctx) error {
 	// Step 3: Update users with the store IDs
 	var bulkUpdates []mongo.WriteModel
 	for dealerID, storeIDs := range dealerStoreMap {
-		update := bson.M{"$set": bson.M{"dealer.stores": storeIDs}}
+		update := bson.M{"$set": bson.M{"masterAgent.stores": storeIDs}}
 		bulkUpdates = append(bulkUpdates, mongo.NewUpdateOneModel().
 			SetFilter(bson.M{"_id": dealerID}).
 			SetUpdate(update))

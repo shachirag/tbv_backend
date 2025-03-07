@@ -485,10 +485,10 @@ func EditStore(c *fiber.Ctx) error {
 			if data.NewDealer != nil {
 				email = data.NewDealer.Email
 			}
-			tspIDBytes := []byte(strconv.FormatInt(data.TspId, 10))
+			// tspIDBytes := []byte(strconv.FormatInt(data.TspId, 10))
 			encodedEmail := base64.StdEncoding.EncodeToString([]byte(email))
 			encodedRole := base64.StdEncoding.EncodeToString([]byte("dealer"))
-			encodedMainStore := base64.StdEncoding.EncodeToString(tspIDBytes)
+			encodedMainStore := base64.StdEncoding.EncodeToString([]byte(data.TspId))
 			expirationTimestamp := time.Now().Add(7 * 24 * time.Hour).Unix()
 			encodedExpiration := base64.StdEncoding.EncodeToString([]byte(strconv.FormatInt(expirationTimestamp, 10)))
 			emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration)

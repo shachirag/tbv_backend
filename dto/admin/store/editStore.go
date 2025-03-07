@@ -5,7 +5,7 @@ import "go.mongodb.org/mongo-driver/bson/primitive"
 type EditStoreReqDto struct {
 	StoreId                 primitive.ObjectID  `json:"storeId" bson:"storeId"`
 	TwsNumber               string              `json:"twsNumber" bson:"twsNumber"`
-	TspId                   int64               `json:"tspId" bson:"tspId"`
+	TspId                   string               `json:"tspId" bson:"tspId"`
 	MasterAgentId           *primitive.ObjectID `json:"masterAgentId" bson:"masterAgentId"`
 	DealerId                *primitive.ObjectID `json:"dealerId" bson:"dealerId"`
 	IsSendLoginCreds        *bool               `json:"isSendLoginCreds" bson:"isSendLoginCreds"`
