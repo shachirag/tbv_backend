@@ -2,7 +2,6 @@ package storeHandlers
 
 import (
 	"encoding/base64"
-	"encoding/json"
 	"fmt"
 	"os"
 	"strconv"
@@ -582,12 +581,7 @@ func EditStore(c *fiber.Ctx) error {
 			},
 		}
 
-		abcd, _ := json.Marshal(remainingRolesStoreFilter)
-		fmt.Println("filter:", string(abcd))
-		abc, _ := json.Marshal(remainingRolesStoreUpdate)
-		fmt.Println("filter:", string(abc))
-
-		qw, err := database.GetCollection("user").UpdateMany(ctx, remainingRolesStoreFilter, remainingRolesStoreUpdate)
+		_, err = database.GetCollection("user").UpdateMany(ctx, remainingRolesStoreFilter, remainingRolesStoreUpdate)
 		if err != nil && err != mongo.ErrNoDocuments {
 			return c.Status(500).JSON(store.EditStoreResDto{
 				Status:  false,
@@ -595,8 +589,23 @@ func EditStore(c *fiber.Ctx) error {
 			})
 		}
 
-		fmt.Println(qw.MatchedCount)
-		fmt.Println(qw.ModifiedCount)
+		districtStoreFilter := bson.M{
+			"stores": storeData.Id,
+		}
+
+		districtStoreUpdate := bson.M{
+			"$pull": bson.M{
+				"stores": storeData.Id,
+			},
+		}
+
+		_, err = database.GetCollection("district").UpdateMany(ctx, districtStoreFilter, districtStoreUpdate)
+		if err != nil && err != mongo.ErrNoDocuments {
+			return c.Status(500).JSON(store.EditStoreResDto{
+				Status:  false,
+				Message: "Failed to update district: " + err.Error(),
+			})
+		}
 
 		newStoreData := entity.VeryNewStoreEntity{
 			Id:        storeId,
@@ -677,6 +686,24 @@ func EditStore(c *fiber.Ctx) error {
 			return c.Status(500).JSON(store.EditStoreResDto{
 				Status:  false,
 				Message: "Failed to update stores: " + err.Error(),
+			})
+		}
+
+		districtStoreFilter := bson.M{
+			"stores": storeData.Id,
+		}
+
+		districtStoreUpdate := bson.M{
+			"$pull": bson.M{
+				"stores": storeData.Id,
+			},
+		}
+
+		_, err = database.GetCollection("district").UpdateMany(ctx, districtStoreFilter, districtStoreUpdate)
+		if err != nil && err != mongo.ErrNoDocuments {
+			return c.Status(500).JSON(store.EditStoreResDto{
+				Status:  false,
+				Message: "Failed to update district: " + err.Error(),
 			})
 		}
 

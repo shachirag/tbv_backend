@@ -45,9 +45,9 @@ func EditDistrict(c *fiber.Ctx) error {
 		})
 	}
 
-	fmt.Println(districtData.Stores)
+	// fmt.Println(districtData.Stores)
 	commonStores := getIntersection(districtData.Stores, data.NewStoreIds)
-	fmt.Println("commonStores", commonStores)
+	// fmt.Println("commonStores", commonStores)
 
 	oldDistrictManagers, err := fetchOldDistrictManagersByStores(districtData.Stores)
 	if err != nil {
@@ -67,10 +67,10 @@ func EditDistrict(c *fiber.Ctx) error {
 
 	// Find completely new district managers
 	newDistrictManagers := getDifference(data.NewDistrictManagers, commonDistrictManagers)
-	fmt.Println("newDistrictManagers", newDistrictManagers)
+	// fmt.Println("newDistrictManagers", newDistrictManagers)
 
-	fmt.Println("oldStores", data.OldStoreIds)
-	fmt.Println("OldDistrictManagers", data.OldDistrictManagers)
+	// fmt.Println("oldStores", data.OldStoreIds)
+	// fmt.Println("OldDistrictManagers", data.OldDistrictManagers)
 
 	session, err := database.GetMongoClient().StartSession()
 	if err != nil {
