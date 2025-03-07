@@ -47,39 +47,6 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 		})
 	}
 
-	loginUserStoreIds := []primitive.ObjectID{}
-	switch userData.Role {
-	case "dealer":
-		if len(userData.Dealer.Stores) > 0 {
-			loginUserStoreIds = userData.Dealer.Stores
-		}
-	case "districtManager":
-		if len(userData.DistrictManager.Stores) > 0 {
-			loginUserStoreIds = userData.DistrictManager.Stores
-		}
-	case "storeManager":
-		if len(userData.StoreManager.Stores) > 0 {
-			loginUserStoreIds = userData.StoreManager.Stores
-		}
-	case "storeAssistantManager":
-		if len(userData.StoreAssistantManager.Stores) > 0 {
-			loginUserStoreIds = userData.StoreAssistantManager.Stores
-		}
-	case "storeAssociate":
-		if len(userData.StoreAssociate.Stores) > 0 {
-			loginUserStoreIds = userData.StoreAssociate.Stores
-		}
-	case "operation":
-		if len(userData.Operation.Stores) > 0 {
-			loginUserStoreIds = userData.Operation.Stores
-		}
-	default:
-		return c.Status(fiber.StatusInternalServerError).JSON(inbox.GetInboxPaginationRes{
-			Status:  false,
-			Message: "invalid role",
-		})
-	}
-
 	inboxColl := database.GetCollection("inbox")
 	userColl := database.GetCollection("user")
 
@@ -89,7 +56,30 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 
 	if middlewareData.Role == "masterAgent" {
 		filter["masterAgentId"] = middlewareData.Id
+	} else if middlewareData.Role == "admin" {
+		filter["displayedOnly"] = middlewareData.Role
 	} else {
+		var loginUserStoreIds []primitive.ObjectID
+		switch userData.Role {
+		case "dealer":
+			loginUserStoreIds = userData.Dealer.Stores
+		case "districtManager":
+			loginUserStoreIds = userData.DistrictManager.Stores
+		case "storeManager":
+			loginUserStoreIds = userData.StoreManager.Stores
+		case "storeAssistantManager":
+			loginUserStoreIds = userData.StoreAssistantManager.Stores
+		case "storeAssociate":
+			loginUserStoreIds = userData.StoreAssociate.Stores
+		case "operation":
+			loginUserStoreIds = userData.Operation.Stores
+		default:
+			return c.Status(fiber.StatusInternalServerError).JSON(inbox.GetInboxPaginationRes{
+				Status:  false,
+				Message: "invalid role",
+			})
+		}
+
 		filter["displayedOnly"] = middlewareData.Role
 		if len(loginUserStoreIds) > 0 {
 			filter["stores"] = bson.M{"$in": loginUserStoreIds}
