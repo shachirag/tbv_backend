@@ -25,7 +25,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 
 	app.Static("/", ".puplic")
 	// app.Get("/get-data", incidentsHandlers.TempUpdateIncident)
-	app.Get("/get-data", incidentsHandlers.UpdateDealerPermissions)
+	// app.Get("/get-data", newScripts.AddRoleInSale)
 
 	app.Get("/get-all-stores", auth.FetchAllStores)
 	app.Post("/import-stores", scripts.NewImportStore)

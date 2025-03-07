@@ -38,10 +38,10 @@ type SalesEntity struct {
 type OldSalesEntity struct {
 	Id            primitive.ObjectID `json:"id" bson:"_id"`
 	Customer      Customer           `json:"customer" bson:"customer"`
-	Line          string             `json:"line" bson:"line"`
+	Line          int64             `json:"line" bson:"line"`
 	SaleId        string             `json:"saleId" bson:"saleId"`
-	VpOrderNumber string             `json:"vpOrderNumber" bson:"vpOrderNumber"`
-	User          User               `json:"user" bson:"user"`
+	VpOrderNumber int64             `json:"vpOrderNumber" bson:"vpOrderNumber"`
+	User          UserOld            `json:"user" bson:"user"`
 	Plan          Plan               `json:"plan" bson:"plan"`
 	Number        string             `json:"number" bson:"number"`
 	DisplayedDate time.Time          `json:"displayedDate" bson:"displayedDate"`
@@ -71,12 +71,20 @@ type Customer struct {
 	Address   string             `json:"address" bson:"address"`
 }
 
+type UserOld struct {
+	Id        string `json:"id" bson:"id"`
+	FirstName string `json:"firstName" bson:"firstName"`
+	LastName  string `json:"lastName" bson:"lastName"`
+	TspId     *int64 `json:"tspId" bson:"tspId"`
+	// Role      string `json:"role" bson:"role"`
+}
+
 type User struct {
 	Id        primitive.ObjectID `json:"id" bson:"id"`
 	FirstName string             `json:"firstName" bson:"firstName"`
 	LastName  string             `json:"lastName" bson:"lastName"`
 	TspId     *int64             `json:"tspId" bson:"tspId"`
-	Role      string             `json:"role" bson:"role"`
+	// Role      string             `json:"role" bson:"role"`
 }
 
 type Plan struct {
