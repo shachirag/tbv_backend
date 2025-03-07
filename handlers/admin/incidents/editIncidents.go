@@ -5,6 +5,7 @@ import (
 	incident "tbvAssistant/dto/admin/incidents"
 	"tbvAssistant/dto/middleware"
 	"tbvAssistant/entity"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -67,15 +68,18 @@ func UpdateIncident(c *fiber.Ctx) error {
 	}
 
 	isUpdateOwnSub := false
+	isUpdateOwnSub24hr := false
 	if userData.Permissions != nil {
 		for _, permission := range *userData.Permissions {
 			if permission.Tool == "incidentReports" {
 				for _, entity := range permission.Permissions {
 					if entity.SubPermissions != nil {
 						for _, subPermissions := range *entity.SubPermissions {
-							if subPermissions.Tag == "updateOwnSub" || subPermissions.Tag == "updateOwnSub24hr" {
+							if subPermissions.Tag == "updateOwnSub" {
 								isUpdateOwnSub = true
-								break
+							}
+							if subPermissions.Tag == "updateOwnSub24hr" {
+								isUpdateOwnSub24hr = true
 							}
 						}
 					}
@@ -95,11 +99,23 @@ func UpdateIncident(c *fiber.Ctx) error {
 		})
 	}
 
-	if isUpdateOwnSub && incidentData.UserId != middlewareData.Id {
-		return c.Status(fiber.StatusForbidden).JSON(incident.GetIncidentsPaginationRes{
-			Status:  false,
-			Message: "You do not have permission to edit this incident.",
-		})
+	if isUpdateOwnSub || isUpdateOwnSub24hr {
+		if incidentData.UserId != middlewareData.Id {
+			return c.Status(fiber.StatusForbidden).JSON(incident.GetIncidentsPaginationRes{
+				Status:  false,
+				Message: "You do not have permission to edit this incident.",
+			})
+		}
+
+		if isUpdateOwnSub24hr {
+			twentyFourHoursAgo := time.Now().Add(-24 * time.Hour)
+			if incidentData.CreatedAt.Before(twentyFourHoursAgo) {
+				return c.Status(fiber.StatusForbidden).JSON(incident.GetIncidentsPaginationRes{
+					Status:  false,
+					Message: "You cannot edit this incident. 24 hours have passed since its creation.",
+				})
+			}
+		}
 	}
 
 	update := bson.M{

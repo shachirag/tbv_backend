@@ -6,6 +6,7 @@ import (
 	sales "tbvAssistant/dto/customer/sales"
 	"tbvAssistant/dto/middleware"
 	"tbvAssistant/entity"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -43,15 +44,18 @@ func DeleteSale(c *fiber.Ctx) error {
 	}
 
 	isDeleteOwnSub := false
+	isDeleteOwnSub24hr := false
 	if userData.Permissions != nil {
 		for _, permission := range *userData.Permissions {
 			if permission.Tool == "salesEntry" {
 				for _, entity := range permission.Permissions {
 					if entity.SubPermissions != nil {
 						for _, subPermissions := range *entity.SubPermissions {
-							if subPermissions.Tag == "deleteOwnSub" || subPermissions.Tag == "deleteOwnSub24hr" {
+							if subPermissions.Tag == "deleteOwnSub" {
 								isDeleteOwnSub = true
-								break
+							}
+							if subPermissions.Tag == "deleteOwnSub24hr" {
+								isDeleteOwnSub24hr = true
 							}
 						}
 					}
@@ -71,11 +75,23 @@ func DeleteSale(c *fiber.Ctx) error {
 		})
 	}
 
-	if isDeleteOwnSub && salesData.User.Id != middlewareData.Id {
-		return c.Status(fiber.StatusForbidden).JSON(sales.DeleteSaleResDto{
-			Status:  false,
-			Message: "You do not have permission to delete this sale.",
-		})
+	if isDeleteOwnSub || isDeleteOwnSub24hr {
+		if salesData.User.Id != middlewareData.Id {
+			return c.Status(fiber.StatusForbidden).JSON(sales.DeleteSaleResDto{
+				Status:  false,
+				Message: "You do not have permission to delete this sale.",
+			})
+		}
+
+		if isDeleteOwnSub24hr {
+			twentyFourHoursAgo := time.Now().UTC().Add(-24 * time.Hour)
+			if salesData.CreatedAt.Before(twentyFourHoursAgo) {
+				return c.Status(fiber.StatusForbidden).JSON(sales.DeleteSaleResDto{
+					Status:  false,
+					Message: "You cannot delete this sale. 24 hours have passed since its creation.",
+				})
+			}
+		}
 	}
 
 	update := bson.M{

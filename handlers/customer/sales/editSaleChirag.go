@@ -68,15 +68,18 @@ func EditSalesChirag(c *fiber.Ctx) error {
 	}
 
 	isUpdateOwnSub := false
+	isUpdateOwnSub24hr := false
 	if userData.Permissions != nil {
 		for _, permission := range *userData.Permissions {
 			if permission.Tool == "salesEntry" {
 				for _, entity := range permission.Permissions {
 					if entity.SubPermissions != nil {
 						for _, subPermissions := range *entity.SubPermissions {
-							if subPermissions.Tag == "updateOwnSub" || subPermissions.Tag == "updateOwnSub24hr" {
+							if subPermissions.Tag == "updateOwnSub" {
 								isUpdateOwnSub = true
-								break
+							}
+							if subPermissions.Tag == "updateOwnSub24hr" {
+								isUpdateOwnSub24hr = true
 							}
 						}
 					}
@@ -110,11 +113,23 @@ func EditSalesChirag(c *fiber.Ctx) error {
 		})
 	}
 
-	if isUpdateOwnSub && salesData.User.Id != middlewareData.Id {
-		return c.Status(fiber.StatusForbidden).JSON(sales.DeleteSaleResDto{
-			Status:  false,
-			Message: "You do not have permission to update this sale.",
-		})
+	if isUpdateOwnSub || isUpdateOwnSub24hr {
+		if salesData.User.Id != middlewareData.Id {
+			return c.Status(fiber.StatusForbidden).JSON(sales.DeleteSaleResDto{
+				Status:  false,
+				Message: "You do not have permission to edit this sale.",
+			})
+		}
+
+		if isUpdateOwnSub24hr {
+			twentyFourHoursAgo := time.Now().UTC().Add(-24 * time.Hour)
+			if salesData.CreatedAt.Before(twentyFourHoursAgo) {
+				return c.Status(fiber.StatusForbidden).JSON(sales.DeleteSaleResDto{
+					Status:  false,
+					Message: "You cannot edit this sale. 24 hours have passed since its creation.",
+				})
+			}
+		}
 	}
 
 	displayedDate, err := time.Parse("02-01-2006", data.DisplayDate)

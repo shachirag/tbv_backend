@@ -50,15 +50,18 @@ func DeleteIncident(c *fiber.Ctx) error {
 	}
 
 	isDeleteOwnSub := false
+	isDeleteOwnSub24hr := false
 	if userData.Permissions != nil {
 		for _, permission := range *userData.Permissions {
 			if permission.Tool == "incidentReports" {
 				for _, entity := range permission.Permissions {
 					if entity.SubPermissions != nil {
 						for _, subPermissions := range *entity.SubPermissions {
-							if subPermissions.Tag == "deleteOwnSub" || subPermissions.Tag == "deleteOwnSub24hr" {
+							if subPermissions.Tag == "deleteOwnSub" {
 								isDeleteOwnSub = true
-								break
+							}
+							if subPermissions.Tag == "deleteOwnSub24hr" {
+								isDeleteOwnSub24hr = true
 							}
 						}
 					}
@@ -80,11 +83,23 @@ func DeleteIncident(c *fiber.Ctx) error {
 		})
 	}
 
-	if isDeleteOwnSub && incidentData.UserId != middlewareData.Id {
-		return c.Status(fiber.StatusForbidden).JSON(incident.GetIncidentsPaginationRes{
-			Status:  false,
-			Message: "You do not have permission to delete this incident.",
-		})
+	if isDeleteOwnSub || isDeleteOwnSub24hr {
+		if incidentData.UserId != middlewareData.Id {
+			return c.Status(fiber.StatusForbidden).JSON(incident.GetIncidentsPaginationRes{
+				Status:  false,
+				Message: "You do not have permission to delete this incident.",
+			})
+		}
+
+		if isDeleteOwnSub24hr {
+			twentyFourHoursAgo := time.Now().Add(-24 * time.Hour)
+			if incidentData.CreatedAt.Before(twentyFourHoursAgo) {
+				return c.Status(fiber.StatusForbidden).JSON(incident.GetIncidentsPaginationRes{
+					Status:  false,
+					Message: "You cannot delete this incident. 24 hours have passed since its creation.",
+				})
+			}
+		}
 	}
 
 	update := bson.M{
