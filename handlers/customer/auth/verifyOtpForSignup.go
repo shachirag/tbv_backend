@@ -107,7 +107,7 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		"isDeleted": false,
 	}
 
-	var storeData entity.StoreEntity
+	var storeData entity.VeryNewStoreEntity
 	err = database.GetCollection("store").FindOne(ctx, storeFilter).Decode(&storeData)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
@@ -119,7 +119,7 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 
 		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.SignupVerifyOtpResDto{
 			Status:  false,
-			Message: "Error finding store",
+			Message: "Error finding store" + err.Error(),
 		})
 	}
 
@@ -151,25 +151,25 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		switch data.Role {
 		case "dealer":
 			displayedOnly = []string{"admin"}
-			userId, roleShortName, status, permissions, userStoreIds, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
+			userId, roleShortName, status, permissions, userStoreIds, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.StoreEmail, hashedPassword)
 		case "masterAgentRepresentative":
 			displayedOnly = []string{"masterAgent"}
 			userId, roleShortName, status, permissions, masterAgentId, err = processDefaultUserMasterAgentRepresentative(sessCtx, data, storeData.Id, hashedPassword)
 		case "districtManager":
 			displayedOnly = []string{"admin", "dealer"}
-			userId, roleShortName, status, permissions, userStoreIds, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
+			userId, roleShortName, status, permissions, userStoreIds, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.StoreEmail, hashedPassword)
 		case "storeManager":
 			displayedOnly = []string{"admin", "dealer", "districtManager"}
-			userId, roleShortName, status, permissions, userStoreIds, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
+			userId, roleShortName, status, permissions, userStoreIds, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.StoreEmail, hashedPassword)
 		case "storeAssistantManager":
 			displayedOnly = []string{"admin", "dealer", "districtManager", "storeManager"}
-			userId, roleShortName, status, permissions, userStoreIds, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
+			userId, roleShortName, status, permissions, userStoreIds, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.StoreEmail, hashedPassword)
 		case "storeAssociate":
 			displayedOnly = []string{"admin", "dealer", "districtManager", "storeManager", "storeAssistantManager", "operations"}
-			userId, roleShortName, status, permissions, userStoreIds, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
+			userId, roleShortName, status, permissions, userStoreIds, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.StoreEmail, hashedPassword)
 		case "operation":
 			displayedOnly = []string{"admin", "dealer", "districtManager", "storeManager", "storeAssistantManager", "storeAssociate"}
-			userId, roleShortName, status, permissions, userStoreIds, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.Email, hashedPassword)
+			userId, roleShortName, status, permissions, userStoreIds, err = processDefaultUser(sessCtx, data, storeData.Id, storeData.StoreEmail, hashedPassword)
 		default:
 			return nil, errors.New("invalid role")
 		}

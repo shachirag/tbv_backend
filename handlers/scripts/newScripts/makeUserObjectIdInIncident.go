@@ -12,7 +12,7 @@ import (
 )
 
 func MakeUserObjectIdInIncidentCollection(c *fiber.Ctx) error {
-	var incidentColl = database.GetCollection("incident")
+	var incidentColl = database.GetCollection("abc")
 
 	filter := bson.M{}
 

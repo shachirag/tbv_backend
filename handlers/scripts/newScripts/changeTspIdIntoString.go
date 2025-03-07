@@ -12,7 +12,7 @@ import (
 )
 
 func TspIdIntoString(c *fiber.Ctx) error {
-	var storesColl = database.GetCollection("storesTest")
+	var storesColl = database.GetCollection("store")
 
 	// Step 1: Find all documents where tspId is an integer
 	cursor, err := storesColl.Find(ctx, bson.M{})
