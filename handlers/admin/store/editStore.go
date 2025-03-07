@@ -720,30 +720,29 @@ func EditStore(c *fiber.Ctx) error {
 		}
 	}
 
-	// if storeData.MasterAgent.Id != masterAgentId {
-	// 	storeUpdate := bson.M{
-	// 		"$set": bson.M{
-	// 			"masterAgent.stores": data.StoreId,
-	// 		},
-	// 	}
+	if data.MasterAgentId != nil && *data.MasterAgentId != storeData.MasterAgent.Id {
+		remainingRolesStoreFilter := bson.M{
+			"$or": []bson.M{
+				{"masterAgentRepresentative.stores": storeData.Id},
+				{"masterAgent.stores": storeData.Id},
+			},
+		}
 
-	// }
+		remainingRolesStoreUpdate := bson.M{
+			"$pull": bson.M{
+				"masterAgentRepresentative.stores": storeData.Id,
+				"masterAgent.stores":               storeData.Id,
+			},
+		}
 
-	// if storeData.Dealer.Id != dealerId {
-	// 	storeUpdate := bson.M{
-	// 		"$set": bson.M{
-	// 			"dealer.stores": data.StoreId,
-	// 		},
-	// 	}
-
-	// 	_, err = storeColl.UpdateOne(ctx, storeUpdate)
-	// 	if err != nil {
-	// 		return c.Status(500).JSON(store.EditStoreResDto{
-	// 			Status:  false,
-	// 			Message: "Failed to create new store: " + err.Error(),
-	// 		})
-	// 	}
-	// }
+		_, err = database.GetCollection("user").UpdateMany(ctx, remainingRolesStoreFilter, remainingRolesStoreUpdate)
+		if err != nil && err != mongo.ErrNoDocuments {
+			return c.Status(500).JSON(store.EditStoreResDto{
+				Status:  false,
+				Message: "Failed to update stores: " + err.Error(),
+			})
+		}
+	}
 
 	return c.Status(200).JSON(store.EditStoreResDto{
 		Status:  true,

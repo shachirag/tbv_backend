@@ -109,6 +109,21 @@ func DeleteStore(c *fiber.Ctx) error {
 			return nil, errors.New("failed to update user")
 		}
 
+		inboxFilter := bson.M{
+			"stores": storeObjId,
+		}
+
+		inboxUpdate := bson.M{
+			"$pull": bson.M{
+				"stores": storeObjId,
+			},
+		}
+
+		_, err = database.GetCollection("inbox").UpdateMany(sessCtx, inboxFilter, inboxUpdate)
+		if err != nil && err != mongo.ErrNoDocuments {
+			return nil, errors.New("failed to update inbox" + err.Error())
+		}
+
 		return nil, nil
 	}
 

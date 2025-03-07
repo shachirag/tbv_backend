@@ -38,19 +38,64 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 
 	middlewareData := middleware.GetMiddlewareData(c)
 
+	var userData entity.VeryUserEntity
+	err := database.GetCollection("user").FindOne(ctx, bson.M{"_id": middlewareData.Id}).Decode(&userData)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(inbox.GetInboxPaginationRes{
+			Status:  false,
+			Message: "Failed to fetch user data: " + err.Error(),
+		})
+	}
+
+	loginUserStoreIds := []primitive.ObjectID{}
+	switch userData.Role {
+	case "dealer":
+		if len(userData.Dealer.Stores) > 0 {
+			loginUserStoreIds = userData.Dealer.Stores
+		}
+	case "districtManager":
+		if len(userData.DistrictManager.Stores) > 0 {
+			loginUserStoreIds = userData.DistrictManager.Stores
+		}
+	case "storeManager":
+		if len(userData.StoreManager.Stores) > 0 {
+			loginUserStoreIds = userData.StoreManager.Stores
+		}
+	case "storeAssistantManager":
+		if len(userData.StoreAssistantManager.Stores) > 0 {
+			loginUserStoreIds = userData.StoreAssistantManager.Stores
+		}
+	case "storeAssociate":
+		if len(userData.StoreAssociate.Stores) > 0 {
+			loginUserStoreIds = userData.StoreAssociate.Stores
+		}
+	case "operation":
+		if len(userData.Operation.Stores) > 0 {
+			loginUserStoreIds = userData.Operation.Stores
+		}
+	default:
+		return c.Status(fiber.StatusInternalServerError).JSON(inbox.GetInboxPaginationRes{
+			Status:  false,
+			Message: "invalid role",
+		})
+	}
+
 	inboxColl := database.GetCollection("inbox")
 	userColl := database.GetCollection("user")
 
 	filter := bson.M{
 		"status": "pending",
 	}
-	
+
 	if middlewareData.Role == "masterAgent" {
-		filter["masterAgentId"] = middlewareData.Id 
+		filter["masterAgentId"] = middlewareData.Id
 	} else {
 		filter["displayedOnly"] = middlewareData.Role
+		if len(loginUserStoreIds) > 0 {
+			filter["stores"] = bson.M{"$in": loginUserStoreIds}
+		}
 	}
-	
+
 	if search != "" {
 		words := strings.Fields(search)
 		var nameConditions []bson.M

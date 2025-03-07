@@ -60,7 +60,10 @@ func FetchDistrictManagersInDistrictTab(c *fiber.Ctx) error {
 	}
 
 	filter := bson.M{
-		"districtManager.stores": bson.M{"$in": stores},
+		"status.isDeleted": false,
+		"status.isBlocked": false,
+		"status.registration.registrationRequestStatus": "accepted",
+		"districtManager.stores":                        bson.M{"$in": stores},
 	}
 
 	cursor, err := userColl.Find(ctx, filter)
