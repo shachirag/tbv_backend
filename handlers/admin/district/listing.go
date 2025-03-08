@@ -83,7 +83,7 @@ func FetchDistricts(c *fiber.Ctx) error {
 	}
 
 	districtManagersMap := make(map[primitive.ObjectID][]district.DistrictManagers)
-	userCursor, err := userColl.Find(ctx, bson.M{"districtManager.districts": bson.M{"$in": districtIDs}})
+	userCursor, err := userColl.Find(ctx, bson.M{"districtManager.districts": bson.M{"$in": districtIDs}, "status.isDeleted": false})
 	if err == nil {
 		var users []entity.VeryUserEntity
 		if err = userCursor.All(ctx, &users); err == nil {
