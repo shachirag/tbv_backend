@@ -499,7 +499,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 					Number:   data.MobileNumber.Number,
 				},
 				Stores:         userData.Dealer.Stores,
-				ContactEmails:  []string{data.Email},
+				ContactEmails:  []string{data.Email, storeEmail},
 				ContactNumbers: []string{data.MobileNumber.DialCode + " " + data.MobileNumber.Number},
 			},
 			UpdatedAt: time.Now().UTC(),
