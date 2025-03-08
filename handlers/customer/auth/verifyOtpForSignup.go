@@ -197,6 +197,21 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 			return nil, errors.New("failed to insert inbox data")
 		}
 
+		expiredLinkFilter := bson.M{
+			"tokenId": data.TokenId,
+		}
+
+		expiredLinkUpdate := bson.M{
+			"$set": bson.M{
+				"isUsed": true,
+			},
+		}
+
+		_, err = database.GetCollection("expiredlink").UpdateOne(sessCtx, expiredLinkFilter, expiredLinkUpdate)
+		if err != nil && err != mongo.ErrNoDocuments {
+			return nil, errors.New("failed to update expiredlink")
+		}
+
 		return nil, nil
 	}
 	_, err = session.WithTransaction(ctx, callback)

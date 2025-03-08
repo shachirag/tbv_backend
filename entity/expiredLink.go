@@ -8,7 +8,6 @@ import (
 
 type ExpiredlinksEntity struct {
 	Id        primitive.ObjectID `json:"id" bson:"_id"`
-	Email     string             `json:"email" bson:"email"`
 	TokenId   string             `json:"tokenId" bson:"tokenId"`
 	ExpiredAt time.Time          `json:"expiredAt" bson:"expiredAt"`
 	IsUsed    bool               `json:"isUsed" bson:"isUsed"`
