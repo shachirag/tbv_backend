@@ -166,6 +166,12 @@ func AcceptOrRejectRequest(c *fiber.Ctx) error {
 func updateUserData(ctx context.Context, id primitive.ObjectID, data dealer.AcceptRejectInvitationReqDto, middlewareData middleware.MiddlwareDto) error {
 	filter := bson.M{"_id": id}
 
+	var userData entity.VeryUserEntity
+	err := database.GetCollection("user").FindOne(ctx, filter).Decode(&userData)
+	if err != nil {
+		return errors.New("failed to get user: " + err.Error())
+	}
+
 	update := bson.M{"$set": bson.M{}}
 
 	update["$set"].(bson.M)["status.registration.registrationRequestStatus"] = data.Status
@@ -178,6 +184,7 @@ func updateUserData(ctx context.Context, id primitive.ObjectID, data dealer.Acce
 			update["$set"].(bson.M)["status.registration.isRegistered"] = true
 			update["$set"].(bson.M)["status.registration.registrationAcceptedBy.id"] = middlewareData.Id
 			update["$set"].(bson.M)["status.registration.registrationAcceptedBy.role"] = middlewareData.Role
+			update["$set"].(bson.M)["dealer.contactEmails"] = userData.Dealer.ContactEmails
 		case "masterAgentRepresentative":
 			update["$set"].(bson.M)["masterAgentRepresentative.stores"] = data.StoreIds
 			update["$set"].(bson.M)["status.registration.isRegistered"] = true
@@ -215,11 +222,12 @@ func updateUserData(ctx context.Context, id primitive.ObjectID, data dealer.Acce
 
 	} else if data.Status == "rejected" {
 		update["$set"].(bson.M)["status.registration.registrationRequestStatus"] = data.Status
+		update["$set"].(bson.M)["dealer.contactEmails"] = userData.Dealer.ContactEmails
 	} else {
 		return errors.New("invalid status")
 	}
 
-	_, err := database.GetCollection("user").UpdateOne(ctx, filter, update)
+	_, err = database.GetCollection("user").UpdateOne(ctx, filter, update)
 	if err != nil {
 		return errors.New("failed to update user: " + err.Error())
 	}

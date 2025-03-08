@@ -125,7 +125,7 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 		}
 	}
 
-	var customerIds []string
+	var customerIds []primitive.ObjectID
 	if len(userFilter) > 0 {
 		cursor, err := userColl.Find(ctx, userFilter)
 		if err != nil {
@@ -137,7 +137,7 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 		defer cursor.Close(ctx)
 
 		for cursor.Next(ctx) {
-			var user entity.UserEntity
+			var user entity.VeryUserEntity
 			if err := cursor.Decode(&user); err != nil {
 				return c.Status(fiber.StatusInternalServerError).JSON(incident.GetIncidentsPaginationRes{
 					Status:  false,
