@@ -26,8 +26,8 @@ func ValidateEmailLink(c *fiber.Ctx) error {
 			TokenId:   tokenId,
 			IsUsed:    false,
 			ExpiredAt: time.Now().Add(24 * time.Hour),
-			CreatedAt: time.Now(),
-			UpdatedAt: time.Now(),
+			CreatedAt: time.Now().UTC(),
+			UpdatedAt: time.Now().UTC(),
 		}
 
 		_, insertErr := database.GetCollection("expiredLink").InsertOne(ctx, newLink)
@@ -48,12 +48,12 @@ func ValidateEmailLink(c *fiber.Ctx) error {
 	_, err = database.GetCollection("expiredLink").UpdateOne(
 		ctx,
 		bson.M{"tokenId": tokenId},
-		bson.M{"$set": bson.M{"isUsed": true, "updatedAt": time.Now()}},
+		bson.M{"$set": bson.M{"isUsed": true, "updatedAt": time.Now().UTC()}},
 		options.Update().SetUpsert(false),
 	)
 	if err != nil {
 		return c.Status(500).JSON(fiber.Map{"status": false, "message": "Failed to update link status."})
 	}
 
-	return c.Next()
+	return c.Status(200).JSON(fiber.Map{"status": true, "message": "Link validated successfully."})
 }

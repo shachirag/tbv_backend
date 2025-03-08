@@ -290,7 +290,7 @@ func AddStore(c *fiber.Ctx) error {
 			encodedRole := base64.StdEncoding.EncodeToString([]byte("dealer"))
 			encodedMainStore := base64.StdEncoding.EncodeToString([]byte(data.TspId))
 			tokenId := primitive.NewObjectID().Hex()
-			expirationTimestamp := time.Now().Add(7 * 24 * time.Hour).Unix()
+			expirationTimestamp := time.Now().UTC().Add(7 * 24 * time.Hour).Unix()
 			encodedExpiration := base64.StdEncoding.EncodeToString([]byte(strconv.FormatInt(expirationTimestamp, 10)))
 			emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s&tokenId=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration,tokenId)
 			fmt.Println(emailLink)

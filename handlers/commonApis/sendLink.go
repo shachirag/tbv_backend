@@ -61,7 +61,7 @@ func SendEmailLink(c *fiber.Ctx) error {
 	encodedEmail := base64.StdEncoding.EncodeToString([]byte(data.Email))
 	encodedRole := base64.StdEncoding.EncodeToString([]byte(data.Role))
 	encodedMainStore := base64.StdEncoding.EncodeToString([]byte(store.TspId))
-	expirationTimestamp := time.Now().Add(7 * 24 * time.Hour).Unix()
+	expirationTimestamp := time.Now().UTC().Add(7 * 24 * time.Hour).Unix()
 	tokenId := primitive.NewObjectID().Hex()
 	encodedExpiration := base64.StdEncoding.EncodeToString([]byte(strconv.FormatInt(expirationTimestamp, 10)))
 

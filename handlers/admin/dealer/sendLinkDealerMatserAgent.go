@@ -67,7 +67,7 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 	encodedRole := base64.StdEncoding.EncodeToString([]byte("dealer"))
 	encodedMainStore := base64.StdEncoding.EncodeToString([]byte(store.TspId))
 
-	expirationTimestamp := time.Now().Add(7 * 24 * time.Hour).Unix()
+	expirationTimestamp := time.Now().UTC().Add(7 * 24 * time.Hour).Unix()
 	encodedExpiration := base64.StdEncoding.EncodeToString([]byte(strconv.FormatInt(expirationTimestamp, 10)))
 	tokenId := primitive.NewObjectID().Hex()
 
