@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"tbvAssistant/database"
@@ -207,9 +208,34 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 			},
 		}
 
-		_, err = database.GetCollection("expiredlink").UpdateOne(sessCtx, expiredLinkFilter, expiredLinkUpdate)
-		if err != nil && err != mongo.ErrNoDocuments {
-			return nil, errors.New("failed to update expiredlink")
+		abc, _ := json.Marshal(expiredLinkFilter)
+		fmt.Println(string(abc))
+
+		abcd, _ := json.Marshal(expiredLinkUpdate)
+		fmt.Println(string(abcd))
+
+		var result bson.M
+		err = database.GetCollection("expiredLink").FindOne(sessCtx, expiredLinkFilter).Decode(&result)
+		if err == mongo.ErrNoDocuments {
+			fmt.Println("Document not found")
+		} else if err != nil {
+			fmt.Println("Error fetching document:", err)
+		} else {
+			fmt.Println("Document before update:", result)
+		}
+
+		a, err := database.GetCollection("expiredLink").UpdateOne(sessCtx, expiredLinkFilter, expiredLinkUpdate)
+		if err != nil {
+			fmt.Println("Update failed:", err)
+		} else {
+			fmt.Println("Matched Count:", a.MatchedCount)
+			fmt.Println("Modified Count:", a.ModifiedCount)
+		}
+		
+		if a.ModifiedCount == 0 {
+			fmt.Println("Update did not modify any document. Possible reasons:")
+			fmt.Println("1. The field 'isUsed' is already set to true.")
+			fmt.Println("2. The update filter matches but no fields actually change.")
 		}
 
 		return nil, nil

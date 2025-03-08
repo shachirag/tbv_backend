@@ -23,15 +23,12 @@ func ValidateEmailLink(c *fiber.Ctx) error {
 	err := database.GetCollection("expiredLink").FindOne(ctx, bson.M{"tokenId": tokenId}).Decode(&link)
 
 	if err == nil {
-		_, updateErr := database.GetCollection("expiredLink").UpdateOne(
-			ctx,
-			bson.M{"tokenId": tokenId},
-			bson.M{"$set": bson.M{"updatedAt": time.Now().UTC()}},
-		)
-		if updateErr != nil {
-			return c.Status(500).JSON(fiber.Map{"status": false, "message": "Failed to update link."})
+		if time.Now().UTC().After(link.ExpiredAt) {
+			return c.Status(400).JSON(fiber.Map{"status": false, "message": "Link has expired."})
 		}
-		return c.Status(200).JSON(fiber.Map{"status": true, "message": "Link updated successfully."})
+		if link.IsUsed {
+			return c.Status(400).JSON(fiber.Map{"status": false, "message": "This link has already been used."})
+		}
 	}
 
 	newLink := entity.ExpiredlinksEntity{
@@ -43,10 +40,10 @@ func ValidateEmailLink(c *fiber.Ctx) error {
 		UpdatedAt: time.Now().UTC(),
 	}
 
-	_, insertErr := database.GetCollection("expiredLink").InsertOne(ctx, newLink)
-	if insertErr != nil {
-		return c.Status(500).JSON(fiber.Map{"status": false, "message": "Failed to insert new link."})
+	_, err = database.GetCollection("expiredLink").InsertOne(ctx, newLink)
+	if err != nil {
+		return c.Status(500).JSON(fiber.Map{"status": false, "message": "Failed to process link."})
 	}
 
-	return c.Status(200).JSON(fiber.Map{"status": true, "message": "New link created successfully.", "data": newLink})
+	return c.Status(200).JSON(fiber.Map{"status": true, "message": "Link validated successfully."})
 }
