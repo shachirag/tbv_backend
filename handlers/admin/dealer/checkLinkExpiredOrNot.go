@@ -40,7 +40,7 @@ func ValidateEmailLink(c *fiber.Ctx) error {
 		UpdatedAt: time.Now().UTC(),
 	}
 
-	_, err = database.GetCollection("expiredLinks").InsertOne(ctx, newLink)
+	_, err = database.GetCollection("expiredLink").InsertOne(ctx, newLink)
 	if err != nil {
 		return c.Status(500).JSON(fiber.Map{"status": false, "message": "Failed to process link."})
 	}
