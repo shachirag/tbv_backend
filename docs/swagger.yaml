@@ -146,7 +146,7 @@ definitions:
       name:
         type: string
       tspId:
-        type: integer
+        type: string
     type: object
   commonApis.StoresRes:
     properties:
@@ -508,7 +508,7 @@ definitions:
       masterAgent:
         $ref: '#/definitions/customerAuth.MasterAgent'
       tspId:
-        type: integer
+        type: string
     type: object
   customerAuth.SubPermissions:
     properties:
@@ -907,7 +907,7 @@ definitions:
       masterAgent:
         $ref: '#/definitions/dealer.MasterAgent'
       tspId:
-        type: integer
+        type: string
     type: object
   dealer.StoresData:
     properties:
@@ -1261,7 +1261,7 @@ definitions:
       masterAgent:
         $ref: '#/definitions/inbox.MasterAgent'
       tspId:
-        type: integer
+        type: string
     type: object
   inbox.SubPermissions:
     properties:
@@ -1644,7 +1644,7 @@ definitions:
       masterAgent:
         $ref: '#/definitions/masterAgent.MasterAgent'
       tspId:
-        type: integer
+        type: string
     type: object
   sales.AddSalesReqDto:
     properties:
@@ -1852,7 +1852,7 @@ definitions:
         description: done
       tspId:
         description: done
-        type: integer
+        type: string
       type:
         description: done
         type: string
@@ -2225,7 +2225,7 @@ definitions:
       type:
         type: string
       value:
-        type: number
+        type: string
     type: object
   salesentry.EditPortReqDto:
     properties:
@@ -2408,7 +2408,7 @@ definitions:
       type:
         type: string
       value:
-        type: number
+        type: string
     type: object
   salesentry.PlanResDto:
     properties:
@@ -2540,7 +2540,7 @@ definitions:
       newMasterAgent:
         $ref: '#/definitions/store.NewMasterAgent'
       tspId:
-        type: integer
+        type: string
       whatsApp:
         type: string
     type: object
@@ -2615,7 +2615,7 @@ definitions:
       storeWhatsAppNumber:
         type: string
       tspId:
-        type: integer
+        type: string
       twsNumber:
         type: string
     type: object
@@ -2688,7 +2688,7 @@ definitions:
       masterAgent:
         $ref: '#/definitions/store.MasterAgent'
       tspId:
-        type: integer
+        type: string
     type: object
   store.Listing:
     properties:
@@ -2764,7 +2764,7 @@ definitions:
       storePhoneNumber:
         type: string
       tspId:
-        type: integer
+        type: string
       whatsapp:
         type: string
     type: object

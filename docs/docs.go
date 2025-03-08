@@ -3925,7 +3925,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "tspId": {
-                    "type": "integer"
+                    "type": "string"
                 }
             }
         },
@@ -4483,7 +4483,7 @@ const docTemplate = `{
                     "$ref": "#/definitions/customerAuth.MasterAgent"
                 },
                 "tspId": {
-                    "type": "integer"
+                    "type": "string"
                 }
             }
         },
@@ -5099,7 +5099,7 @@ const docTemplate = `{
                     "$ref": "#/definitions/dealer.MasterAgent"
                 },
                 "tspId": {
-                    "type": "integer"
+                    "type": "string"
                 }
             }
         },
@@ -5645,7 +5645,7 @@ const docTemplate = `{
                     "$ref": "#/definitions/inbox.MasterAgent"
                 },
                 "tspId": {
-                    "type": "integer"
+                    "type": "string"
                 }
             }
         },
@@ -6231,7 +6231,7 @@ const docTemplate = `{
                     "$ref": "#/definitions/masterAgent.MasterAgent"
                 },
                 "tspId": {
-                    "type": "integer"
+                    "type": "string"
                 }
             }
         },
@@ -6547,7 +6547,7 @@ const docTemplate = `{
                 },
                 "tspId": {
                     "description": "done",
-                    "type": "integer"
+                    "type": "string"
                 },
                 "type": {
                     "description": "done",
@@ -7122,7 +7122,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "value": {
-                    "type": "number"
+                    "type": "string"
                 }
             }
         },
@@ -7403,7 +7403,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "value": {
-                    "type": "number"
+                    "type": "string"
                 }
             }
         },
@@ -7606,7 +7606,7 @@ const docTemplate = `{
                     "$ref": "#/definitions/store.NewMasterAgent"
                 },
                 "tspId": {
-                    "type": "integer"
+                    "type": "string"
                 },
                 "whatsApp": {
                     "type": "string"
@@ -7721,7 +7721,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "tspId": {
-                    "type": "integer"
+                    "type": "string"
                 },
                 "twsNumber": {
                     "type": "string"
@@ -7834,7 +7834,7 @@ const docTemplate = `{
                     "$ref": "#/definitions/store.MasterAgent"
                 },
                 "tspId": {
-                    "type": "integer"
+                    "type": "string"
                 }
             }
         },
@@ -7950,7 +7950,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "tspId": {
-                    "type": "integer"
+                    "type": "string"
                 },
                 "whatsapp": {
                     "type": "string"

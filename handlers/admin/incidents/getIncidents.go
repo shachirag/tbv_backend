@@ -77,7 +77,7 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 
 	filter := bson.M{"isDeleted": false}
 	if search != "" {
-		filter["shortDescription"] = bson.M{"$regex": search, "$options": "i"}
+		filter["incidentId"] = bson.M{"$regex": search, "$options": "i"}
 	}
 
 	if brand != "" {
@@ -111,11 +111,18 @@ func FetchAdminIncidentsWithPagination(c *fiber.Ctx) error {
 
 	userFilter := bson.M{}
 	if role != "" {
-		userFilter["position"] = role
+		userFilter["role"] = role
 	}
 
 	if zipCode != "" {
-		userFilter["zipCode"] = bson.M{"$regex": zipCode, "$options": "i"}
+		userFilter["$or"] = []bson.M{
+			{"dealer.address.zipCode": bson.M{"$regex": zipCode, "$options": "i"}},
+			{"districtManager.address.zipCode": bson.M{"$regex": zipCode, "$options": "i"}},
+			{"storeManager.address.zipCode": bson.M{"$regex": zipCode, "$options": "i"}},
+			{"storeAssistantManager.address.zipCode": bson.M{"$regex": zipCode, "$options": "i"}},
+			{"storeAssociate.address.zipCode": bson.M{"$regex": zipCode, "$options": "i"}},
+			{"operation.address.zipCode": bson.M{"$regex": zipCode, "$options": "i"}},
+		}
 	}
 
 	var customerIds []string

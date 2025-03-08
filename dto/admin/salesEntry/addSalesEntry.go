@@ -9,12 +9,12 @@ type AddSalesEntryReqDto struct {
 }
 
 type PlanReqDto struct {
-	Name      string  `json:"name" bson:"name"`
-	Code      string  `json:"code" bson:"code"`
-	Value     float64 `json:"value" bson:"value"`
-	Type      string  `json:"type" bson:"type"`
-	StartDate string  `json:"startDate" bson:"startDate"`
-	EndDate   string  `json:"endDate" bson:"endDate"`
+	Name      string `json:"name" bson:"name"`
+	Code      string `json:"code" bson:"code"`
+	Value     string `json:"value" bson:"value"`
+	Type      string `json:"type" bson:"type"`
+	StartDate string `json:"startDate" bson:"startDate"`
+	EndDate   string `json:"endDate" bson:"endDate"`
 }
 
 type CareerReqDto struct {

@@ -3918,7 +3918,7 @@
                     "type": "string"
                 },
                 "tspId": {
-                    "type": "integer"
+                    "type": "string"
                 }
             }
         },
@@ -4476,7 +4476,7 @@
                     "$ref": "#/definitions/customerAuth.MasterAgent"
                 },
                 "tspId": {
-                    "type": "integer"
+                    "type": "string"
                 }
             }
         },
@@ -5092,7 +5092,7 @@
                     "$ref": "#/definitions/dealer.MasterAgent"
                 },
                 "tspId": {
-                    "type": "integer"
+                    "type": "string"
                 }
             }
         },
@@ -5638,7 +5638,7 @@
                     "$ref": "#/definitions/inbox.MasterAgent"
                 },
                 "tspId": {
-                    "type": "integer"
+                    "type": "string"
                 }
             }
         },
@@ -6224,7 +6224,7 @@
                     "$ref": "#/definitions/masterAgent.MasterAgent"
                 },
                 "tspId": {
-                    "type": "integer"
+                    "type": "string"
                 }
             }
         },
@@ -6540,7 +6540,7 @@
                 },
                 "tspId": {
                     "description": "done",
-                    "type": "integer"
+                    "type": "string"
                 },
                 "type": {
                     "description": "done",
@@ -7115,7 +7115,7 @@
                     "type": "string"
                 },
                 "value": {
-                    "type": "number"
+                    "type": "string"
                 }
             }
         },
@@ -7396,7 +7396,7 @@
                     "type": "string"
                 },
                 "value": {
-                    "type": "number"
+                    "type": "string"
                 }
             }
         },
@@ -7599,7 +7599,7 @@
                     "$ref": "#/definitions/store.NewMasterAgent"
                 },
                 "tspId": {
-                    "type": "integer"
+                    "type": "string"
                 },
                 "whatsApp": {
                     "type": "string"
@@ -7714,7 +7714,7 @@
                     "type": "string"
                 },
                 "tspId": {
-                    "type": "integer"
+                    "type": "string"
                 },
                 "twsNumber": {
                     "type": "string"
@@ -7827,7 +7827,7 @@
                     "$ref": "#/definitions/store.MasterAgent"
                 },
                 "tspId": {
-                    "type": "integer"
+                    "type": "string"
                 }
             }
         },
@@ -7943,7 +7943,7 @@
                     "type": "string"
                 },
                 "tspId": {
-                    "type": "integer"
+                    "type": "string"
                 },
                 "whatsapp": {
                     "type": "string"
