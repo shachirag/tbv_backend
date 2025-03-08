@@ -37,6 +37,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	/* ---------- HEALTH ---------- */
 	app.Get("/health", handlers.HealthCheck)
 	app.Post("/fix-grammer", textHandler.GenerateTextHandler)
+	app.Post("/validate-link", dealer.ValidateEmailLink)
 
 	/* ---------- Protected Routes ----- */
 	secret := os.Getenv("JWT_SECRET_KEY")

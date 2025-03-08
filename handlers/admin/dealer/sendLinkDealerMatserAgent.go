@@ -13,6 +13,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
 // @Summary send Email link
@@ -68,9 +69,12 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 
 	expirationTimestamp := time.Now().Add(7 * 24 * time.Hour).Unix()
 	encodedExpiration := base64.StdEncoding.EncodeToString([]byte(strconv.FormatInt(expirationTimestamp, 10)))
+	tokenId := primitive.NewObjectID().Hex()
 
-	emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s",
-		os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration)
+	emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s&tokenId=%s",
+		os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration, tokenId)
+
+	fmt.Println(tokenId)
 
 	// sendErr := utils.SendInvitationUrlEmail(email, emailLink)
 	// if sendErr != nil {
