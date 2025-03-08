@@ -2,8 +2,6 @@ package salesEntry
 
 import (
 	"fmt"
-	"log"
-	"strconv"
 	"tbvAssistant/database"
 	salesentry "tbvAssistant/dto/admin/salesEntry"
 	"tbvAssistant/entity"
@@ -128,15 +126,10 @@ func AddSalesEntry(c *fiber.Ctx) error {
 					),
 				})
 			}
-
-			value, err := strconv.ParseFloat(data.Plan.Value, 64)
-			if err != nil {
-				log.Println("Error converting to float64:", err)
-			}
 			salesEntryData.Plan = &entity.PlanEntity{
 				Name:      data.Plan.Name,
 				Code:      data.Plan.Code,
-				Value:    value,
+				Value:     data.Plan.Value,
 				Type:      data.Plan.Type,
 				StartDate: startDate,
 				EndDate:   endDate,

@@ -3,7 +3,6 @@ package salesEntry
 import (
 	"errors"
 	"fmt"
-	"strconv"
 	"tbvAssistant/database"
 	salesentry "tbvAssistant/dto/admin/salesEntry"
 	"tbvAssistant/entity"
@@ -331,16 +330,11 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 			}
 		}
 
-		value, err := strconv.ParseFloat(data.Plan.Value, 64)
-		if err != nil {
-			return nil, errors.New("failed to convert float")
-		}
-
 		if data.Plan != nil {
 			planUpdate := bson.M{
 				"$set": bson.M{
 					"plan.name":  data.Plan.Name,
-					"plan.value": value,
+					"plan.value": data.Plan.Value,
 				},
 			}
 			planFilter := bson.M{"plan.id": id}
