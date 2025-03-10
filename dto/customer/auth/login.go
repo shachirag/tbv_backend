@@ -19,7 +19,7 @@ type CustomerResDto struct {
 	Role                          string             `json:"role" bson:"role"`
 	RoleShortName                 string             `json:"roleShortName" bson:"roleShortName"`
 	FirstName                     string             `json:"firstName" bson:"firstName"`
-	IsMasterAgentAutoApprovaluest *bool              `json:"isMasterAgentAutoApprovaluest,omitempty" bson:"isMasterAgentAutoApprovaluest,omitempty"`
+	IsMasterAgentAutoApprovaluest *bool              `json:"isMasterAgentAutoApprovalRequest,omitempty" bson:"isMasterAgentAutoApprovalRequest,omitempty"`
 	IsAddSaleEntry                bool               `json:"isAddSaleEntry" bson:"isAddSaleEntry"`
 	IsAddIncident                 bool               `json:"isAddIncident" bson:"isAddIncident"`
 	LastName                      string             `json:"lastName" bson:"lastName"`

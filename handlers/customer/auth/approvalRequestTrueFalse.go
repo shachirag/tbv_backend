@@ -31,8 +31,8 @@ func ChangeIsApprovalRequest(c *fiber.Ctx) error {
 
 	update := bson.M{
 		"$set": bson.M{
-			"masterAgent.isApprovalRequest": data.IsMasterAgentAutoApproval,
-			"updatedAt":                     time.Now().UTC(),
+			"masterAgent.isMasterAgentAutoApprovalRequest": data.IsMasterAgentAutoApproval,
+			"updatedAt": time.Now().UTC(),
 		},
 	}
 
