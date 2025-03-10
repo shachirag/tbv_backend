@@ -7,7 +7,7 @@ type CustomerForgotPasswordReqDto struct {
 type CustomerResponseDto struct {
 	Status        bool   `json:"status"`
 	Message       string `json:"message"`
-	IsNewCustomer bool   `json:"isNewCustomer"`
+	IsNewCustomer bool  `json:"isNewCustomer"`
 }
 
 type ResetPasswordAfterOtpReqDto struct {
