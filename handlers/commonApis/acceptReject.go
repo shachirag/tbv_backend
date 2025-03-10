@@ -222,7 +222,10 @@ func updateUserData(ctx context.Context, id primitive.ObjectID, data dealer.Acce
 
 	} else if data.Status == "rejected" {
 		update["$set"].(bson.M)["status.registration.registrationRequestStatus"] = data.Status
-		update["$set"].(bson.M)["dealer.contactEmails"] = userData.Dealer.ContactEmails
+		if userData.Dealer != nil {
+			update["$set"].(bson.M)["dealer.contactEmails"] = userData.Dealer.ContactEmails
+		}
+
 	} else {
 		return errors.New("invalid status")
 	}
