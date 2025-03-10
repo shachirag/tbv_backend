@@ -2,6 +2,7 @@ package auth
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"strings"
 	"tbvAssistant/database"
@@ -108,6 +109,8 @@ func VerifyOtpForSignupMasterAgentRep(c *fiber.Ctx) error {
 		"status.isBlocked":   false,
 		"status.registration.registrationRequestStatus": "accepted",
 	}
+
+	fmt.Println(emailDomain)
 
 	var masterAgentData entity.VeryUserEntity
 	err = database.GetCollection("user").FindOne(ctx, userFilter).Decode(&masterAgentData)

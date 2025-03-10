@@ -76,7 +76,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	customerAdminProfile.Get("/get-customer-data", jwt, auth.FetchCustomerById)
 	customerAdminProfile.Put("/change-password", jwt, auth.ChangeCustomerPassword)
 	customerAdminProfile.Put("/update-customer", jwt, auth.UpdateCustomer)
-	customerAdminProfile.Put("/auto-approval-request", jwt, auth.ChangeIsApprovalRequest)
+	customerAdminProfile.Post("/auto-approval-request", jwt, auth.ChangeIsApprovalRequest)
 
 	incident := customer.Group("/incidents")
 	incident.Use(jwt, middlewares.Data)
