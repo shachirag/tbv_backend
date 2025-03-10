@@ -35,17 +35,26 @@ func SignupCustomer(c *fiber.Ctx) error {
 	}
 
 	smallEmail := strings.ToLower(data.Email)
-	isNewCustomer := false // Default: false for all roles except masterAgentRepresentative
+	isNewCustomer := false
 
-	// Check if the email already exists
-	filter := bson.M{
-		"login.email":      primitive.Regex{Pattern: smallEmail, Options: "i"},
-		"status.isDeleted": false,
-		"status.isBlocked": false,
-		"status.registration.registrationRequestStatus": "accepted",
+	filter := bson.M{}
+	if data.Role == "masterAgentRepresentative" {
+		filter = bson.M{
+			"login.email":      primitive.Regex{Pattern: smallEmail, Options: "i"},
+			"status.isDeleted": false,
+			"status.isBlocked": false,
+			// "status.registration.registrationRequestStatus": "accepted",
+		}
+	} else {
+		filter = bson.M{
+			"login.email":      primitive.Regex{Pattern: smallEmail, Options: "i"},
+			"status.isDeleted": false,
+			"status.isBlocked": false,
+			"status.registration.registrationRequestStatus": "accepted",
+		}
 	}
 
-	exists, err := userColl.CountDocuments(c.Context(), filter)
+	exists, err := userColl.CountDocuments(ctx, filter)
 	if err != nil {
 		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
 			Status:  false,
@@ -54,12 +63,10 @@ func SignupCustomer(c *fiber.Ctx) error {
 	}
 
 	if data.Role == "masterAgentRepresentative" {
-		// Master Agent Representative Role: Allow signup even if email exists
 		if exists == 0 {
 			isNewCustomer = true
 		}
 	} else {
-		// Any other role: If email exists, return error
 		if exists > 0 {
 			return c.Status(400).JSON(customerAuth.CustomerResponseDto{
 				Status:        false,
@@ -80,7 +87,7 @@ func SignupCustomer(c *fiber.Ctx) error {
 		CreatedAt: time.Now().UTC(),
 	}
 
-	_, err = otpColl.InsertOne(c.Context(), otpData)
+	_, err = otpColl.InsertOne(ctx, otpData)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.CustomerResponseDto{
 			Status:  false,
