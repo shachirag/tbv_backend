@@ -157,7 +157,7 @@ type MasterAgentRoleEntity struct {
 	Email                                      string               `json:"email" bson:"email"`
 	Image                                      string               `json:"image" bson:"image"`
 	Address                                    Address              `json:"address" bson:"address"`
-	IsApprovalReqIsMasterAgentAutoApprovaluest bool                 `json:"isMasterAgentAutoApproval" bson:"isMasterAgentAutoApproval"`
+	IsApprovalReqIsMasterAgentAutoApprovaluest bool                 `json:"isMasterAgentAutoApprovalRequest" bson:"isMasterAgentAutoApprovalRequest"`
 	// ContactEmails  *[]string            `json:"contactEmails,omitempty" bson:"contactEmails,omitempty"`
 	// ContactNumbers *[]string            `json:"contactNumbers,omitempty" bson:"contactNumbers,omitempty"`
 }
