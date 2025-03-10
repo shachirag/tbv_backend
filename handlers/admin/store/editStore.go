@@ -115,19 +115,40 @@ func EditStore(c *fiber.Ctx) error {
 			})
 		}
 
-		update := bson.M{
-			"$push": bson.M{
-				"masterAgent.stores": storeId,
-			},
+		if *data.MasterAgentId != storeData.MasterAgent.Id {
+			update := bson.M{
+				"$push": bson.M{
+					"masterAgent.stores": storeId,
+				},
+			}
+
+			_, err = userColl.UpdateOne(ctx, bson.M{"_id": data.MasterAgentId}, update)
+			if err != nil {
+				return c.Status(500).JSON(store.EditStoreResDto{
+					Status:  false,
+					Message: "Failed to update masterAgent data: " + err.Error(),
+				})
+			}
+
+			masterAgentRepresentativeFilter := bson.M{
+				"masterAgentRepresentative.masterAgentId": data.MasterAgentId,
+			}
+
+			masterAgentRepresentativeUpdate := bson.M{
+				"$push": bson.M{
+					"masterAgentRepresentative.stores": storeId,
+				},
+			}
+
+			_, err = userColl.UpdateMany(ctx, masterAgentRepresentativeFilter, masterAgentRepresentativeUpdate)
+			if err != nil {
+				return c.Status(500).JSON(store.EditStoreResDto{
+					Status:  false,
+					Message: "Failed to update masterAgent data: " + err.Error(),
+				})
+			}
 		}
 
-		_, err = userColl.UpdateOne(ctx, bson.M{"_id": data.MasterAgentId}, update)
-		if err != nil {
-			return c.Status(500).JSON(store.EditStoreResDto{
-				Status:  false,
-				Message: "Failed to update masterAgent data: " + err.Error(),
-			})
-		}
 		if masterAgentData.MasterAgent != nil {
 			masterAgentFirstName = masterAgentData.MasterAgent.FirstName
 			masterAgentLastName = masterAgentData.MasterAgent.LastName
@@ -750,20 +771,34 @@ func EditStore(c *fiber.Ctx) error {
 
 	if data.MasterAgentId != nil && *data.MasterAgentId != storeData.MasterAgent.Id {
 		remainingRolesStoreFilter := bson.M{
-			"$or": []bson.M{
-				{"masterAgentRepresentative.stores": storeData.Id},
-				{"masterAgent.stores": storeData.Id},
-			},
+			"_id": storeData.MasterAgent.Id,
 		}
 
 		remainingRolesStoreUpdate := bson.M{
 			"$pull": bson.M{
-				"masterAgentRepresentative.stores": storeData.Id,
-				"masterAgent.stores":               storeData.Id,
+				"masterAgent.stores": storeData.Id,
 			},
 		}
 
-		_, err = database.GetCollection("user").UpdateMany(ctx, remainingRolesStoreFilter, remainingRolesStoreUpdate)
+		_, err = database.GetCollection("user").UpdateOne(ctx, remainingRolesStoreFilter, remainingRolesStoreUpdate)
+		if err != nil && err != mongo.ErrNoDocuments {
+			return c.Status(500).JSON(store.EditStoreResDto{
+				Status:  false,
+				Message: "Failed to update stores: " + err.Error(),
+			})
+		}
+
+		masterAgentRepresentativeStoreFilter := bson.M{
+			"masterAgentRepresentative.masterAgentId": storeData.MasterAgent.Id,
+		}
+
+		masterAgentRepresentativeStoreUpdate := bson.M{
+			"$pull": bson.M{
+				"masterAgentRepresentative.stores": storeData.Id,
+			},
+		}
+
+		_, err = database.GetCollection("user").UpdateMany(ctx, masterAgentRepresentativeStoreFilter, masterAgentRepresentativeStoreUpdate)
 		if err != nil && err != mongo.ErrNoDocuments {
 			return c.Status(500).JSON(store.EditStoreResDto{
 				Status:  false,
