@@ -139,7 +139,7 @@ func DeleteUser(c *fiber.Ctx) error {
 				},
 			}
 
-			_, err = userColl.UpdateOne(sessCtx, masterAgentRepresentativeFilter, masterAgentRepresentativeUpdate)
+			_, err = userColl.UpdateMany(sessCtx, masterAgentRepresentativeFilter, masterAgentRepresentativeUpdate)
 			if err != nil {
 				return nil, errors.New("failed to delete user")
 			}
