@@ -173,9 +173,9 @@ func LoginCustomer(c *fiber.Ctx) error {
 				DialCode: selectedEntity.MasterAgent.MobileNumber.DialCode,
 				Number:   selectedEntity.MasterAgent.MobileNumber.Number,
 			},
-			IsApprovalReqIsMasterAgentAutoApprovaluest: &selectedEntity.MasterAgent.IsApprovalReqIsMasterAgentAutoApprovaluest,
-			Status:            &registrationRequestStatus,
-			PinNumber:         selectedEntity.MasterAgent.PinNumber,
+			IsMasterAgentAutoApprovaluest: &selectedEntity.MasterAgent.IsApprovalReqIsMasterAgentAutoApprovaluest,
+			Status:                        &registrationRequestStatus,
+			PinNumber:                     selectedEntity.MasterAgent.PinNumber,
 			StoreAddress: &customerAuth.StoreAddress{
 				MainOfficeAddress: selectedEntity.MasterAgent.Address.MainOfficeAddress,
 				Address:           selectedEntity.MasterAgent.Address.Address,
