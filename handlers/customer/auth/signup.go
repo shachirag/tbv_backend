@@ -40,7 +40,7 @@ func SignupCustomer(c *fiber.Ctx) error {
 		"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
 		"status.isDeleted": false,
 		"status.isBlocked": false,
-		"status.registration.registrationRequestStatus": "accepted",
+		// "status.registration.registrationRequestStatus": "accepted",
 	}
 
 	exists, err := userColl.CountDocuments(ctx, filter)
