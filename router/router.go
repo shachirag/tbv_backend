@@ -46,6 +46,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	customer := app.Group("/customer")
 	customer.Post("/signup", auth.SignupCustomer)
 	customer.Post("/verify-otp-for-signup", auth.VerifyOtpForSignup)
+	customer.Post("/verify-otp-for-signup-outer", auth.VerifyOtpForSignupMasterAgentRep)
 	customer.Get("/get-brands-types", incidentHandlers.FetchbrandsAndTypes)
 
 	customerAdmin := app.Group("/customerAdmin")
@@ -75,6 +76,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	customerAdminProfile.Get("/get-customer-data", jwt, auth.FetchCustomerById)
 	customerAdminProfile.Put("/change-password", jwt, auth.ChangeCustomerPassword)
 	customerAdminProfile.Put("/update-customer", jwt, auth.UpdateCustomer)
+	customerAdminProfile.Put("/auto-approval-request", jwt, auth.ChangeIsApprovalRequest)
 
 	incident := customer.Group("/incidents")
 	incident.Use(jwt, middlewares.Data)

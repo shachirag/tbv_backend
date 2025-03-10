@@ -15,26 +15,27 @@ type LoginCustomerResDto struct {
 }
 
 type CustomerResDto struct {
-	Id             primitive.ObjectID `json:"id" bson:"id"`
-	Role           string             `json:"role" bson:"role"`
-	RoleShortName  string             `json:"roleShortName" bson:"roleShortName"`
-	FirstName      string             `json:"firstName" bson:"firstName"`
-	IsAddSaleEntry bool               `json:"isAddSaleEntry" bson:"isAddSaleEntry"`
-	IsAddIncident  bool               `json:"isAddIncident" bson:"isAddIncident"`
-	LastName       string             `json:"lastName" bson:"lastName"`
-	Status         *string            `json:"status" bson:"status"`
-	Position       *string            `json:"position" bson:"position"`
-	Domain         *string            `json:"domain,omitempty" bson:"domain,omitempty"`
-	Email          string             `json:"email" bson:"email"`
-	Image          string             `json:"image" bson:"image"`
-	MobileNumber   MobileNumber       `json:"mobileNumber" bson:"mobileNumber"`
-	PinNumber      *string            `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	Landline       *string            `json:"landline,omitempty" bson:"landline,omitempty"`
-	StoreAddress   *StoreAddress      `json:"address,omitempty" bson:"address,omitempty"`
-	MasterAgentRep *[]MasterAgentRep  `json:"masterAgentRep,omitempty" bson:"masterAgentRep,omitempty"`
-	Listing        *[]Listing         `json:"listing" bson:"listing"`
-	Stores         *[]Stores          `json:"stores,omitempty" bson:"stores,omitempty"`
-	Permissions    *[]Permissions     `json:"permissions,omitempty" bson:"permissions,omitempty"`
+	Id                                         primitive.ObjectID `json:"id" bson:"id"`
+	Role                                       string             `json:"role" bson:"role"`
+	RoleShortName                              string             `json:"roleShortName" bson:"roleShortName"`
+	FirstName                                  string             `json:"firstName" bson:"firstName"`
+	IsApprovalReqIsMasterAgentAutoApprovaluest *bool              `json:"isApprovalReqIsMasterAgentAutoApprovaluest,omitempty" bson:"isApprovalReqIsMasterAgentAutoApprovaluest,omitempty"`
+	IsAddSaleEntry                             bool               `json:"isAddSaleEntry" bson:"isAddSaleEntry"`
+	IsAddIncident                              bool               `json:"isAddIncident" bson:"isAddIncident"`
+	LastName                                   string             `json:"lastName" bson:"lastName"`
+	Status                                     *string            `json:"status" bson:"status"`
+	Position                                   *string            `json:"position" bson:"position"`
+	Domain                                     *string            `json:"domain,omitempty" bson:"domain,omitempty"`
+	Email                                      string             `json:"email" bson:"email"`
+	Image                                      string             `json:"image" bson:"image"`
+	MobileNumber                               MobileNumber       `json:"mobileNumber" bson:"mobileNumber"`
+	PinNumber                                  *string            `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	Landline                                   *string            `json:"landline,omitempty" bson:"landline,omitempty"`
+	StoreAddress                               *StoreAddress      `json:"address,omitempty" bson:"address,omitempty"`
+	MasterAgentRep                             *[]MasterAgentRep  `json:"masterAgentRep,omitempty" bson:"masterAgentRep,omitempty"`
+	Listing                                    *[]Listing         `json:"listing" bson:"listing"`
+	Stores                                     *[]Stores          `json:"stores,omitempty" bson:"stores,omitempty"`
+	Permissions                                *[]Permissions     `json:"permissions,omitempty" bson:"permissions,omitempty"`
 }
 
 type MasterAgentRep struct {

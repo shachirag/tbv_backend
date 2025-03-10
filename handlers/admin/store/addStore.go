@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"os"
+	"regexp"
 	"strconv"
 	"strings"
 	"tbvAssistant/database"
@@ -292,7 +293,7 @@ func AddStore(c *fiber.Ctx) error {
 			tokenId := base64.StdEncoding.EncodeToString([]byte(primitive.NewObjectID().Hex()))
 			expirationTimestamp := time.Now().UTC().Add(7 * 24 * time.Hour).Unix()
 			encodedExpiration := base64.StdEncoding.EncodeToString([]byte(strconv.FormatInt(expirationTimestamp, 10)))
-			emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s&tokenId=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration,tokenId)
+			emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s&tokenId=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration, tokenId)
 			fmt.Println(emailLink)
 			// sendErr := utils.SendInvitationUrlEmail(email, emailLink)
 			// if sendErr != nil {
@@ -400,6 +401,41 @@ func AddStore(c *fiber.Ctx) error {
 			encryptedPassword = string(hashedPassword)
 		}
 
+		emailRegex := regexp.MustCompile(`^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$`)
+
+		if !emailRegex.MatchString(data.NewMasterAgent.Email) {
+			return c.Status(fiber.StatusBadRequest).JSON(store.AddStoreResDto{
+				Status:  false,
+				Message: "Invalid email format. Please enter a valid email address.",
+			})
+		}
+
+		emailParts := strings.Split(data.NewMasterAgent.Email, "@")
+		if len(emailParts) != 2 {
+			return c.Status(fiber.StatusBadRequest).JSON(store.AddStoreResDto{
+				Status:  false,
+				Message: "Invalid email structure.",
+			})
+		}
+		emailDomain := emailParts[1]
+
+		allowedTLDs := []string{".com", ".net", ".org", ".in", ".eu", ".co", ".io", ".uk", ".us", ".ca", ".de", ".au", ".gov", ".edu"}
+
+		isValidTLD := false
+		for _, tld := range allowedTLDs {
+			if strings.HasSuffix(emailDomain, tld) {
+				isValidTLD = true
+				break
+			}
+		}
+
+		if !isValidTLD {
+			return c.Status(fiber.StatusBadRequest).JSON(store.AddStoreResDto{
+				Status:  false,
+				Message: "Invalid domain. Supported TLDs are: .com, .net, .org, .in, .eu, .co, .io, .uk, .us, .ca, .de, .au, .gov, .edu.",
+			})
+		}
+
 		registrationRequestStatus := "accepted"
 		newMasterAgent := entity.VeryUserEntity{
 			Id:            primitive.NewObjectID(),
@@ -424,6 +460,7 @@ func AddStore(c *fiber.Ctx) error {
 				Address: entity.Address{
 					Address: data.NewMasterAgent.Address,
 				},
+				IsApprovalReqIsMasterAgentAutoApprovaluest: false,
 				Email: data.NewMasterAgent.Email,
 				MobileNumber: entity.MobileNumber{
 					DialCode: data.NewMasterAgent.Whatsapp.DialCode,

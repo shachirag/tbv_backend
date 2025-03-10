@@ -287,6 +287,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 				DialCode: userDate.MasterAgent.MobileNumber.DialCode,
 				Number:   userDate.MasterAgent.MobileNumber.Number,
 			},
+			IsApprovalReqIsMasterAgentAutoApprovaluest: &userDate.MasterAgent.IsApprovalReqIsMasterAgentAutoApprovaluest,
 			IsAddSaleEntry: isAddSaleEntry,
 			IsAddIncident:  isAddIncident,
 			PinNumber:      userDate.MasterAgent.PinNumber,

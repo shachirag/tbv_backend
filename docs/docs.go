@@ -2583,6 +2583,40 @@ const docTemplate = `{
                 }
             }
         },
+        "/customer/verify-otp-for-signup-outer": {
+            "post": {
+                "description": "Verify the entered 6 digit OTP",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "customer authorization"
+                ],
+                "summary": "Verify OTP for signup",
+                "parameters": [
+                    {
+                        "description": "Verify 6 digit OTP and insert data into database",
+                        "name": "customer",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/customerAuth.SignupVerifyOtpReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/customerAuth.SignupVerifyOtpResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/customerAdmin/common/acceptOrRejectRequest": {
             "post": {
                 "description": "accept or reject request",
@@ -2619,6 +2653,40 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/dealer.AcceptRejectInvitationResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/customerAdmin/common/auto-approval-request": {
+            "post": {
+                "description": "Verify the entered 6 digit OTP",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "customer authorization"
+                ],
+                "summary": "Verify OTP for signup",
+                "parameters": [
+                    {
+                        "description": "Verify 6 digit OTP and insert data into database",
+                        "name": "customer",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/customerAuth.ChangeApprovalRequestReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/customerAuth.ChangeApprovalRequestResDto"
                         }
                     }
                 }
@@ -4049,6 +4117,28 @@ const docTemplate = `{
                 }
             }
         },
+        "customerAuth.ChangeApprovalRequestReqDto": {
+            "type": "object",
+            "properties": {
+                "isMasterAgentAutoApproval": {
+                    "type": "boolean"
+                },
+                "masterAgentId": {
+                    "type": "string"
+                }
+            }
+        },
+        "customerAuth.ChangeApprovalRequestResDto": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
         "customerAuth.ChangeCustomerPasswordReqDto": {
             "type": "object",
             "properties": {
@@ -4120,6 +4210,9 @@ const docTemplate = `{
                 "isAddSaleEntry": {
                     "type": "boolean"
                 },
+                "isApprovalReqIsMasterAgentAutoApprovaluest": {
+                    "type": "boolean"
+                },
                 "landline": {
                     "type": "string"
                 },
@@ -4173,6 +4266,9 @@ const docTemplate = `{
         "customerAuth.CustomerResponseDto": {
             "type": "object",
             "properties": {
+                "isNewCustomer": {
+                    "type": "boolean"
+                },
                 "message": {
                     "type": "string"
                 },
@@ -4406,6 +4502,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "role": {
+                    "type": "string"
+                },
+                "tokenId": {
                     "type": "string"
                 }
             }
@@ -7122,7 +7221,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "value": {
-                    "type": "string"
+                    "type": "number"
                 }
             }
         },
@@ -7403,7 +7502,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "value": {
-                    "type": "string"
+                    "type": "number"
                 }
             }
         },

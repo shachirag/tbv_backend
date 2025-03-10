@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"strings"
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/store"
 	"tbvAssistant/entity"
@@ -268,6 +269,32 @@ func EditStore(c *fiber.Ctx) error {
 			encryptedPassword = string(hashedPassword)
 		}
 
+		emailParts := strings.Split(data.NewMasterAgent.Email, "@")
+		if len(emailParts) != 2 {
+			return c.Status(fiber.StatusBadRequest).JSON(store.AddStoreResDto{
+				Status:  false,
+				Message: "Invalid email structure.",
+			})
+		}
+		emailDomain := emailParts[1]
+
+		allowedTLDs := []string{".com", ".net", ".org", ".in", ".eu", ".co", ".io", ".uk", ".us", ".ca", ".de", ".au", ".gov", ".edu"}
+
+		isValidTLD := false
+		for _, tld := range allowedTLDs {
+			if strings.HasSuffix(emailDomain, tld) {
+				isValidTLD = true
+				break
+			}
+		}
+
+		if !isValidTLD {
+			return c.Status(fiber.StatusBadRequest).JSON(store.AddStoreResDto{
+				Status:  false,
+				Message: "Invalid domain. Supported TLDs are: .com, .net, .org, .in, .eu, .co, .io, .uk, .us, .ca, .de, .au, .gov, .edu.",
+			})
+		}
+
 		registrationRequestStatus := "accepted"
 		newMasterAgent := entity.VeryUserEntity{
 			Id:            primitive.NewObjectID(),
@@ -293,6 +320,7 @@ func EditStore(c *fiber.Ctx) error {
 				Address: entity.Address{
 					Address: data.NewMasterAgent.Address,
 				},
+				IsApprovalReqIsMasterAgentAutoApprovaluest: false,
 				Email: data.NewMasterAgent.Email,
 				MobileNumber: entity.MobileNumber{
 					DialCode: data.NewMasterAgent.Whatsapp.DialCode,

@@ -147,16 +147,17 @@ type MobileNumber struct {
 }
 
 type MasterAgentRoleEntity struct {
-	FirstName    string               `json:"firstName" bson:"firstName"`
-	LastName     string               `json:"lastName" bson:"lastName"`
-	PinNumber    *string              `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
-	MobileNumber MobileNumber         `json:"mobileNumber" bson:"mobileNumber"`
-	Landline     string               `json:"landline" bson:"landline"`
-	Stores       []primitive.ObjectID `json:"stores" bson:"stores"`
-	Domain       string               `json:"domain" bson:"domain"`
-	Email        string               `json:"email" bson:"email"`
-	Image        string               `json:"image" bson:"image"`
-	Address      Address              `json:"address" bson:"address"`
+	FirstName                                  string               `json:"firstName" bson:"firstName"`
+	LastName                                   string               `json:"lastName" bson:"lastName"`
+	PinNumber                                  *string              `json:"pinNumber,omitempty" bson:"pinNumber,omitempty"`
+	MobileNumber                               MobileNumber         `json:"mobileNumber" bson:"mobileNumber"`
+	Landline                                   string               `json:"landline" bson:"landline"`
+	Stores                                     []primitive.ObjectID `json:"stores" bson:"stores"`
+	Domain                                     string               `json:"domain" bson:"domain"`
+	Email                                      string               `json:"email" bson:"email"`
+	Image                                      string               `json:"image" bson:"image"`
+	Address                                    Address              `json:"address" bson:"address"`
+	IsApprovalReqIsMasterAgentAutoApprovaluest bool                 `json:"isMasterAgentAutoApproval" bson:"isMasterAgentAutoApproval"`
 	// ContactEmails  *[]string            `json:"contactEmails,omitempty" bson:"contactEmails,omitempty"`
 	// ContactNumbers *[]string            `json:"contactNumbers,omitempty" bson:"contactNumbers,omitempty"`
 }

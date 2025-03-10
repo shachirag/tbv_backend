@@ -226,6 +226,20 @@ definitions:
       zipCode:
         type: string
     type: object
+  customerAuth.ChangeApprovalRequestReqDto:
+    properties:
+      isMasterAgentAutoApproval:
+        type: boolean
+      masterAgentId:
+        type: string
+    type: object
+  customerAuth.ChangeApprovalRequestResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
   customerAuth.ChangeCustomerPasswordReqDto:
     properties:
       confirmPassword:
@@ -272,6 +286,8 @@ definitions:
         type: boolean
       isAddSaleEntry:
         type: boolean
+      isApprovalReqIsMasterAgentAutoApprovaluest:
+        type: boolean
       landline:
         type: string
       lastName:
@@ -307,6 +323,8 @@ definitions:
     type: object
   customerAuth.CustomerResponseDto:
     properties:
+      isNewCustomer:
+        type: boolean
       message:
         type: string
       status:
@@ -458,6 +476,8 @@ definitions:
       pinNumber:
         type: string
       role:
+        type: string
+      tokenId:
         type: string
     type: object
   customerAuth.SignupVerifyOtpResDto:
@@ -2225,7 +2245,7 @@ definitions:
       type:
         type: string
       value:
-        type: string
+        type: number
     type: object
   salesentry.EditPortReqDto:
     properties:
@@ -2408,7 +2428,7 @@ definitions:
       type:
         type: string
       value:
-        type: string
+        type: number
     type: object
   salesentry.PlanResDto:
     properties:
@@ -4854,6 +4874,28 @@ paths:
       summary: Verify OTP for signup
       tags:
       - customer authorization
+  /customer/verify-otp-for-signup-outer:
+    post:
+      consumes:
+      - application/json
+      description: Verify the entered 6 digit OTP
+      parameters:
+      - description: Verify 6 digit OTP and insert data into database
+        in: body
+        name: customer
+        required: true
+        schema:
+          $ref: '#/definitions/customerAuth.SignupVerifyOtpReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/customerAuth.SignupVerifyOtpResDto'
+      summary: Verify OTP for signup
+      tags:
+      - customer authorization
   /customerAdmin/common/acceptOrRejectRequest:
     post:
       consumes:
@@ -4881,6 +4923,28 @@ paths:
       summary: accept or reject request
       tags:
       - commonApis
+  /customerAdmin/common/auto-approval-request:
+    post:
+      consumes:
+      - application/json
+      description: Verify the entered 6 digit OTP
+      parameters:
+      - description: Verify 6 digit OTP and insert data into database
+        in: body
+        name: customer
+        required: true
+        schema:
+          $ref: '#/definitions/customerAuth.ChangeApprovalRequestReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/customerAuth.ChangeApprovalRequestResDto'
+      summary: Verify OTP for signup
+      tags:
+      - customer authorization
   /customerAdmin/common/delete-user:
     delete:
       consumes:

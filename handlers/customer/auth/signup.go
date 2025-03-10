@@ -51,10 +51,13 @@ func SignupCustomer(c *fiber.Ctx) error {
 		})
 	}
 
-	if exists > 0 {
+	isNewCustomer := exists == 0
+
+	if !isNewCustomer {
 		return c.Status(400).JSON(customerAuth.CustomerResponseDto{
-			Status:  false,
-			Message: "Email is already in use in user collection",
+			Status:        false,
+			Message:       "Email is already in use in user collection",
+			IsNewCustomer: false,
 		})
 	}
 
@@ -85,7 +88,8 @@ func SignupCustomer(c *fiber.Ctx) error {
 	// }
 
 	return c.Status(fiber.StatusOK).JSON(customerAuth.CustomerResponseDto{
-		Status:  true,
-		Message: "OTP sent successfully",
+		Status:        true,
+		Message:       "OTP sent successfully",
+		IsNewCustomer: true,
 	})
 }
