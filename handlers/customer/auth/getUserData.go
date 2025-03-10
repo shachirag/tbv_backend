@@ -225,9 +225,13 @@ func FetchCustomerById(c *fiber.Ctx) error {
 		var masterAgentRepsData []entity.VeryUserEntity
 		masterAgentRepresentativeFilter := bson.M{
 			"masterAgentRepresentative.masterAgentId": userDate.Id,
-			"status.isDeleted":                        false,
-			"status.isBlocked":                        false,
+			"status.isDeleted": false,
+			"status.isBlocked": false,
+			"status.registration.registrationRequestStatus": bson.M{
+				"$in": []string{"pending", "accepted"},
+			},
 		}
+		
 		cur, err := database.GetCollection("user").Find(ctx, masterAgentRepresentativeFilter)
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.LoginCustomerResDto{

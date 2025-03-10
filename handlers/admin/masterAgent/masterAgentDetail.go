@@ -57,7 +57,11 @@ func FetchMasterAgentById(c *fiber.Ctx) error {
 		"masterAgentRepresentative.masterAgentId": objID,
 		"status.isDeleted":                        false,
 		"status.isBlocked":                        false,
+		"status.registration.registrationRequestStatus": bson.M{
+			"$in": []string{"pending", "accepted"},
+		},
 	}
+
 	cur, err := database.GetCollection("user").Find(ctx, masterAgentRepresentativeFilter)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(masterAgent.MasterAgentDetailResDto{
