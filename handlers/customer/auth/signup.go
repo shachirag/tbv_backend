@@ -36,11 +36,22 @@ func SignupCustomer(c *fiber.Ctx) error {
 	smallEmail := strings.ToLower(data.Email)
 
 	userColl := database.GetCollection("user")
-	filter := bson.M{
-		"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
-		"status.isDeleted": false,
-		"status.isBlocked": false,
-		// "status.registration.registrationRequestStatus": "accepted",
+	filter := bson.M{}
+	if data.Role == "masterAgentRepresentative" {
+		filter = bson.M{
+			"role":             "masterAgentRepresentative",
+			"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
+			"status.isDeleted": false,
+			"status.isBlocked": false,
+			"status.registration.registrationRequestStatus": "accepted",
+		}
+	} else {
+		filter = bson.M{
+			"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
+			"status.isDeleted": false,
+			"status.isBlocked": false,
+			"status.registration.registrationRequestStatus": "accepted",
+		}
 	}
 
 	exists, err := userColl.CountDocuments(ctx, filter)
@@ -56,7 +67,7 @@ func SignupCustomer(c *fiber.Ctx) error {
 	if !isNewCustomer {
 		return c.Status(400).JSON(customerAuth.CustomerResponseDto{
 			Status:        false,
-			Message:       "Email is already in use in user collection",
+			Message:       "Email is already in use",
 			IsNewCustomer: false,
 		})
 	}

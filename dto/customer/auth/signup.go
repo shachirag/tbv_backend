@@ -6,6 +6,7 @@ type (
 	CustomerReqDto struct {
 		Email       string `json:"email" bson:"email"`
 		PhoneNumber string `json:"phoneNumber" bson:"phoneNumber"`
+		Role        string `json:"role" bson:"role"`
 	}
 	SignupResponseDto struct {
 		Status  bool   `json:"status"`
