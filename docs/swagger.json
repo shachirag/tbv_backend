@@ -4001,6 +4001,9 @@
                 },
                 "name": {
                     "type": "string"
+                },
+                "tspId": {
+                    "type": "string"
                 }
             }
         },
@@ -4173,6 +4176,9 @@
                 },
                 "phoneNumber": {
                     "type": "string"
+                },
+                "role": {
+                    "type": "string"
                 }
             }
         },
@@ -4203,7 +4209,7 @@
                 "isAddSaleEntry": {
                     "type": "boolean"
                 },
-                "isApprovalReqIsMasterAgentAutoApprovaluest": {
+                "isMasterAgentAutoApprovalRequest": {
                     "type": "boolean"
                 },
                 "landline": {
@@ -4860,6 +4866,9 @@
                 },
                 "id": {
                     "type": "string"
+                },
+                "tspId": {
+                    "type": "string"
                 }
             }
         },
@@ -5202,6 +5211,9 @@
                     "type": "string"
                 },
                 "name": {
+                    "type": "string"
+                },
+                "tspId": {
                     "type": "string"
                 }
             }

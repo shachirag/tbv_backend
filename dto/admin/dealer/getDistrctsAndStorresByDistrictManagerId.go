@@ -16,6 +16,7 @@ type DistrictManagerDistrictStores struct {
 type DistrictManagerStores struct {
 	Id           primitive.ObjectID `json:"id" bson:"id"`
 	BusinessName string             `json:"businessName" bson:"businessName"`
+	TspId        string             `json:"tspId" bson:"tspId"`
 }
 
 type DistrictManagerSimpleStores struct {

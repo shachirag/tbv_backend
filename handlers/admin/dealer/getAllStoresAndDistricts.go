@@ -143,19 +143,29 @@ func fetchDistrictsByStoresDealer(storeIds []primitive.ObjectID, searchQuery str
 	}
 	defer storeCursor.Close(ctx)
 
-	storeNameMap := make(map[primitive.ObjectID]string)
+	storeDataMap := make(map[primitive.ObjectID]struct {
+		Name  string
+		TspId string // 🟢 Use interface{} to handle different data types
+	})
 	for storeCursor.Next(ctx) {
-		var store entity.StoreEntity
+		var store entity.VeryNewStoreEntity
 		if err := storeCursor.Decode(&store); err != nil {
 			return nil, nil, err
 		}
-		storeNameMap[store.Id] = store.BusinessName
+		storeDataMap[store.Id] = struct {
+			Name  string
+			TspId string
+		}{
+			Name:  store.BusinessName,
+			TspId: store.TspId,
+		}
 	}
 
 	for i, district := range districtDetails {
 		for j, store := range district.Stores {
-			if name, exists := storeNameMap[store.Id]; exists {
-				districtDetails[i].Stores[j].Name = name
+			if data, exists := storeDataMap[store.Id]; exists {
+				districtDetails[i].Stores[j].Name = data.Name
+				districtDetails[i].Stores[j].TspId = data.TspId 
 			}
 		}
 	}
@@ -196,8 +206,9 @@ func fetchStoresByIdsDealer(userStoreIds []primitive.ObjectID, searchQuery strin
 	var storeList []dealer.StoresData
 	for _, store := range stores {
 		storeList = append(storeList, dealer.StoresData{
-			Id:   store.Id,
-			Name: store.BusinessName,
+			Id:    store.Id,
+			Name:  store.BusinessName,
+			TspId: store.TspId,
 		})
 	}
 

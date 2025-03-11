@@ -14,8 +14,9 @@ type DistrictsData struct {
 }
 
 type StoresData struct {
-	Id   primitive.ObjectID `json:"id" bson:"id"`
-	Name string             `json:"name" bson:"name"`
+	Id    primitive.ObjectID `json:"id" bson:"id"`
+	Name  string             `json:"name" bson:"name"`
+	TspId string             `json:"tspId" bson:"tspId"`
 }
 
 type GetDistrictsAndStoresRes struct {

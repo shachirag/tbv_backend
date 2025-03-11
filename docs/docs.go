@@ -4008,6 +4008,9 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
+                },
+                "tspId": {
+                    "type": "string"
                 }
             }
         },
@@ -4180,6 +4183,9 @@ const docTemplate = `{
                 },
                 "phoneNumber": {
                     "type": "string"
+                },
+                "role": {
+                    "type": "string"
                 }
             }
         },
@@ -4210,7 +4216,7 @@ const docTemplate = `{
                 "isAddSaleEntry": {
                     "type": "boolean"
                 },
-                "isApprovalReqIsMasterAgentAutoApprovaluest": {
+                "isMasterAgentAutoApprovalRequest": {
                     "type": "boolean"
                 },
                 "landline": {
@@ -4867,6 +4873,9 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                },
+                "tspId": {
+                    "type": "string"
                 }
             }
         },
@@ -5209,6 +5218,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "name": {
+                    "type": "string"
+                },
+                "tspId": {
                     "type": "string"
                 }
             }

@@ -117,6 +117,7 @@ func FetchStoresBasedOnRole(c *fiber.Ctx) error {
 		storesData = append(storesData, commonApis.StoresRes{
 			Id:                  store.Id,
 			Name:                store.BusinessName,
+			TspId:               store.TspId,
 			IsAlreadyInDistrict: isAlreadyInDistrict,
 		})
 	}
