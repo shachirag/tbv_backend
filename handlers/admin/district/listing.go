@@ -68,7 +68,7 @@ func FetchDistricts(c *fiber.Ctx) error {
 	}
 
 	storeMap := make(map[primitive.ObjectID]district.Stores)
-	var storeEntities []entity.StoreEntity
+	var storeEntities []entity.VeryNewStoreEntity
 	storeCursor, err := storeColl.Find(ctx, bson.M{"_id": bson.M{"$in": storeIDs}})
 	if err == nil {
 		if err = storeCursor.All(ctx, &storeEntities); err == nil {

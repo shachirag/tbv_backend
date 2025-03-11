@@ -40,6 +40,7 @@ type SignupVerifyOtpOuterReqDto struct {
 	PinNumber       *string      `json:"pinNumber" bson:"pinNumber"`
 	BusinessAddress *Address     `json:"businessAddress,omitempty" bson:"businessAddress,omitempty"`
 	Password        string       `json:"password" bson:"password"`
+	MainTspId       string       `json:"mainTspId" bson:"mainTspId"`
 	EnteredOTP      string       `json:"otp" bson:"otp"`
 	Role            string       `json:"role" bson:"role"`
 }
