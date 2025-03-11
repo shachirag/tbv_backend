@@ -43,7 +43,7 @@ func SignupCustomer(c *fiber.Ctx) error {
 			"login.email":      primitive.Regex{Pattern: smallEmail, Options: "i"},
 			"status.isDeleted": false,
 			"status.isBlocked": false,
-			// "status.registration.registrationRequestStatus": "accepted",
+			"status.registration.registrationRequestStatus": bson.M{"$ne": "rejected"},
 		}
 	} else {
 		filter = bson.M{
