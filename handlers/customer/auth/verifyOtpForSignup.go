@@ -700,7 +700,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 			},
 			UpdatedAt: time.Now().UTC(),
 		}
-		storeIds = userData.StoreAssociate.Stores
+		storeIds = userData.Operation.Stores
 	default:
 		return nil, "", nil, nil, nil, errors.New("invalid role")
 	}
