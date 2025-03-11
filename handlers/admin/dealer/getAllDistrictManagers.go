@@ -89,15 +89,25 @@ func FetchDealerTabListing(c *fiber.Ctx) error {
 	var filter bson.M
 	switch listingType {
 	case "districtManager":
-		filter = bson.M{"districtManager.stores": bson.M{"$in": stores}, "status.isDeleted": false}
+		filter = bson.M{"districtManager.stores": bson.M{"$in": stores}, "status.isDeleted": false, "status.registration.registrationRequestStatus": bson.M{
+			"$in": []string{"pending", "accepted"},
+		}}
 	case "storeAssistantManager":
-		filter = bson.M{"storeAssistantManager.stores": bson.M{"$in": stores}, "status.isDeleted": false}
+		filter = bson.M{"storeAssistantManager.stores": bson.M{"$in": stores}, "status.isDeleted": false, "status.registration.registrationRequestStatus": bson.M{
+			"$in": []string{"pending", "accepted"},
+		}}
 	case "storeAssociate":
-		filter = bson.M{"storeAssociate.stores": bson.M{"$in": stores}, "status.isDeleted": false}
+		filter = bson.M{"storeAssociate.stores": bson.M{"$in": stores}, "status.isDeleted": false, "status.registration.registrationRequestStatus": bson.M{
+			"$in": []string{"pending", "accepted"},
+		}}
 	case "operation":
-		filter = bson.M{"operation.stores": bson.M{"$in": stores}, "status.isDeleted": false}
+		filter = bson.M{"operation.stores": bson.M{"$in": stores}, "status.isDeleted": false, "status.registration.registrationRequestStatus": bson.M{
+			"$in": []string{"pending", "accepted"},
+		}}
 	case "storeManager":
-		filter = bson.M{"storeManager.stores": bson.M{"$in": stores}, "status.isDeleted": false}
+		filter = bson.M{"storeManager.stores": bson.M{"$in": stores}, "status.isDeleted": false, "status.registration.registrationRequestStatus": bson.M{
+			"$in": []string{"pending", "accepted"},
+		}}
 	default:
 		return c.Status(fiber.StatusBadRequest).JSON(dealer.GetDistrictManagerRes{
 			Status:  false,

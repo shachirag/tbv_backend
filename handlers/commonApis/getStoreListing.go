@@ -42,6 +42,9 @@ func FetchStoreTabListing(c *fiber.Ctx) error {
 			"status.isDeleted":       false,
 			"status.isBlocked":       false,
 			"districtManager.stores": storeObjId,
+			"status.registration.registrationRequestStatus": bson.M{
+				"$in": []string{"pending", "accepted"},
+			},
 		}
 	case "storeManager":
 		filter = bson.M{
@@ -49,6 +52,9 @@ func FetchStoreTabListing(c *fiber.Ctx) error {
 			"status.isDeleted":    false,
 			"status.isBlocked":    false,
 			"storeManager.stores": storeObjId,
+			"status.registration.registrationRequestStatus": bson.M{
+				"$in": []string{"pending", "accepted"},
+			},
 		}
 	case "storeAssistantManager":
 		filter = bson.M{
@@ -56,6 +62,9 @@ func FetchStoreTabListing(c *fiber.Ctx) error {
 			"status.isDeleted":             false,
 			"status.isBlocked":             false,
 			"storeAssistantManager.stores": storeObjId,
+			"status.registration.registrationRequestStatus": bson.M{
+				"$in": []string{"pending", "accepted"},
+			},
 		}
 	case "storeAssociate":
 		filter = bson.M{
@@ -63,6 +72,9 @@ func FetchStoreTabListing(c *fiber.Ctx) error {
 			"status.isDeleted":      false,
 			"status.isBlocked":      false,
 			"storeAssociate.stores": storeObjId,
+			"status.registration.registrationRequestStatus": bson.M{
+				"$in": []string{"pending", "accepted"},
+			},
 		}
 	case "operation":
 		filter = bson.M{
@@ -70,6 +82,9 @@ func FetchStoreTabListing(c *fiber.Ctx) error {
 			"status.isDeleted": false,
 			"status.isBlocked": false,
 			"operation.stores": storeObjId,
+			"status.registration.registrationRequestStatus": bson.M{
+				"$in": []string{"pending", "accepted"},
+			},
 		}
 	default:
 		return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDistrictManagerRes{
