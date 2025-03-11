@@ -50,6 +50,7 @@ type SubPermissions struct {
 type StoreAddress struct {
 	MainOfficeAddress string `json:"mainOfficeAddress" bson:"mainOfficeAddress"`
 	Address           string `json:"address" bson:"address"`
+	ShortState        string `json:"shortState" bson:"shortState"`
 	City              string `json:"city" bson:"city"`
 	State             string `json:"state" bson:"state"`
 	ZipCode           string `json:"zipCode" bson:"zipCode"`

@@ -16,6 +16,16 @@ type BrandsEntity struct {
 	Brands []string `json:"brands" bson:"brands"`
 }
 
+type UsaStatesMiscEntity struct {
+	ID     string   `json:"id" bson:"_id"`
+	States []States `json:"states" bson:"states"`
+}
+
+type States struct {
+	Name      string `json:"name" bson:"name"`
+	ShortName string `json:"shortName" bson:"shortName"`
+}
+
 type IncidentTypesEntity struct {
 	ID            string   `json:"id" bson:"_id"`
 	IncidentTypes []string `json:"incidentTypes" bson:"incidentTypes"`

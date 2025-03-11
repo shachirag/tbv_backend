@@ -51,7 +51,7 @@ type SubPermissions struct {
 type Stores struct {
 	Id           primitive.ObjectID `json:"id" bson:"id"`
 	BusinessName string             `json:"businessName" bson:"businessName"`
-	TspId        string              `json:"tspId" bson:"tspId"`
+	TspId        string             `json:"tspId" bson:"tspId"`
 	Email        string             `json:"email" bson:"email"`
 	Dealer       Dealer             `json:"dealer" bson:"dealer"`
 	MasterAgent  MasterAgent        `json:"masterAgent" bson:"masterAgent"`
@@ -73,6 +73,7 @@ type MasterAgent struct {
 
 type Address struct {
 	MainOfficeAddress string `json:"mainOfficeAddress" bson:"mainOfficeAddress"`
+	ShortState        string `json:"shortState" bson:"shortState"`
 	Address           string `json:"address" bson:"address"`
 	City              string `json:"city" bson:"city"`
 	State             string `json:"state" bson:"state"`

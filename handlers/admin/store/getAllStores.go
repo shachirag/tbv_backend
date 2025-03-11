@@ -4,6 +4,7 @@ import (
 	"context"
 	"math"
 	"strconv"
+	"strings"
 	"tbvAssistant/database"
 	store "tbvAssistant/dto/admin/store"
 	"tbvAssistant/entity"
@@ -27,30 +28,126 @@ var ctx = context.Background()
 // @Param page query int false "Page no. to fetch the products for 1"
 // @Param perPage query int false "Limit of products to fetch is 15"
 // @Param search query string false "search"
+// @Param businessName query string false "businessName"
+// @Param dealer query string false "dealer"
+// @Param email query string false "email"
+// @Param tspId query string false "tspId"
+// @Param masterAgent query string false "masterAgent"
 // @Produce json
 // @Success 200 {object} store.GetStoresPaginationRes
 // @Router /admin/stores/get-all-stores [get]
 func FetchStoresWithPagination(c *fiber.Ctx) error {
 	page, _ := strconv.Atoi(c.Query("page", "1"))
 	limit, _ := strconv.Atoi(c.Query("perPage", "10"))
-	search := c.Query("search", "")
+	// search := c.Query("search", "")
+	businessName := c.Query("businessName", "")
+	dealer := c.Query("dealer", "")
+	email := c.Query("email", "")
+	tspId := c.Query("tspId", "")
+	masterAgent := c.Query("masterAgent", "")
+	sortBy := c.Query("sortBy", "updatedAt")
+	sortOrder := c.Query("sortOrder", "descending")
 
 	storeColl := database.GetCollection("store")
 	userColl := database.GetCollection("user")
 
+	var sortDirection int
+	if sortOrder == "ascending" {
+		sortDirection = 1
+	} else if sortOrder == "descending" {
+		sortDirection = -1
+	} else {
+		sortDirection = -1
+	}
+
+	multipleFilter := []bson.M{}
+
+	// if search != "" {
+	// 	multipleFilter["businessName"] = bson.M{"$regex": search, "$options": "i"}
+	// }
+
+	if businessName != "" {
+		businessNames := strings.Split(businessName, ",")
+		for _, businessName := range businessNames {
+			multipleFilter = append(multipleFilter, bson.M{"businessName": businessName})
+		}
+	}
+
+	if email != "" {
+		emails := strings.Split(email, ",")
+		for _, email := range emails {
+			multipleFilter = append(multipleFilter, bson.M{"storeEmail": email})
+		}
+	}
+
+	if tspId != "" {
+		tspIds := strings.Split(tspId, ",")
+		for _, tspId := range tspIds {
+			multipleFilter = append(multipleFilter, bson.M{"tspId": tspId})
+		}
+	}
+
+	if dealer != "" {
+		dealerNames := strings.Split(dealer, ",") // Comma-separated values
+		for _, dealer := range dealerNames {
+			words := strings.Fields(dealer)
+			dealerFilter := bson.M{}
+			if len(words) > 0 {
+				dealerFilter["dealer.firstName"] = bson.M{"$regex": words[0], "$options": "i"}
+			}
+			if len(words) > 1 {
+				dealerFilter["dealer.lastName"] = bson.M{"$regex": words[1], "$options": "i"}
+			}
+			multipleFilter = append(multipleFilter, dealerFilter)
+		}
+	}
+
+	if masterAgent != "" {
+		masterAgentNames := strings.Split(masterAgent, ",") // Comma-separated values
+		for _, masterAgent := range masterAgentNames {
+			words := strings.Fields(masterAgent)
+			masterAgentFilter := bson.M{}
+			if len(words) > 0 {
+				masterAgentFilter["masterAgent.firstName"] = bson.M{"$regex": words[0], "$options": "i"}
+			}
+			if len(words) > 1 {
+				masterAgentFilter["masterAgent.lastName"] = bson.M{"$regex": words[1], "$options": "i"}
+			}
+			multipleFilter = append(multipleFilter, masterAgentFilter)
+		}
+	}
+
+	sortField := "updatedAt"
+	if sortBy == "businessName" {
+		sortField = "businessName"
+	} else if sortBy == "email" {
+		sortField = "email"
+	} else if sortBy == "tspId" {
+		sortField = "tspId"
+	} else if sortBy == "dateTime" {
+		sortField = "displayedDate"
+	}
+
+	sortOptions := bson.D{{Key: sortField, Value: sortDirection}}
+
+	findOptions := options.Find()
+	findOptions.SetSort(sortOptions)
+	findOptions.SetSkip(int64((page - 1) * limit))
+	findOptions.SetLimit(int64(limit))
+	findOptions.SetCollation(&options.Collation{
+		Locale:   "en",
+		Strength: 2,
+	})
+
 	filter := bson.M{
-		"isDeleted": false,
+		"isDeletd": false,
 	}
 
-	if search != "" {
-		filter["businessName"] = bson.M{"$regex": search, "$options": "i"}
+	if len(multipleFilter) > 0 {
+		filter["$or"] = multipleFilter
 	}
 
-	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
-	skip := (page - 1) * limit
-	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))
-
-	cursor, err := storeColl.Find(ctx, filter, findOptions, sortOptions)
+	cursor, err := storeColl.Find(ctx, filter, findOptions)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(store.GetStoresPaginationRes{

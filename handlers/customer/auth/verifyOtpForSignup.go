@@ -257,17 +257,24 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 				DialCode: data.MobileNumber.DialCode,
 				Number:   data.MobileNumber.Number,
 			},
-			PinNumber:     data.PinNumber,
-			Landline:      data.LandLine,
-			Role:          data.Role,
-			StoreAddress:  convertAddAddressRes((*customerAuth.StoreAddress)(data.BusinessAddress)),
+			PinNumber: data.PinNumber,
+			Landline:  data.LandLine,
+			Role:      data.Role,
+			StoreAddress: &customerAuth.StoreAddress{
+				MainOfficeAddress: data.BusinessAddress.MainOfficeAddress,
+				ZipCode:           data.BusinessAddress.ZipCode,
+				State:             data.BusinessAddress.State,
+				ShortState:        data.BusinessAddress.ShortState,
+				City:              data.BusinessAddress.City,
+				Address:           data.BusinessAddress.Address,
+			},
 			RoleShortName: roleShortName,
 			Permissions:   permissions,
 		},
 	})
 }
 
-func convertAddAddressRes(input *customerAuth.StoreAddress) *customerAuth.StoreAddress {
+func convertAddAddressRes(input *customerAuth.Address) *customerAuth.StoreAddress {
 	if input == nil {
 		return nil
 	}
@@ -276,6 +283,7 @@ func convertAddAddressRes(input *customerAuth.StoreAddress) *customerAuth.StoreA
 		MainOfficeAddress: input.Address,
 		Address:           input.Address,
 		ZipCode:           input.ZipCode,
+		ShortState:        input.ShortState,
 		City:              input.City,
 		State:             input.State,
 	}
@@ -506,6 +514,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 					MainOfficeAddress: data.BusinessAddress.MainOfficeAddress,
 					Address:           data.BusinessAddress.Address,
 					ZipCode:           data.BusinessAddress.ZipCode,
+					ShortState:        data.BusinessAddress.ShortState,
 					State:             data.BusinessAddress.State,
 					City:              data.BusinessAddress.City,
 				},
@@ -544,6 +553,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 					MainOfficeAddress: data.BusinessAddress.MainOfficeAddress,
 					Address:           data.BusinessAddress.Address,
 					ZipCode:           data.BusinessAddress.ZipCode,
+					ShortState:        data.BusinessAddress.ShortState,
 					State:             data.BusinessAddress.State,
 					City:              data.BusinessAddress.City,
 				},
@@ -579,6 +589,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 				Address: subEntity.Address{
 					MainOfficeAddress: data.BusinessAddress.MainOfficeAddress,
 					Address:           data.BusinessAddress.Address,
+					ShortState:        data.BusinessAddress.ShortState,
 					ZipCode:           data.BusinessAddress.ZipCode,
 					State:             data.BusinessAddress.State,
 					City:              data.BusinessAddress.City,
@@ -615,6 +626,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 				Address: subEntity.Address{
 					MainOfficeAddress: data.BusinessAddress.MainOfficeAddress,
 					Address:           data.BusinessAddress.Address,
+					ShortState:        data.BusinessAddress.ShortState,
 					ZipCode:           data.BusinessAddress.ZipCode,
 					State:             data.BusinessAddress.State,
 					City:              data.BusinessAddress.City,
@@ -652,6 +664,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 					MainOfficeAddress: data.BusinessAddress.MainOfficeAddress,
 					Address:           data.BusinessAddress.Address,
 					ZipCode:           data.BusinessAddress.ZipCode,
+					ShortState:        data.BusinessAddress.ShortState,
 					State:             data.BusinessAddress.State,
 					City:              data.BusinessAddress.City,
 				},
@@ -688,6 +701,7 @@ func processDefaultUser(sessCtx context.Context, data customerAuth.SignupVerifyO
 					MainOfficeAddress: data.BusinessAddress.MainOfficeAddress,
 					Address:           data.BusinessAddress.Address,
 					ZipCode:           data.BusinessAddress.ZipCode,
+					ShortState:        data.BusinessAddress.ShortState,
 					State:             data.BusinessAddress.State,
 					City:              data.BusinessAddress.City,
 				},

@@ -97,6 +97,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 			State:             userData.Dealer.Address.State,
 			Address:           userData.Dealer.Address.Address,
 			ZipCode:           userData.Dealer.Address.ZipCode,
+			ShortState:        userData.Dealer.Address.ShortState,
 		}
 		dealerId = userData.Id
 		permissions = mapPermissionsInboxDetail(userData.Permissions)
@@ -109,6 +110,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 		pinCode = userData.DistrictManager.PinNumber
 		address = inbox.Address{
 			MainOfficeAddress: userData.DistrictManager.Address.MainOfficeAddress,
+			ShortState:        userData.DistrictManager.Address.ShortState,
 			City:              userData.DistrictManager.Address.City,
 			State:             userData.DistrictManager.Address.State,
 			Address:           userData.DistrictManager.Address.Address,
@@ -155,6 +157,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 			State:             userData.StoreManager.Address.State,
 			Address:           userData.StoreManager.Address.Address,
 			ZipCode:           userData.StoreManager.Address.ZipCode,
+			ShortState:        userData.StoreManager.Address.ShortState,
 		}
 		if userData.StoreManager.Stores != nil && len(userData.StoreManager.Stores) > 0 {
 			userStoreIds = userData.StoreManager.Stores
@@ -233,6 +236,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 			State:             userData.StoreAssistantManager.Address.State,
 			Address:           userData.StoreAssistantManager.Address.Address,
 			ZipCode:           userData.StoreAssistantManager.Address.ZipCode,
+			ShortState:        userData.StoreAssistantManager.Address.ShortState,
 		}
 		if userData.StoreAssistantManager.Stores != nil && len(userData.StoreAssistantManager.Stores) > 0 {
 			userStoreIds = userData.StoreAssistantManager.Stores
@@ -275,6 +279,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 			State:             userData.StoreAssociate.Address.State,
 			Address:           userData.StoreAssociate.Address.Address,
 			ZipCode:           userData.StoreAssociate.Address.ZipCode,
+			ShortState:        userData.StoreAssociate.Address.ShortState,
 		}
 		if userData.StoreAssociate.Stores != nil && len(userData.StoreAssociate.Stores) > 0 {
 			userStoreIds = userData.StoreAssociate.Stores
@@ -317,6 +322,7 @@ func FetchInboxById(c *fiber.Ctx) error {
 			State:             userData.Operation.Address.State,
 			Address:           userData.Operation.Address.Address,
 			ZipCode:           userData.Operation.Address.ZipCode,
+			ShortState:        userData.Operation.Address.ShortState,
 		}
 		if userData.Operation.Stores != nil && len(userData.Operation.Stores) > 0 {
 			userStoreIds = userData.Operation.Stores
@@ -414,7 +420,7 @@ func fetchStoresByIds(userStoreIds []primitive.ObjectID) ([]inbox.Stores, error)
 	if len(userStoreIds) == 0 {
 		return []inbox.Stores{}, nil
 	}
-	
+
 	filter := bson.M{
 		"_id": bson.M{
 			"$in": userStoreIds,

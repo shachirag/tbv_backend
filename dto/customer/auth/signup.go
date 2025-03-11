@@ -47,6 +47,7 @@ type SignupVerifyOtpOuterReqDto struct {
 
 type Address struct {
 	MainOfficeAddress string `json:"mainOfficeAddress" bson:"mainOfficeAddress"`
+	ShortState        string `json:"shortState" bson:"shortState"`
 	Address           string `json:"address" bson:"address"`
 	City              string `json:"city" bson:"city"`
 	State             string `json:"state" bson:"state"`

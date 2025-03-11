@@ -1442,6 +1442,36 @@ const docTemplate = `{
                         "description": "search",
                         "name": "search",
                         "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "businessName",
+                        "name": "businessName",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "dealer",
+                        "name": "dealer",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "email",
+                        "name": "email",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "tspId",
+                        "name": "tspId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "masterAgent",
+                        "name": "masterAgent",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -3706,6 +3736,29 @@ const docTemplate = `{
                 }
             }
         },
+        "/get-usa-states": {
+            "get": {
+                "description": "Fetch USA states",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "common apis"
+                ],
+                "summary": "Fetch USA states",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/customerAuth.UsaStatesRes"
+                        }
+                    }
+                }
+            }
+        },
         "/sales/edit": {
             "put": {
                 "description": "Edit or add sales data including updating existing sales and adding new ones. Also handles customer creation if needed.",
@@ -3975,6 +4028,9 @@ const docTemplate = `{
                 "mainOfficeAddress": {
                     "type": "string"
                 },
+                "shortState": {
+                    "type": "string"
+                },
                 "state": {
                     "type": "string"
                 },
@@ -4110,6 +4166,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "mainOfficeAddress": {
+                    "type": "string"
+                },
+                "shortState": {
                     "type": "string"
                 },
                 "state": {
@@ -4532,6 +4591,17 @@ const docTemplate = `{
                 }
             }
         },
+        "customerAuth.States": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "shortName": {
+                    "type": "string"
+                }
+            }
+        },
         "customerAuth.StoreAddress": {
             "type": "object",
             "properties": {
@@ -4542,6 +4612,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "mainOfficeAddress": {
+                    "type": "string"
+                },
+                "shortState": {
                     "type": "string"
                 },
                 "state": {
@@ -4606,6 +4679,23 @@ const docTemplate = `{
         "customerAuth.UpdateCustomerResDto": {
             "type": "object",
             "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "customerAuth.UsaStatesRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/customerAuth.States"
+                    }
+                },
                 "message": {
                     "type": "string"
                 },
@@ -4692,6 +4782,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "mainOfficeAddress": {
+                    "type": "string"
+                },
+                "shortState": {
                     "type": "string"
                 },
                 "state": {
@@ -5481,6 +5574,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "mainOfficeAddress": {
+                    "type": "string"
+                },
+                "shortState": {
                     "type": "string"
                 },
                 "state": {

@@ -109,6 +109,7 @@ type StoreAddress struct {
 	Address           string `json:"address" bson:"address"`
 	City              string `json:"city" bson:"city"`
 	State             string `json:"state" bson:"state"`
+	ShortState        string `json:"shortState" bson:"shortState"`
 	ZipCode           string `json:"zipCode" bson:"zipCode"`
 }
 

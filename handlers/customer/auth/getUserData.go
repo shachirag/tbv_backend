@@ -205,6 +205,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 				ZipCode:           userDate.Dealer.Address.ZipCode,
 				State:             userDate.Dealer.Address.State,
 				City:              userDate.Dealer.Address.City,
+				ShortState:        userDate.Dealer.Address.ShortState,
 			},
 			Permissions: mapPermissions(userDate.Permissions),
 		}
@@ -225,13 +226,13 @@ func FetchCustomerById(c *fiber.Ctx) error {
 		var masterAgentRepsData []entity.VeryUserEntity
 		masterAgentRepresentativeFilter := bson.M{
 			"masterAgentRepresentative.masterAgentId": userDate.Id,
-			"status.isDeleted": false,
-			"status.isBlocked": false,
+			"status.isDeleted":                        false,
+			"status.isBlocked":                        false,
 			"status.registration.registrationRequestStatus": bson.M{
 				"$in": []string{"pending", "accepted"},
 			},
 		}
-		
+
 		cur, err := database.GetCollection("user").Find(ctx, masterAgentRepresentativeFilter)
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.LoginCustomerResDto{
@@ -300,6 +301,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 				Address:           userDate.MasterAgent.Address.Address,
 				ZipCode:           userDate.MasterAgent.Address.ZipCode,
 				State:             userDate.MasterAgent.Address.State,
+				ShortState:        userDate.MasterAgent.Address.ShortState,
 				City:              userDate.MasterAgent.Address.City,
 			},
 			Permissions: mapPermissions(userDate.Permissions),
@@ -373,6 +375,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			StoreAddress: &customerAuth.StoreAddress{
 				MainOfficeAddress: userDate.DistrictManager.Address.MainOfficeAddress,
 				Address:           userDate.DistrictManager.Address.Address,
+				ShortState:        userDate.DistrictManager.Address.ShortState,
 				ZipCode:           userDate.DistrictManager.Address.ZipCode,
 				State:             userDate.DistrictManager.Address.State,
 				City:              userDate.DistrictManager.Address.City,
@@ -413,6 +416,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			StoreAddress: &customerAuth.StoreAddress{
 				MainOfficeAddress: userDate.StoreManager.Address.MainOfficeAddress,
 				Address:           userDate.StoreManager.Address.Address,
+				ShortState:        userDate.StoreManager.Address.ShortState,
 				ZipCode:           userDate.StoreManager.Address.ZipCode,
 				State:             userDate.StoreManager.Address.State,
 				City:              userDate.StoreManager.Address.City,
@@ -453,6 +457,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			StoreAddress: &customerAuth.StoreAddress{
 				MainOfficeAddress: userDate.StoreAssistantManager.Address.MainOfficeAddress,
 				Address:           userDate.StoreAssistantManager.Address.Address,
+				ShortState:        userDate.StoreAssistantManager.Address.ShortState,
 				ZipCode:           userDate.StoreAssistantManager.Address.ZipCode,
 				State:             userDate.StoreAssistantManager.Address.State,
 				City:              userDate.StoreAssistantManager.Address.City,
@@ -493,6 +498,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			StoreAddress: &customerAuth.StoreAddress{
 				MainOfficeAddress: userDate.StoreAssociate.Address.MainOfficeAddress,
 				Address:           userDate.StoreAssociate.Address.Address,
+				ShortState:        userDate.StoreAssociate.Address.ShortState,
 				ZipCode:           userDate.StoreAssociate.Address.ZipCode,
 				State:             userDate.StoreAssociate.Address.State,
 				City:              userDate.StoreAssociate.Address.City,
@@ -533,6 +539,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			StoreAddress: &customerAuth.StoreAddress{
 				MainOfficeAddress: userDate.Operation.Address.MainOfficeAddress,
 				Address:           userDate.Operation.Address.Address,
+				ShortState:        userDate.Operation.Address.ShortState,
 				ZipCode:           userDate.Operation.Address.ZipCode,
 				State:             userDate.Operation.Address.State,
 				City:              userDate.Operation.Address.City,

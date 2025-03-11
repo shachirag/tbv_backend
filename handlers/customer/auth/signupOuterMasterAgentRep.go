@@ -311,7 +311,7 @@ func VerifyOtpForSignupMasterAgentRep(c *fiber.Ctx) error {
 			PinNumber:     data.PinNumber,
 			Landline:      data.LandLine,
 			Role:          data.Role,
-			StoreAddress:  convertAddAddressRes((*customerAuth.StoreAddress)(data.BusinessAddress)),
+			// StoreAddress:  convertAddAddressRes((*customerAuth.StoreAddress)(data.BusinessAddress)),
 			RoleShortName: "MAR",
 			Permissions:   mapPermissionsOuterRes(masterAgentData.Permissions),
 		},
