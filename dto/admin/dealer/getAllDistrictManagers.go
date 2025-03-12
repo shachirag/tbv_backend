@@ -11,6 +11,7 @@ type DistrictManagerRes struct {
 	MobileNumber   MobileNumber       `json:"mobileNumber" bson:"mobileNumber"`
 	FirstStoreName string             `json:"firstStoreName" bson:"firstStoreName"`
 	NumbOfStores   int64              `json:"numbOfStores" bson:"numbOfStores"`
+	Status         int64              `json:"status" bson:"status"`
 }
 
 type GetDistrictManagerRes struct {

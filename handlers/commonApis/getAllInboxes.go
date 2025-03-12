@@ -28,6 +28,12 @@ var ctx = context.Background()
 // @Param page query int false "Page no. to fetch the products for 1"
 // @Param perPage query int false "Limit of products to fetch is 15"
 // @Param search query string false "search"
+// @Param fullName query string false "fullName"
+// @Param email query string false "email"
+// @Param number query string false "number"
+// @Param role query string false "role"
+// @Param sortBy query string false "sortBy"
+// @Param sortOrder query string false "sortOrder"
 // @Produce json
 // @Success 200 {object} inbox.GetInboxPaginationRes
 // @Router /customerAdmin/common/get-all-inboxes [get]
@@ -35,6 +41,12 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 	page, _ := strconv.Atoi(c.Query("page", "1"))
 	limit, _ := strconv.Atoi(c.Query("perPage", "10"))
 	search := c.Query("search", "")
+	fullName := c.Query("fullName", "")
+	email := c.Query("email", "")
+	number := c.Query("number", "")
+	role := c.Query("role", "")
+	sortBy := c.Query("sortBy", "updatedAt")
+	sortOrder := c.Query("sortOrder", "descending")
 
 	middlewareData := middleware.GetMiddlewareData(c)
 
@@ -50,8 +62,44 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 	inboxColl := database.GetCollection("inbox")
 	userColl := database.GetCollection("user")
 
+	var sortDirection int
+	if sortOrder == "ascending" {
+		sortDirection = 1
+	} else if sortOrder == "descending" {
+		sortDirection = -1
+	} else {
+		sortDirection = -1
+	}
+
+	multipleFilter := []bson.M{}
+	if fullName != "" {
+		fullNames := strings.Split(fullName, ",")
+		for _, fullName := range fullNames {
+			words := strings.Fields(fullName)
+			fullNameFilter := bson.M{}
+			if len(words) > 0 {
+				fullNameFilter["firstName"] = words[0]
+			}
+			if len(words) > 1 {
+				fullNameFilter["lastName"] = words[1]
+			}
+			multipleFilter = append(multipleFilter, fullNameFilter)
+		}
+	}
+
+	if role != "" {
+		roles := strings.Split(role, ",")
+		for _, role := range roles {
+			multipleFilter = append(multipleFilter, bson.M{"role": role})
+		}
+	}
+
 	filter := bson.M{
 		"status": "pending",
+	}
+
+	if len(multipleFilter) > 0 {
+		filter["$or"] = multipleFilter
 	}
 
 	if middlewareData.Role == "masterAgent" {
@@ -100,11 +148,27 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 		filter["$and"] = nameConditions
 	}
 
-	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
-	skip := (page - 1) * limit
-	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))
+	sortField := "updatedAt"
+	if sortBy == "email" {
+		sortField = "dealer.contactEmails"
+	} else if sortBy == "number" {
+		sortField = "dealer.mobileNumber.number"
+	} else if sortBy == "fullName" {
+		sortField = "dealer.firstName"
+	}
 
-	cursor, err := inboxColl.Find(ctx, filter, findOptions, sortOptions)
+	sortOptions := bson.D{{Key: sortField, Value: sortDirection}}
+
+	findOptions := options.Find()
+	findOptions.SetSort(sortOptions)
+	findOptions.SetSkip(int64((page - 1) * limit))
+	findOptions.SetLimit(int64(limit))
+	findOptions.SetCollation(&options.Collation{
+		Locale:   "en",
+		Strength: 2,
+	})
+
+	cursor, err := inboxColl.Find(ctx, filter, findOptions)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(inbox.GetInboxPaginationRes{
 			Status:  false,
@@ -128,9 +192,42 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 		}
 	}
 
+	userFilter := bson.M{"_id": bson.M{"$in": userIds}}
+
+	if email != "" {
+		emails := strings.Split(email, ",")
+		emailConditions := []bson.M{}
+
+		for _, email := range emails {
+			emailConditions = append(emailConditions, bson.M{"login.email": email})
+		}
+
+		if len(emailConditions) > 0 {
+			userFilter["$or"] = emailConditions
+		}
+	}
+
+	if number != "" {
+		numbers := strings.Split(number, ",")
+		numberConditions := []bson.M{}
+
+		for _, number := range numbers {
+			numberConditions = append(numberConditions, bson.M{"dealer.mobileNumber.number": number})
+			numberConditions = append(numberConditions, bson.M{"masterAgentRepresentative.mobileNumber.number": number})
+			numberConditions = append(numberConditions, bson.M{"districtManager.mobileNumber.number": number})
+			numberConditions = append(numberConditions, bson.M{"storeManager.mobileNumber.number": number})
+			numberConditions = append(numberConditions, bson.M{"storeAssistantManager.mobileNumber.number": number})
+			numberConditions = append(numberConditions, bson.M{"storeAssociate.mobileNumber.number": number})
+			numberConditions = append(numberConditions, bson.M{"operation.mobileNumber.number": number})
+		}
+
+		if len(numberConditions) > 0 {
+			userFilter["$or"] = numberConditions
+		}
+	}
 	usersMap := make(map[primitive.ObjectID]entity.VeryUserEntity)
 	if len(userIds) > 0 {
-		userCursor, err := userColl.Find(ctx, bson.M{"_id": bson.M{"$in": userIds}})
+		userCursor, err := userColl.Find(ctx, userFilter)
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(inbox.GetInboxPaginationRes{
 				Status:  false,

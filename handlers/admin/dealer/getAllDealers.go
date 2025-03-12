@@ -3,6 +3,7 @@ package dealer
 import (
 	"context"
 	"math"
+	"sort"
 	"strconv"
 	"strings"
 	"tbvAssistant/database"
@@ -29,6 +30,12 @@ var ctx = context.Background()
 // @Param perPage query int false "Limit of products to fetch is 15"
 // @Param search query string false "search"
 // @Param isRegistered query bool true "isRegistered"
+// @Param fullName query string false "fullName"
+// @Param number query string false "number"
+// @Param email query string false "email"
+// @Param noOfStores query string false "noOfStores"
+// @Param sortBy query string false "sortBy"
+// @Param sortOrder query string false "sortOrder"
 // @Produce json
 // @Success 200 {object} dealer.GetDealersPaginationRes
 // @Router /admin/dealers/get-all-dealers [get]
@@ -36,6 +43,13 @@ func FetchDealersWithPagination(c *fiber.Ctx) error {
 	page, _ := strconv.Atoi(c.Query("page", "1"))
 	limit, _ := strconv.Atoi(c.Query("perPage", "10"))
 	search := c.Query("search", "")
+	fullName := c.Query("fullName", "")
+	email := c.Query("email", "")
+	number := c.Query("number", "")
+	noOfStores := c.Query("noOfStores", "")
+	sortBy := c.Query("sortBy", "updatedAt")
+	sortOrder := c.Query("sortOrder", "descending")
+
 	isRegistered := c.Query("isRegistered", "")
 	if isRegistered == "" {
 		return c.Status(fiber.StatusBadRequest).JSON(dealer.GetDealersPaginationRes{
@@ -54,6 +68,46 @@ func FetchDealersWithPagination(c *fiber.Ctx) error {
 		})
 	}
 
+	var sortDirection int
+	if sortOrder == "ascending" {
+		sortDirection = 1
+	} else if sortOrder == "descending" {
+		sortDirection = -1
+	} else {
+		sortDirection = -1
+	}
+
+	multipleFilter := []bson.M{}
+
+	if email != "" {
+		emails := strings.Split(email, ",")
+		for _, email := range emails {
+			multipleFilter = append(multipleFilter, bson.M{"dealer.contactEmails": email})
+		}
+	}
+
+	if number != "" {
+		numbers := strings.Split(number, ",")
+		for _, number := range numbers {
+			multipleFilter = append(multipleFilter, bson.M{"dealer.contactNumbers": number})
+		}
+	}
+
+	if fullName != "" {
+		fullNames := strings.Split(fullName, ",")
+		for _, fullName := range fullNames {
+			words := strings.Fields(fullName)
+			fullNameFilter := bson.M{}
+			if len(words) > 0 {
+				fullNameFilter["dealer.firstName"] = primitive.Regex{Pattern: words[0], Options: "i"}
+			}
+			if len(words) > 1 {
+				fullNameFilter["dealer.lastName"] = primitive.Regex{Pattern: words[1], Options: "i"}
+			}
+			multipleFilter = append(multipleFilter, fullNameFilter)
+		}
+	}
+
 	filter := bson.M{
 		"role":                             "dealer",
 		"status.registration.isRegistered": isRegisteredBool,
@@ -63,7 +117,6 @@ func FetchDealersWithPagination(c *fiber.Ctx) error {
 
 	if search != "" {
 		words := strings.Fields(search)
-
 		var nameConditions []bson.M
 		for _, word := range words {
 			nameConditions = append(nameConditions, bson.M{
@@ -77,11 +130,49 @@ func FetchDealersWithPagination(c *fiber.Ctx) error {
 		filter["$and"] = nameConditions
 	}
 
-	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
-	skip := (page - 1) * limit
-	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))
+	if noOfStores != "" {
+		storeCounts := strings.Split(noOfStores, ",")
+		var storeFilters []bson.M
+		for _, countStr := range storeCounts {
+			count, err := strconv.Atoi(countStr)
+			if err == nil {
+				storeFilters = append(storeFilters, bson.M{"dealer.stores": bson.M{"$size": count}})
+			}
+		}
+		if len(storeFilters) > 0 {
+			filter["$or"] = storeFilters
+		}
+	}
 
-	cursor, err := userColl.Find(ctx, filter, findOptions, sortOptions)
+	if len(multipleFilter) > 0 {
+		filter["$or"] = multipleFilter
+	}
+
+	sortField := "updatedAt"
+	if sortBy == "email" {
+		if isRegisteredBool {
+			sortField = "login.email"
+		} else {
+			sortField = "dealer.contactEmails.0"
+		}
+	} else if sortBy == "number" {
+		sortField = "dealer.mobileNumber.number"
+	} else if sortBy == "fullName" {
+		sortField = "dealer.firstName"
+	}
+
+	sortOptions := bson.D{{Key: sortField, Value: sortDirection}}
+
+	findOptions := options.Find()
+	findOptions.SetSort(sortOptions)
+	findOptions.SetSkip(int64((page - 1) * limit))
+	findOptions.SetLimit(int64(limit))
+	findOptions.SetCollation(&options.Collation{
+		Locale:   "en",
+		Strength: 2,
+	})
+
+	cursor, err := userColl.Find(ctx, filter, findOptions)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(dealer.GetDealersPaginationRes{
@@ -151,7 +242,7 @@ func FetchDealersWithPagination(c *fiber.Ctx) error {
 
 		dealerRes := dealer.GetDealersRes{
 			Id:        dealerData.Id,
-			FirstName: dealerData.Dealer.FirstName,
+			FirstName: dealerData.Dealer.FirstName + " " + dealerData.Dealer.LastName,
 			LastName:  dealerData.Dealer.LastName,
 			Email:     email,
 			MobileNumber: dealer.MobileNumber{
@@ -170,6 +261,15 @@ func FetchDealersWithPagination(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(dealer.GetDealersPaginationRes{
 			Status:  false,
 			Message: "Failed to count dealers: " + err.Error(),
+		})
+	}
+
+	if sortBy == "noOfStores" {
+		sort.Slice(response.DealersRes, func(i, j int) bool {
+			if sortDirection == 1 {
+				return response.DealersRes[i].NoOfStores < response.DealersRes[j].NoOfStores
+			}
+			return response.DealersRes[i].NoOfStores > response.DealersRes[j].NoOfStores
 		})
 	}
 

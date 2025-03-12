@@ -685,6 +685,13 @@ definitions:
       status:
         type: boolean
     type: object
+  dealer.DealersDataResponse:
+    properties:
+      response:
+        items:
+          $ref: '#/definitions/dealer.DealersResponse'
+        type: array
+    type: object
   dealer.DealersPaginationResponse:
     properties:
       currentPage:
@@ -699,6 +706,13 @@ definitions:
         type: integer
       totalPages:
         type: integer
+    type: object
+  dealer.DealersResponse:
+    properties:
+      count:
+        type: integer
+      name:
+        type: string
     type: object
   dealer.DistrictManagerDistrictStores:
     properties:
@@ -802,6 +816,15 @@ definitions:
         $ref: '#/definitions/dealer.MobileNumber'
       noOfStores:
         type: integer
+    type: object
+  dealer.GetDealersResponse:
+    properties:
+      data:
+        $ref: '#/definitions/dealer.DealersDataResponse'
+      message:
+        type: string
+      status:
+        type: boolean
     type: object
   dealer.GetDistrictManagerRes:
     properties:
@@ -3264,6 +3287,30 @@ paths:
         name: isRegistered
         required: true
         type: boolean
+      - description: fullName
+        in: query
+        name: fullName
+        type: string
+      - description: number
+        in: query
+        name: number
+        type: string
+      - description: email
+        in: query
+        name: email
+        type: string
+      - description: noOfStores
+        in: query
+        name: noOfStores
+        type: string
+      - description: sortBy
+        in: query
+        name: sortBy
+        type: string
+      - description: sortOrder
+        in: query
+        name: sortOrder
+        type: string
       produces:
       - application/json
       responses:
@@ -3298,6 +3345,36 @@ paths:
           schema:
             $ref: '#/definitions/dealer.GetDistrictManagerRes'
       summary: Fetch dealer listings
+      tags:
+      - admin
+  /admin/dealers/get-dealer-keys:
+    get:
+      consumes:
+      - application/json
+      description: Fetch Dealers
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: type (e.g., storeName, plan, carrier, etc.)
+        in: query
+        name: type
+        type: string
+      - description: isRegistered
+        in: query
+        name: isRegistered
+        required: true
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dealer.GetDealersResponse'
+      summary: Fetch Dealers
       tags:
       - admin
   /admin/dealers/get-districts-stores-by-districtManager:
@@ -3610,7 +3687,7 @@ paths:
       summary: delete master agent represenatative
       tags:
       - admin
-  /admin/masterAgents/get-all-masterAgent:
+  /admin/masterAgents/get-all-masterAgents:
     get:
       consumes:
       - application/json
@@ -3633,11 +3710,30 @@ paths:
         in: query
         name: search
         type: string
-      - description: isRegistered
+      - description: fullName
         in: query
-        name: isRegistered
-        required: true
-        type: boolean
+        name: fullName
+        type: string
+      - description: number
+        in: query
+        name: number
+        type: string
+      - description: email
+        in: query
+        name: email
+        type: string
+      - description: noOfStores
+        in: query
+        name: noOfStores
+        type: string
+      - description: sortBy
+        in: query
+        name: sortBy
+        type: string
+      - description: sortOrder
+        in: query
+        name: sortOrder
+        type: string
       produces:
       - application/json
       responses:
@@ -3672,6 +3768,31 @@ paths:
           schema:
             $ref: '#/definitions/masterAgent.MasterAgentDetailResDto'
       summary: Fetch inbox detail
+      tags:
+      - admin
+  /admin/masterAgents/get-masterAgent-keys:
+    get:
+      consumes:
+      - application/json
+      description: Fetch masterAgents
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: type (e.g., storeName, plan, carrier, etc.)
+        in: query
+        name: type
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/sales.GetSalesPaginationRes'
+      summary: Fetch masterAgents
       tags:
       - admin
   /admin/masterAgents/send-login-creds:
@@ -4170,6 +4291,14 @@ paths:
         in: query
         name: masterAgent
         type: string
+      - description: sortBy
+        in: query
+        name: sortBy
+        type: string
+      - description: sortOrder
+        in: query
+        name: sortOrder
+        type: string
       produces:
       - application/json
       responses:
@@ -4220,6 +4349,31 @@ paths:
           schema:
             $ref: '#/definitions/district.DistrictListingResDto'
       summary: Fetch districts
+      tags:
+      - admin
+  /admin/stores/get-store-keys:
+    get:
+      consumes:
+      - application/json
+      description: Fetch Stores
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: type (e.g., storeName, plan, carrier, etc.)
+        in: query
+        name: type
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/sales.GetSalesPaginationRes'
+      summary: Fetch Stores
       tags:
       - admin
   /admin/stores/get-unused-dealers-masterAgents:
@@ -5077,6 +5231,30 @@ paths:
         in: query
         name: search
         type: string
+      - description: fullName
+        in: query
+        name: fullName
+        type: string
+      - description: email
+        in: query
+        name: email
+        type: string
+      - description: number
+        in: query
+        name: number
+        type: string
+      - description: role
+        in: query
+        name: role
+        type: string
+      - description: sortBy
+        in: query
+        name: sortBy
+        type: string
+      - description: sortOrder
+        in: query
+        name: sortOrder
+        type: string
       produces:
       - application/json
       responses:
@@ -5113,6 +5291,31 @@ paths:
       summary: Fetch inbox detail
       tags:
       - commonApis
+  /customerAdmin/common/get-inbox-keys:
+    get:
+      consumes:
+      - application/json
+      description: Fetch Inbox
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: type (e.g., storeName, plan, carrier, etc.)
+        in: query
+        name: type
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/sales.GetSalesPaginationRes'
+      summary: Fetch Inbox
+      tags:
+      - admin
   /customerAdmin/common/get-permissions:
     get:
       consumes:

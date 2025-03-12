@@ -33,13 +33,15 @@ var ctx = context.Background()
 // @Param email query string false "email"
 // @Param tspId query string false "tspId"
 // @Param masterAgent query string false "masterAgent"
+// @Param sortBy query string false "sortBy"
+// @Param sortOrder query string false "sortOrder"
 // @Produce json
 // @Success 200 {object} store.GetStoresPaginationRes
 // @Router /admin/stores/get-all-stores [get]
 func FetchStoresWithPagination(c *fiber.Ctx) error {
 	page, _ := strconv.Atoi(c.Query("page", "1"))
 	limit, _ := strconv.Atoi(c.Query("perPage", "10"))
-	// search := c.Query("search", "")
+	search := c.Query("search", "")
 	businessName := c.Query("businessName", "")
 	dealer := c.Query("dealer", "")
 	email := c.Query("email", "")
@@ -61,10 +63,6 @@ func FetchStoresWithPagination(c *fiber.Ctx) error {
 	}
 
 	multipleFilter := []bson.M{}
-
-	// if search != "" {
-	// 	multipleFilter["businessName"] = bson.M{"$regex": search, "$options": "i"}
-	// }
 
 	if businessName != "" {
 		businessNames := strings.Split(businessName, ",")
@@ -88,30 +86,30 @@ func FetchStoresWithPagination(c *fiber.Ctx) error {
 	}
 
 	if dealer != "" {
-		dealerNames := strings.Split(dealer, ",") // Comma-separated values
+		dealerNames := strings.Split(dealer, ",")
 		for _, dealer := range dealerNames {
 			words := strings.Fields(dealer)
 			dealerFilter := bson.M{}
 			if len(words) > 0 {
-				dealerFilter["dealer.firstName"] = bson.M{"$regex": words[0], "$options": "i"}
+				dealerFilter["dealer.firstName"] = primitive.Regex{Pattern: words[0], Options: "i"}
 			}
 			if len(words) > 1 {
-				dealerFilter["dealer.lastName"] = bson.M{"$regex": words[1], "$options": "i"}
+				dealerFilter["dealer.lastName"] = primitive.Regex{Pattern: words[1], Options: "i"}
 			}
 			multipleFilter = append(multipleFilter, dealerFilter)
 		}
 	}
 
 	if masterAgent != "" {
-		masterAgentNames := strings.Split(masterAgent, ",") // Comma-separated values
+		masterAgentNames := strings.Split(masterAgent, ",")
 		for _, masterAgent := range masterAgentNames {
 			words := strings.Fields(masterAgent)
 			masterAgentFilter := bson.M{}
 			if len(words) > 0 {
-				masterAgentFilter["masterAgent.firstName"] = bson.M{"$regex": words[0], "$options": "i"}
+				masterAgentFilter["masterAgent.firstName"] = words[0]
 			}
 			if len(words) > 1 {
-				masterAgentFilter["masterAgent.lastName"] = bson.M{"$regex": words[1], "$options": "i"}
+				masterAgentFilter["masterAgent.lastName"] = words[1]
 			}
 			multipleFilter = append(multipleFilter, masterAgentFilter)
 		}
@@ -124,8 +122,10 @@ func FetchStoresWithPagination(c *fiber.Ctx) error {
 		sortField = "email"
 	} else if sortBy == "tspId" {
 		sortField = "tspId"
-	} else if sortBy == "dateTime" {
-		sortField = "displayedDate"
+	} else if sortBy == "dealer" {
+		sortField = "dealer.firstName"
+	} else if sortBy == "masterAgent" {
+		sortField = "masterAgent.firstName"
 	}
 
 	sortOptions := bson.D{{Key: sortField, Value: sortDirection}}
@@ -140,7 +140,11 @@ func FetchStoresWithPagination(c *fiber.Ctx) error {
 	})
 
 	filter := bson.M{
-		"isDeletd": false,
+		"isDeleted": false,
+	}
+
+	if search != "" {
+		filter["businessName"] = bson.M{"$regex": search, "$options": "i"}
 	}
 
 	if len(multipleFilter) > 0 {

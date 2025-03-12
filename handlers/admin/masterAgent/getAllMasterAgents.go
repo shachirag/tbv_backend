@@ -3,6 +3,7 @@ package masterAgent
 import (
 	"context"
 	"math"
+	"sort"
 	"strconv"
 	"strings"
 	"tbvAssistant/database"
@@ -27,31 +28,67 @@ var ctx = context.Background()
 // @Param page query int false "Page no. to fetch the products for 1"
 // @Param perPage query int false "Limit of products to fetch is 15"
 // @Param search query string false "search"
-// @Param isRegistered query bool true "isRegistered"
+// @Param fullName query string false "fullName"
+// @Param number query string false "number"
+// @Param email query string false "email"
+// @Param noOfStores query string false "noOfStores"
+// @Param sortBy query string false "sortBy"
+// @Param sortOrder query string false "sortOrder"
 // @Produce json
 // @Success 200 {object} masterAgent.GetMasterAgentsPaginationRes
-// @Router /admin/masterAgents/get-all-masterAgent [get]
+// @Router /admin/masterAgents/get-all-masterAgents [get]
 func FetchMasterAgentsWithPagination(c *fiber.Ctx) error {
 	page, _ := strconv.Atoi(c.Query("page", "1"))
 	limit, _ := strconv.Atoi(c.Query("perPage", "10"))
 	search := c.Query("search", "")
-	// isRegistered := c.Query("isRegistered", "")
-	// if isRegistered == "" {
-	// 	return c.Status(fiber.StatusBadRequest).JSON(masterAgent.GetMasterAgentsPaginationRes{
-	// 		Status:  false,
-	// 		Message: "isRegistered parameter is mandatory",
-	// 	})
-	// }
+	fullName := c.Query("fullName", "")
+	email := c.Query("email", "")
+	number := c.Query("number", "")
+	noOfStores := c.Query("noOfStores", "")
+	sortBy := c.Query("sortBy", "updatedAt")
+	sortOrder := c.Query("sortOrder", "descending")
 
 	userColl := database.GetCollection("user")
 
-	// isRegisteredBool, err := strconv.ParseBool(isRegistered)
-	// if err != nil {
-	// 	return c.Status(fiber.StatusBadRequest).JSON(masterAgent.GetMasterAgentsPaginationRes{
-	// 		Status:  false,
-	// 		Message: "Invalid isRegistered value. Expected 'true' or 'false'.",
-	// 	})
-	// }
+	var sortDirection int
+	if sortOrder == "ascending" {
+		sortDirection = 1
+	} else if sortOrder == "descending" {
+		sortDirection = -1
+	} else {
+		sortDirection = -1
+	}
+
+	multipleFilter := []bson.M{}
+
+	if email != "" {
+		emails := strings.Split(email, ",")
+		for _, email := range emails {
+			multipleFilter = append(multipleFilter, bson.M{"login.email": email})
+		}
+	}
+
+	if number != "" {
+		numbers := strings.Split(number, ",")
+		for _, number := range numbers {
+			multipleFilter = append(multipleFilter, bson.M{"masterAgent.mobileNumber.number": number})
+		}
+	}
+
+	if fullName != "" {
+		fullNames := strings.Split(fullName, ",")
+		for _, fullName := range fullNames {
+			words := strings.Fields(fullName)
+			fullNameFilter := bson.M{}
+			if len(words) > 0 {
+				fullNameFilter["masterAgent.firstName"] = words[0]
+			}
+			if len(words) > 1 {
+				fullNameFilter["masterAgent.lastName"] = words[1]
+			}
+			multipleFilter = append(multipleFilter, fullNameFilter)
+		}
+	}
 
 	filter := bson.M{
 		"role": "masterAgent",
@@ -59,6 +96,10 @@ func FetchMasterAgentsWithPagination(c *fiber.Ctx) error {
 		"status.registration.registrationRequestStatus": "accepted",
 		"status.isDeleted": false,
 		"status.isBlocked": false,
+	}
+
+	if len(multipleFilter) > 0 {
+		filter["$or"] = multipleFilter
 	}
 
 	if search != "" {
@@ -76,11 +117,42 @@ func FetchMasterAgentsWithPagination(c *fiber.Ctx) error {
 
 		filter["$and"] = nameConditions
 	}
-	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
-	skip := (page - 1) * limit
-	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))
 
-	cursor, err := userColl.Find(ctx, filter, findOptions, sortOptions)
+	if noOfStores != "" {
+		storeCounts := strings.Split(noOfStores, ",")
+		var storeFilters []bson.M
+		for _, countStr := range storeCounts {
+			count, err := strconv.Atoi(countStr)
+			if err == nil {
+				storeFilters = append(storeFilters, bson.M{"masterAgent.stores": bson.M{"$size": count}})
+			}
+		}
+		if len(storeFilters) > 0 {
+			filter["$or"] = storeFilters
+		}
+	}
+
+	sortField := "updatedAt"
+	if sortBy == "email" {
+		sortField = "masterAgent.login.email"
+	} else if sortBy == "number" {
+		sortField = "masterAgent.mobileNumber.number"
+	} else if sortBy == "fullName" {
+		sortField = "masterAgent.firstName"
+	}
+
+	sortOptions := bson.D{{Key: sortField, Value: sortDirection}}
+
+	findOptions := options.Find()
+	findOptions.SetSort(sortOptions)
+	findOptions.SetSkip(int64((page - 1) * limit))
+	findOptions.SetLimit(int64(limit))
+	findOptions.SetCollation(&options.Collation{
+		Locale:   "en",
+		Strength: 2,
+	})
+
+	cursor, err := userColl.Find(ctx, filter, findOptions)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(masterAgent.GetMasterAgentsPaginationRes{
@@ -125,7 +197,7 @@ func FetchMasterAgentsWithPagination(c *fiber.Ctx) error {
 
 		dealerRes := masterAgent.GetMasterAgentsRes{
 			Id:                    masterAgentData.Id,
-			FirstName:             masterAgentData.MasterAgent.FirstName,
+			FirstName:             masterAgentData.MasterAgent.FirstName + " " + masterAgentData.MasterAgent.LastName,
 			LastName:              masterAgentData.MasterAgent.LastName,
 			Email:                 masterAgentData.Login.Email,
 			IsAlreadyPasswordSend: isAlreadyPasswordSend,
@@ -145,6 +217,15 @@ func FetchMasterAgentsWithPagination(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(masterAgent.GetMasterAgentsPaginationRes{
 			Status:  false,
 			Message: "Failed to count masterAgents: " + err.Error(),
+		})
+	}
+
+	if sortBy == "noOfStores" {
+		sort.Slice(response.MasterAgentsRes, func(i, j int) bool {
+			if sortDirection == 1 {
+				return response.MasterAgentsRes[i].NoOfStores < response.MasterAgentsRes[j].NoOfStores
+			}
+			return response.MasterAgentsRes[i].NoOfStores > response.MasterAgentsRes[j].NoOfStores
 		})
 	}
 
