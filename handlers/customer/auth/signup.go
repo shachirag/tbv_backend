@@ -58,6 +58,8 @@ func SignupCustomer(c *fiber.Ctx) error {
 			isNewCustomer = false
 		} else if existingUser.Status.Registration.RegistrationRequestStatus != nil && *existingUser.Status.Registration.RegistrationRequestStatus == "pending" {
 			isNewCustomer = false
+		} else if existingUser.Status.Registration.RegistrationRequestStatus != nil && *existingUser.Status.Registration.RegistrationRequestStatus == "rejected" {
+			isNewCustomer = false
 		}
 	} else if err != mongo.ErrNoDocuments {
 		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
@@ -66,7 +68,7 @@ func SignupCustomer(c *fiber.Ctx) error {
 		})
 	}
 
-	otp := "111111" 
+	otp := "111111"
 
 	otpData := entity.OtpEntity{
 		Id:        primitive.NewObjectID(),
