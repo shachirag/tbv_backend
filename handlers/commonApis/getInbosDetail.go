@@ -123,7 +123,10 @@ func FetchInboxById(c *fiber.Ctx) error {
 		var dealerIDs []primitive.ObjectID
 		if len(userStoreIds) > 0 {
 			dealerFilter := bson.M{
-				"dealer.stores": bson.M{"$in": userStoreIds},
+				"dealer.stores":    bson.M{"$in": userStoreIds},
+				"status.isDeleted": false,
+				"status.isBlocked": false,
+				"status.registration.registrationRequestStatus": "accepted",
 			}
 
 			dealerCursor, err := database.GetCollection("user").Find(ctx, dealerFilter)
@@ -166,7 +169,10 @@ func FetchInboxById(c *fiber.Ctx) error {
 		var dealerIDs []primitive.ObjectID
 		if len(userStoreIds) > 0 {
 			dealerFilter := bson.M{
-				"dealer.stores": bson.M{"$in": userStoreIds},
+				"dealer.stores":    bson.M{"$in": userStoreIds},
+				"status.isDeleted": false,
+				"status.isBlocked": false,
+				"status.registration.registrationRequestStatus": "accepted",
 			}
 
 			dealerCursor, err := database.GetCollection("user").Find(ctx, dealerFilter)
@@ -202,7 +208,10 @@ func FetchInboxById(c *fiber.Ctx) error {
 		var dealerIDs []primitive.ObjectID
 		if len(userStoreIds) > 0 {
 			dealerFilter := bson.M{
-				"dealer.stores": bson.M{"$in": userStoreIds},
+				"dealer.stores":    bson.M{"$in": userStoreIds},
+				"status.isDeleted": false,
+				"status.isBlocked": false,
+				"status.registration.registrationRequestStatus": "accepted",
 			}
 
 			dealerCursor, err := database.GetCollection("user").Find(ctx, dealerFilter)
@@ -245,7 +254,10 @@ func FetchInboxById(c *fiber.Ctx) error {
 		var dealerIDs []primitive.ObjectID
 		if len(userStoreIds) > 0 {
 			dealerFilter := bson.M{
-				"dealer.stores": bson.M{"$in": userStoreIds},
+				"dealer.stores":    bson.M{"$in": userStoreIds},
+				"status.isDeleted": false,
+				"status.isBlocked": false,
+				"status.registration.registrationRequestStatus": "accepted",
 			}
 
 			dealerCursor, err := database.GetCollection("user").Find(ctx, dealerFilter)
@@ -288,7 +300,10 @@ func FetchInboxById(c *fiber.Ctx) error {
 		var dealerIDs []primitive.ObjectID
 		if len(userStoreIds) > 0 {
 			dealerFilter := bson.M{
-				"dealer.stores": bson.M{"$in": userStoreIds},
+				"dealer.stores":    bson.M{"$in": userStoreIds},
+				"status.isDeleted": false,
+				"status.isBlocked": false,
+				"status.registration.registrationRequestStatus": "accepted",
 			}
 
 			dealerCursor, err := database.GetCollection("user").Find(ctx, dealerFilter)
@@ -331,7 +346,10 @@ func FetchInboxById(c *fiber.Ctx) error {
 		var dealerIDs []primitive.ObjectID
 		if len(userStoreIds) > 0 {
 			dealerFilter := bson.M{
-				"dealer.stores": bson.M{"$in": userStoreIds},
+				"dealer.stores":    bson.M{"$in": userStoreIds},
+				"status.isDeleted": false,
+				"status.isBlocked": false,
+				"status.registration.registrationRequestStatus": "accepted",
 			}
 
 			dealerCursor, err := database.GetCollection("user").Find(ctx, dealerFilter)

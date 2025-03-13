@@ -214,13 +214,48 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 		numberConditions := []bson.M{}
 
 		for _, number := range numbers {
-			numberConditions = append(numberConditions, bson.M{"dealer.mobileNumber.number": number})
-			numberConditions = append(numberConditions, bson.M{"masterAgentRepresentative.mobileNumber.number": number})
-			numberConditions = append(numberConditions, bson.M{"districtManager.mobileNumber.number": number})
-			numberConditions = append(numberConditions, bson.M{"storeManager.mobileNumber.number": number})
-			numberConditions = append(numberConditions, bson.M{"storeAssistantManager.mobileNumber.number": number})
-			numberConditions = append(numberConditions, bson.M{"storeAssociate.mobileNumber.number": number})
-			numberConditions = append(numberConditions, bson.M{"operation.mobileNumber.number": number})
+			numberConditions = append(numberConditions, bson.M{
+				"dealer.mobileNumber.number":                    number,
+				"status.isDeleted":                              false,
+				"status.isBlocked":                              false,
+				"status.registration.registrationRequestStatus": "pending",
+			})
+			numberConditions = append(numberConditions, bson.M{
+				"masterAgentRepresentative.mobileNumber.number": number,
+				"status.isDeleted": false,
+				"status.isBlocked": false,
+				"status.registration.registrationRequestStatus": "pending",
+			})
+			numberConditions = append(numberConditions, bson.M{
+				"districtManager.mobileNumber.number":           number,
+				"status.isDeleted":                              false,
+				"status.isBlocked":                              false,
+				"status.registration.registrationRequestStatus": "pending",
+			})
+			numberConditions = append(numberConditions, bson.M{
+				"storeManager.mobileNumber.number":              number,
+				"status.isDeleted":                              false,
+				"status.isBlocked":                              false,
+				"status.registration.registrationRequestStatus": "pending",
+			})
+			numberConditions = append(numberConditions, bson.M{
+				"storeAssistantmanager.mobileNumber.number":     number,
+				"status.isDeleted":                              false,
+				"status.isBlocked":                              false,
+				"status.registration.registrationRequestStatus": "pending",
+			})
+			numberConditions = append(numberConditions, bson.M{
+				"storeAssociate.mobileNumber.number":            number,
+				"status.isDeleted":                              false,
+				"status.isBlocked":                              false,
+				"status.registration.registrationRequestStatus": "pending",
+			})
+			numberConditions = append(numberConditions, bson.M{
+				"operation.mobileNumber.number":                 number,
+				"status.isDeleted":                              false,
+				"status.isBlocked":                              false,
+				"status.registration.registrationRequestStatus": "pending",
+			})
 		}
 
 		if len(numberConditions) > 0 {
@@ -359,7 +394,6 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 	// Update total count with valid entries after filtering
 	response.Total = validEntries
 	response.TotalPages = int(math.Ceil(float64(validEntries) / float64(response.PerPage)))
-
 
 	finalResponse := inbox.GetInboxPaginationRes{
 		Status:  true,

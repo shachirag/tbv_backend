@@ -104,7 +104,15 @@ func FetchStoreDistricts(c *fiber.Ctx) error {
 
 	districtManagersMap := make(map[primitive.ObjectID][]district.DistrictManagers)
 	if len(allDistrictIds) > 0 {
-		userCursor, err := userColl.Find(ctx, bson.M{"districtManager.districts": bson.M{"$in": allDistrictIds}})
+		distrctMangerFilter := bson.M{
+			"districtManager.districts": bson.M{
+				"$in": allDistrictIds,
+			},
+			"status.isDeleted": false,
+			"status.isBlocked": false,
+			"status.registration.registrationRequestStatus": "accepted",
+		}
+		userCursor, err := userColl.Find(ctx, distrctMangerFilter)
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(district.DistrictListingResDto{
 				Status:  false,

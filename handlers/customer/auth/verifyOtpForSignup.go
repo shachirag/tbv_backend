@@ -94,13 +94,27 @@ func VerifyOtpForSignup(c *fiber.Ctx) error {
 		})
 	}
 
-	// tspIdInt, err := strconv.Atoi(data.MainTspId)
-	// if err != nil {
-	// 	return c.Status(400).JSON(customerAuth.SignupVerifyOtpResDto{
-	// 		Status:  false,
-	// 		Message: "Invalid TSP ID format",
-	// 	})
-	// }
+	alredySignupFilter := bson.M{
+		"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
+		"status.isDeleted": false,
+		"status.isBlocked": false,
+		"status.registration.registrationRequestStatus": "pending",
+	}
+
+	alreadySignupExists, err := database.GetCollection("user").CountDocuments(ctx, alredySignupFilter)
+	if err != nil {
+		return c.Status(400).JSON(customerAuth.SignupVerifyOtpResDto{
+			Status:  false,
+			Message: "failed to count docs",
+		})
+	}
+
+	if alreadySignupExists > 0 {
+		return c.Status(400).JSON(customerAuth.SignupVerifyOtpResDto{
+			Status:  false,
+			Message: "Your request is in the inbox of a higher authority. Please wait for approval or rejection.",
+		})
+	}
 
 	storeFilter := bson.M{
 		"tspId":     data.MainTspId,

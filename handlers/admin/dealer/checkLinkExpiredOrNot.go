@@ -1,7 +1,6 @@
 package dealer
 
 import (
-	"context"
 	"time"
 
 	"tbvAssistant/database"
@@ -13,7 +12,6 @@ import (
 )
 
 func ValidateEmailLink(c *fiber.Ctx) error {
-	ctx := context.TODO()
 	tokenId := c.Query("tokenId")
 	if tokenId == "" {
 		return c.Status(400).JSON(fiber.Map{"status": false, "message": "Invalid or missing token."})

@@ -134,7 +134,7 @@ func FetchMasterAgentsWithPagination(c *fiber.Ctx) error {
 
 	sortField := "updatedAt"
 	if sortBy == "email" {
-		sortField = "masterAgent.login.email"
+		sortField = "login.email"
 	} else if sortBy == "number" {
 		sortField = "masterAgent.mobileNumber.number"
 	} else if sortBy == "fullName" {

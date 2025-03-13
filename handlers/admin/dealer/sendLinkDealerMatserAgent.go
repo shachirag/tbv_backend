@@ -74,8 +74,6 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 	emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s&tokenId=%s",
 		os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration, tokenId)
 
-	fmt.Println(tokenId)
-
 	// sendErr := utils.SendInvitationUrlEmail(email, emailLink)
 	// if sendErr != nil {
 	// 	return c.Status(500).JSON(dealer.SendEmailDealerResDto{

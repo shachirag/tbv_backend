@@ -154,7 +154,7 @@ func SignupCustomer(c *fiber.Ctx) error {
 		"login.email":      primitive.Regex{Pattern: smallEmail, Options: "i"},
 		"status.isDeleted": false,
 		"status.isBlocked": false,
-		"status.registration.registrationRequestStatus": bson.M{"$ne": "rejected"},
+		"status.registration.registrationRequestStatus": bson.M{"$in": []string{"accepted", "pending"}},
 	}
 
 	exists, err := userColl.CountDocuments(ctx, filter)
