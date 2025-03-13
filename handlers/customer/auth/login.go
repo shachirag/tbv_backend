@@ -45,7 +45,7 @@ func LoginCustomer(c *fiber.Ctx) error {
 		"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
 		"status.isDeleted": false,
 		"status.isBlocked": false,
-		"status.registration.registrationRequestStatus": bson.M{"$in": []string{"accepted", "pending"}},
+		// "status.registration.registrationRequestStatus": bson.M{"$in": []string{"accepted", "pending"}},
 	}
 
 	err = customerColl.FindOne(ctx, filter).Decode(&selectedEntity)

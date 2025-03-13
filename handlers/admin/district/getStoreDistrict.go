@@ -86,7 +86,7 @@ func FetchStoreDistricts(c *fiber.Ctx) error {
 		}
 		defer storeCursor.Close(ctx)
 
-		var storeEntities []entity.StoreEntity
+		var storeEntities []entity.VeryNewStoreEntity
 		if err = storeCursor.All(ctx, &storeEntities); err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(district.DistrictListingResDto{
 				Status:  false,
