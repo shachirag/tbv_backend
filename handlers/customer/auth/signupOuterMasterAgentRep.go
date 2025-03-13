@@ -686,9 +686,9 @@ func VerifyOtpForSignupMasterAgentRep(c *fiber.Ctx) error {
 			displayedOnly := []string{}
 			signupUserStores := []primitive.ObjectID{}
 			switch data.Role {
-			// case "dealer":
-			// 	displayedOnly = []string{"admin"}
-			// 	signupUserStores = customerEntity.Dealer.Stores
+			case "dealer":
+				displayedOnly = []string{"admin"}
+				signupUserStores = customerEntity.Dealer.Stores
 			case "districtManager":
 				displayedOnly = []string{"admin", "dealer"}
 				signupUserStores = customerEntity.DistrictManager.Stores

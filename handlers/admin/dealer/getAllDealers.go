@@ -82,14 +82,22 @@ func FetchDealersWithPagination(c *fiber.Ctx) error {
 	if email != "" {
 		emails := strings.Split(email, ",")
 		for _, email := range emails {
-			multipleFilter = append(multipleFilter, bson.M{"dealer.contactEmails": email})
+			if isRegisteredBool {
+				multipleFilter = append(multipleFilter, bson.M{"login.email": email})
+			} else {
+				multipleFilter = append(multipleFilter, bson.M{"dealer.contactEmails.0": email})
+			}
 		}
 	}
 
 	if number != "" {
 		numbers := strings.Split(number, ",")
 		for _, number := range numbers {
-			multipleFilter = append(multipleFilter, bson.M{"dealer.contactNumbers": number})
+			if isRegisteredBool {
+				multipleFilter = append(multipleFilter, bson.M{"dealer.mobileNumber.number": number})
+			} else {
+				multipleFilter = append(multipleFilter, bson.M{"dealer.contactNumbers.0": number})
+			}
 		}
 	}
 
