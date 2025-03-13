@@ -182,7 +182,7 @@ func GetAllInboxWithCustomResponse(c *fiber.Ctx) error {
 		for name := range fullName {
 			customResponse.Inboxs = append(customResponse.Inboxs, InboxsResponse{Name: name})
 		}
-	case "noOfStores":
+	case "role":
 		for role := range role {
 			customResponse.Inboxs = append(customResponse.Inboxs, InboxsResponse{Name: role})
 		}

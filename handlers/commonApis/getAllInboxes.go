@@ -2,6 +2,7 @@ package commonApis
 
 import (
 	"context"
+	"fmt"
 	"math"
 	"strconv"
 	"strings"
@@ -107,6 +108,7 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 	} else if middlewareData.Role == "admin" {
 		filter["displayedOnly"] = middlewareData.Role
 	} else {
+		fmt.Println("112")
 		var loginUserStoreIds []primitive.ObjectID
 		switch userData.Role {
 		case "dealer":
@@ -225,6 +227,10 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 			userFilter["$or"] = numberConditions
 		}
 	}
+
+	// abc, _ := json.Marshal(userFilter)
+	// fmt.Println(string(abc))
+
 	usersMap := make(map[primitive.ObjectID]entity.VeryUserEntity)
 	if len(userIds) > 0 {
 		userCursor, err := userColl.Find(ctx, userFilter)
@@ -249,22 +255,36 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 		}
 	}
 
+	totalCount, err := inboxColl.CountDocuments(ctx, filter)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(inbox.GetInboxPaginationRes{
+			Status:  false,
+			Message: "Failed to count inboxes: " + err.Error(),
+		})
+	}
+
 	response := inbox.InboxPaginationResponse{
-		Total:       0,
+		Total:       int(totalCount), // Use correct count here
 		PerPage:     limit,
 		CurrentPage: page,
-		TotalPages:  0,
+		TotalPages:  int(math.Ceil(float64(totalCount) / float64(limit))),
 		InboxRes:    []inbox.GetInboxRes{},
 	}
 
+	validEntries := 0
 	for _, inboxData := range inboxes {
-		userDetails, _ := usersMap[inboxData.UserId]
+		userDetails, exists := usersMap[inboxData.UserId]
+		if !exists {
+			continue
+		}
+
 		firstName := ""
 		lastName := ""
 		email := ""
 		role := ""
 		dialCode := ""
 		number := ""
+
 		switch userDetails.Role {
 		case "dealer":
 			firstName = userDetails.Dealer.FirstName
@@ -316,10 +336,7 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 			dialCode = userDetails.MasterAgentRepresentative.MobileNumber.DialCode
 			number = userDetails.MasterAgentRepresentative.MobileNumber.Number
 		default:
-			return c.Status(fiber.StatusInternalServerError).JSON(inbox.GetInboxPaginationRes{
-				Status:  false,
-				Message: "Invalid role",
-			})
+			continue // Invalid role, skip this user
 		}
 
 		inboxRes := inbox.GetInboxRes{
@@ -336,18 +353,13 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 		}
 
 		response.InboxRes = append(response.InboxRes, inboxRes)
+		validEntries++
 	}
 
-	totalCount, err := inboxColl.CountDocuments(ctx, filter)
-	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(inbox.GetInboxPaginationRes{
-			Status:  false,
-			Message: "Failed to count inboxes: " + err.Error(),
-		})
-	}
+	// Update total count with valid entries after filtering
+	response.Total = validEntries
+	response.TotalPages = int(math.Ceil(float64(validEntries) / float64(response.PerPage)))
 
-	response.Total = int(totalCount)
-	response.TotalPages = int(math.Ceil(float64(response.Total) / float64(response.PerPage)))
 
 	finalResponse := inbox.GetInboxPaginationRes{
 		Status:  true,

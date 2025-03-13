@@ -743,6 +743,8 @@ definitions:
         $ref: '#/definitions/dealer.MobileNumber'
       numbOfStores:
         type: integer
+      status:
+        type: string
     type: object
   dealer.DistrictManagerSimpleStores:
     properties:

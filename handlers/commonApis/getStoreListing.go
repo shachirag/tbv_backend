@@ -235,6 +235,12 @@ func FetchStoreTabListing(c *fiber.Ctx) error {
 				Message: "Invalid Role",
 			})
 		}
+
+		registrationRequestStatus := ""
+		if userResponse.Status.Registration.RegistrationRequestStatus != nil {
+			registrationRequestStatus = *userResponse.Status.Registration.RegistrationRequestStatus
+		}
+
 		userRes = append(userRes, dealer.DistrictManagerRes{
 			Id:        userResponse.Id,
 			FirstName: firstName,
@@ -247,6 +253,7 @@ func FetchStoreTabListing(c *fiber.Ctx) error {
 			NumbOfStores:   storesCount,
 			FirstStoreName: firstStoreName,
 			IsRegistered:   userResponse.Status.Registration.IsRegistered,
+			Status:         registrationRequestStatus,
 		})
 	}
 

@@ -5238,6 +5238,9 @@ const docTemplate = `{
                 },
                 "numbOfStores": {
                     "type": "integer"
+                },
+                "status": {
+                    "type": "string"
                 }
             }
         },

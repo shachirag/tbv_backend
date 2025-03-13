@@ -199,6 +199,11 @@ func FetchDealerTabListing(c *fiber.Ctx) error {
 			}
 		}
 
+		registrationRequestStatus := ""
+		if districtManager.Status.Registration.RegistrationRequestStatus != nil {
+			registrationRequestStatus = *districtManager.Status.Registration.RegistrationRequestStatus
+		}
+
 		districtManagers = append(districtManagers, dealer.DistrictManagerRes{
 			Id:        districtManager.Id,
 			FirstName: firstName,
@@ -211,6 +216,7 @@ func FetchDealerTabListing(c *fiber.Ctx) error {
 			FirstStoreName: firstStoreName,
 			NumbOfStores:   storesLenth,
 			IsRegistered:   districtManager.Status.Registration.IsRegistered,
+			Status:         registrationRequestStatus,
 		})
 	}
 
