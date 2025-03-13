@@ -1107,7 +1107,10 @@ func createCustomerEntity(userId primitive.ObjectID, data customerAuth.SignupVer
 
 	if data.Role == "dealer" {
 		userCheckFilter := bson.M{
-			"_id": storeData.Dealer.Id,
+			"_id":              storeData.Dealer.Id,
+			"status.isDeleted": false,
+			"status.isBlocked": false,
+			"status.registration.registrationRequestStatus": "accepted",
 		}
 
 		var userData entity.VeryUserEntity
