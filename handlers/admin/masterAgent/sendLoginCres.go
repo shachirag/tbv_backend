@@ -102,7 +102,7 @@ func SendLoginCredsToMasterAgent(c *fiber.Ctx) error {
 
 	return c.Status(200).JSON(masterAgent.AddMasterAgentRepResDto{
 		Status:  true,
-		Message: "Successfully send login credentials",
+		Message: "Successfully sent login credentials",
 	})
 
 }

@@ -655,36 +655,9 @@ func VerifyOtpForSignupMasterAgentRep(c *fiber.Ctx) error {
 	defer session.EndSession(ctx)
 	callback := func(sessCtx mongo.SessionContext) (any, error) {
 
-		rejectedAlreadyExistsFilter := bson.M{
-			"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
-			"status.isDeleted": false,
-			"status.isBlocked": false,
-			"status.registration.registrationRequestStatus": "rejected",
-		}
-
-		existingUser := entity.VeryUserEntity{}
-		err := database.GetCollection("user").FindOne(sessCtx, rejectedAlreadyExistsFilter).Decode(&existingUser)
-
-		if err == nil {
-			update := bson.M{
-				"$set": bson.M{
-					"status.registration.registrationRequestStatus": "pending",
-					"updatedAt": time.Now().UTC(),
-					// Include any other fields that need updating
-				},
-			}
-
-			_, err = database.GetCollection("user").UpdateOne(sessCtx, rejectedAlreadyExistsFilter, update)
-			if err != nil {
-				return nil, errors.New("failed to update rejected user data: " + err.Error())
-			}
-		} else if err == mongo.ErrNoDocuments {
-			_, err = database.GetCollection("user").InsertOne(sessCtx, customerEntity)
-			if err != nil {
-				return nil, errors.New("failed to insert user data: " + err.Error())
-			}
-		} else {
-			return nil, errors.New("failed to check existing user: " + err.Error())
+		_, err = database.GetCollection("user").InsertOne(sessCtx, customerEntity)
+		if err != nil {
+			return nil, errors.New("failed to insert user data: " + err.Error())
 		}
 
 		if data.Role == "masterAgentRepresentative" {
@@ -971,7 +944,7 @@ func createCustomerEntity(userId primitive.ObjectID, data customerAuth.SignupVer
 	err := database.GetCollection("store").FindOne(ctx, bson.M{"tspId": data.MainTspId, "isDeleted": false}).Decode(&storeData)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
-			return nil, errors.New("no store found for this Main TSP ID, you cannot sign up")
+			return nil, errors.New("No store found for this Main TSP ID, you cannot sign up")
 		}
 		return nil, errors.New("internal server error" + err.Error())
 	}
