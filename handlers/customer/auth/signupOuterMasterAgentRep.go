@@ -655,9 +655,156 @@ func VerifyOtpForSignupMasterAgentRep(c *fiber.Ctx) error {
 	defer session.EndSession(ctx)
 	callback := func(sessCtx mongo.SessionContext) (any, error) {
 
-		_, err = database.GetCollection("user").InsertOne(sessCtx, customerEntity)
+		rejectedUserFilter := bson.M{
+			"login.email":      primitive.Regex{Pattern: data.Email, Options: "i"},
+			"status.isDeleted": false,
+			"status.isBlocked": false,
+			"status.registration.registrationRequestStatus": "rejected",
+		}
+
+		var existingUser entity.VeryUserEntity
+		err := database.GetCollection("user").FindOne(sessCtx, rejectedUserFilter).Decode(&existingUser)
 		if err != nil {
-			return nil, errors.New("failed to insert user data: " + err.Error())
+			if err == mongo.ErrNoDocuments {
+				_, err = database.GetCollection("user").InsertOne(sessCtx, customerEntity)
+				if err != nil {
+					return nil, errors.New("failed to insert user data: " + err.Error())
+				}
+			} else {
+				return nil, err
+			}
+		} else {
+			updateData := bson.M{}
+			switch data.Role {
+			case "dealer":
+				updateData = bson.M{
+					"$set": bson.M{
+						"status.registration.registrationRequestStatus": "pending",
+						"dealer.firstName":                 data.FirstName,
+						"dealer.lastName":                  data.LastName,
+						"dealer.mobileNumber.dialCode":     data.MobileNumber.DialCode,
+						"dealer.mobileNumber.number":       data.MobileNumber.Number,
+						"dealer.address.mainOfficeAddress": data.BusinessAddress.MainOfficeAddress,
+						"dealer.address.address":           data.BusinessAddress.Address,
+						"dealer.address.zipCode":           data.BusinessAddress.ZipCode,
+						"dealer.address.state":             data.BusinessAddress.State,
+						"dealer.address.city":              data.BusinessAddress.City,
+						"dealer.pinNumber":                 data.PinNumber,
+						"updatedAt":                        time.Now(),
+					},
+				}
+			case "masterAgentRepresentative":
+				updateData = bson.M{
+					"$set": bson.M{
+						"status.registration.registrationRequestStatus":       "pending",
+						"masterAgentRepresentative.firstName":                 data.FirstName,
+						"masterAgentRepresentative.lastName":                  data.LastName,
+						"masterAgentRepresentative.mobileNumber.dialCode":     data.MobileNumber.DialCode,
+						"masterAgentRepresentative.mobileNumber.number":       data.MobileNumber.Number,
+						"masterAgentRepresentative.address.mainOfficeAddress": data.BusinessAddress.MainOfficeAddress,
+						"masterAgentRepresentative.address.address":           data.BusinessAddress.Address,
+						"masterAgentRepresentative.address.zipCode":           data.BusinessAddress.ZipCode,
+						"masterAgentRepresentative.address.state":             data.BusinessAddress.State,
+						"masterAgentRepresentative.address.city":              data.BusinessAddress.City,
+						"masterAgentRepresentative.pinNumber":                 data.PinNumber,
+						"masterAgentRepresentative.domain":                    data.Domain,
+						"masterAgentRepresentative.position":                  data.Position,
+						"updatedAt":                                           time.Now(),
+					},
+				}
+			case "districtManager":
+				updateData = bson.M{
+					"$set": bson.M{
+						"status.registration.registrationRequestStatus": "pending",
+						"districtManager.firstName":                     data.FirstName,
+						"districtManager.lastName":                      data.LastName,
+						"districtManager.mobileNumber.dialCode":         data.MobileNumber.DialCode,
+						"districtManager.mobileNumber.number":           data.MobileNumber.Number,
+						"districtManager.address.mainOfficeAddress":     data.BusinessAddress.MainOfficeAddress,
+						"districtManager.address.address":               data.BusinessAddress.Address,
+						"districtManager.address.zipCode":               data.BusinessAddress.ZipCode,
+						"districtManager.address.state":                 data.BusinessAddress.State,
+						"districtManager.address.city":                  data.BusinessAddress.City,
+						"districtManager.pinNumber":                     data.PinNumber,
+						"updatedAt":                                     time.Now(),
+					},
+				}
+			case "storeManager":
+				updateData = bson.M{
+					"$set": bson.M{
+						"status.registration.registrationRequestStatus": "pending",
+						"storeManager.firstName":                        data.FirstName,
+						"storeManager.lastName":                         data.LastName,
+						"storeManager.mobileNumber.dialCode":            data.MobileNumber.DialCode,
+						"storeManager.mobileNumber.number":              data.MobileNumber.Number,
+						"storeManager.address.mainOfficeAddress":        data.BusinessAddress.MainOfficeAddress,
+						"storeManager.address.address":                  data.BusinessAddress.Address,
+						"storeManager.address.zipCode":                  data.BusinessAddress.ZipCode,
+						"storeManager.address.state":                    data.BusinessAddress.State,
+						"storeManager.address.city":                     data.BusinessAddress.City,
+						"storeManager.pinNumber":                        data.PinNumber,
+						"updatedAt":                                     time.Now(),
+					},
+				}
+			case "storeAssistantManager":
+				updateData = bson.M{
+					"$set": bson.M{
+						"status.registration.registrationRequestStatus":   "pending",
+						"storeAssistantManager.firstName":                 data.FirstName,
+						"storeAssistantManager.lastName":                  data.LastName,
+						"storeAssistantManager.mobileNumber.dialCode":     data.MobileNumber.DialCode,
+						"storeAssistantManager.mobileNumber.number":       data.MobileNumber.Number,
+						"storeAssistantManager.address.mainOfficeAddress": data.BusinessAddress.MainOfficeAddress,
+						"storeAssistantManager.address.address":           data.BusinessAddress.Address,
+						"storeAssistantManager.address.zipCode":           data.BusinessAddress.ZipCode,
+						"storeAssistantManager.address.state":             data.BusinessAddress.State,
+						"storeAssistantManager.address.city":              data.BusinessAddress.City,
+						"storeAssistantManager.pinNumber":                 data.PinNumber,
+						"updatedAt":                                       time.Now(),
+					},
+				}
+			case "storeAssociate":
+				updateData = bson.M{
+					"$set": bson.M{
+						"status.registration.registrationRequestStatus": "pending",
+						"storeAssociate.firstName":                      data.FirstName,
+						"storeAssociate.lastName":                       data.LastName,
+						"storeAssociate.mobileNumber.dialCode":          data.MobileNumber.DialCode,
+						"storeAssociate.mobileNumber.number":            data.MobileNumber.Number,
+						"storeAssociate.address.mainOfficeAddress":      data.BusinessAddress.MainOfficeAddress,
+						"storeAssociate.address.address":                data.BusinessAddress.Address,
+						"storeAssociate.address.zipCode":                data.BusinessAddress.ZipCode,
+						"storeAssociate.address.state":                  data.BusinessAddress.State,
+						"storeAssociate.address.city":                   data.BusinessAddress.City,
+						"storeAssociate.pinNumber":                      data.PinNumber,
+						"updatedAt":                                     time.Now(),
+					},
+				}
+			case "operation":
+				updateData = bson.M{
+					"$set": bson.M{
+						"status.registration.registrationRequestStatus": "pending",
+						"oepration.firstName":                           data.FirstName,
+						"oepration.lastName":                            data.LastName,
+						"oepration.mobileNumber.dialCode":               data.MobileNumber.DialCode,
+						"oepration.mobileNumber.number":                 data.MobileNumber.Number,
+						"oepration.address.mainOfficeAddress":           data.BusinessAddress.MainOfficeAddress,
+						"oepration.address.address":                     data.BusinessAddress.Address,
+						"oepration.address.zipCode":                     data.BusinessAddress.ZipCode,
+						"oepration.address.state":                       data.BusinessAddress.State,
+						"oepration.address.city":                        data.BusinessAddress.City,
+						"oepration.pinNumber":                           data.PinNumber,
+						"updatedAt":                                     time.Now(),
+					},
+				}
+			default:
+				return nil, errors.New("invalid role")
+			}
+
+			_, err = database.GetCollection("user").UpdateOne(sessCtx, rejectedUserFilter, updateData)
+			if err != nil {
+				return nil, errors.New("failed to update user data: " + err.Error())
+			}
 		}
 
 		if data.Role == "masterAgentRepresentative" {

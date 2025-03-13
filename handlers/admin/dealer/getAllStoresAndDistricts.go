@@ -97,7 +97,7 @@ func fetchDistrictsByStoresDealer(storeIds []primitive.ObjectID, searchQuery str
 	if len(storeIds) == 0 {
 		return []dealer.DistrictsData{}, storeIds, nil
 	}
-	filter := bson.M{"stores": bson.M{"$in": storeIds}}
+	filter := bson.M{"stores": bson.M{"$in": storeIds}, "isDeleted": false}
 	cursor, err := collection.Find(ctx, filter)
 	if err != nil {
 		return nil, nil, err
@@ -165,7 +165,7 @@ func fetchDistrictsByStoresDealer(storeIds []primitive.ObjectID, searchQuery str
 		for j, store := range district.Stores {
 			if data, exists := storeDataMap[store.Id]; exists {
 				districtDetails[i].Stores[j].Name = data.Name
-				districtDetails[i].Stores[j].TspId = data.TspId 
+				districtDetails[i].Stores[j].TspId = data.TspId
 			}
 		}
 	}
