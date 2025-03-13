@@ -36,9 +36,8 @@ func SignupCustomer(c *fiber.Ctx) error {
 	}
 
 	smallEmail := strings.ToLower(data.Email)
-	isNewCustomer := true // Default to true
+	isNewCustomer := true
 
-	// Check if user exists with the given email
 	emailFilter := bson.M{
 		"login.email":      primitive.Regex{Pattern: smallEmail, Options: "i"},
 		"status.isDeleted": false,
@@ -49,33 +48,26 @@ func SignupCustomer(c *fiber.Ctx) error {
 
 	err = userColl.FindOne(ctx, emailFilter).Decode(&existingUser)
 	if err == nil {
-		// User exists, check the registrationRequestStatus
-
 		if existingUser.Status.Registration.RegistrationRequestStatus != nil && *existingUser.Status.Registration.RegistrationRequestStatus == "accepted" {
-			// If status is "accepted", block signup
 			return c.Status(400).JSON(customerAuth.CustomerResponseDto{
 				Status:        false,
 				Message:       "Email is already in use",
 				IsNewCustomer: false,
 			})
 		} else if existingUser.Status.Registration.RegistrationRequestStatus == nil {
-			// If registrationRequestStatus is missing, send OTP but mark as existing user
 			isNewCustomer = false
 		} else if existingUser.Status.Registration.RegistrationRequestStatus != nil && *existingUser.Status.Registration.RegistrationRequestStatus == "pending" {
 			isNewCustomer = false
 		}
 	} else if err != mongo.ErrNoDocuments {
-		// Return error only if it's not a "no documents found" error
 		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
 			Status:  false,
 			Message: "Database error: " + err.Error(),
 		})
 	}
 
-	// Generate OTP
-	otp := "111111" // utils.Generate6DigitOtp()
+	otp := "111111" 
 
-	// Store OTP in the database
 	otpData := entity.OtpEntity{
 		Id:        primitive.NewObjectID(),
 		Otp:       otp,
