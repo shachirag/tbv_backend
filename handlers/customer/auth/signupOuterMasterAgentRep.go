@@ -805,6 +805,15 @@ func VerifyOtpForSignupMasterAgentRep(c *fiber.Ctx) error {
 			if err != nil {
 				return nil, errors.New("failed to update user data: " + err.Error())
 			}
+
+			inboxUpdate := bson.M{
+				"status": "pending",
+			}
+
+			_, err = database.GetCollection("inbox").UpdateOne(sessCtx, bson.M{"userId": existingUser.Id}, inboxUpdate)
+			if err != nil {
+				return nil, errors.New("failed to insert inbox data")
+			}
 		}
 
 		if data.Role == "masterAgentRepresentative" {
