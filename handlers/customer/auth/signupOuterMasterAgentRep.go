@@ -807,7 +807,7 @@ func VerifyOtpForSignupMasterAgentRep(c *fiber.Ctx) error {
 			}
 
 			inboxUpdate := bson.M{
-				"status": "pending",
+				"$set": bson.M{"status": "pending"},
 			}
 
 			_, err = database.GetCollection("inbox").UpdateOne(sessCtx, bson.M{"userId": existingUser.Id}, inboxUpdate)
