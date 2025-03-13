@@ -1105,6 +1105,22 @@ func createCustomerEntity(userId primitive.ObjectID, data customerAuth.SignupVer
 		return nil, errors.New("internal server error" + err.Error())
 	}
 
+	if data.Role == "dealer" {
+		userCheckFilter := bson.M{
+			"_id": storeData.Dealer.Id,
+		}
+
+		var userData entity.VeryUserEntity
+		err = database.GetCollection("user").FindOne(ctx, userCheckFilter).Decode(&userData)
+		if err != nil {
+			return nil, errors.New("internal server error" + err.Error())
+		}
+
+		if userData.Login.Email == data.Email {
+			return nil, errors.New("this store already has an assigned dealer")
+		}
+	}
+
 	registrationRequestStatus := "pending"
 	userEntity := entity.VeryUserEntity{}
 	switch data.Role {
