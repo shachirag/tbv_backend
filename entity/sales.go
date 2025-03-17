@@ -75,7 +75,7 @@ type UserOld struct {
 	Id        string `json:"id" bson:"id"`
 	FirstName string `json:"firstName" bson:"firstName"`
 	LastName  string `json:"lastName" bson:"lastName"`
-	TspId     *int64 `json:"tspId" bson:"tspId"`
+	TspId     *string `json:"tspId" bson:"tspId"`
 	// Role      string `json:"role" bson:"role"`
 }
 

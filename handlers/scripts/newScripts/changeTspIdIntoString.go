@@ -12,7 +12,7 @@ import (
 )
 
 func TspIdIntoString(c *fiber.Ctx) error {
-	var storesColl = database.GetCollection("store")
+	var storesColl = database.GetCollection("sale")
 
 	// Step 1: Find all documents where tspId is an integer
 	cursor, err := storesColl.Find(ctx, bson.M{})
@@ -37,7 +37,7 @@ func TspIdIntoString(c *fiber.Ctx) error {
 		}
 
 		// Get tspId and convert it to string
-		tspId, ok := doc["tspId"].(int64) // Ensure it's an int32
+		tspId, ok := doc["user"].(bson.M)["tspId"].(int64)
 		if !ok {
 			continue
 		}
@@ -46,7 +46,7 @@ func TspIdIntoString(c *fiber.Ctx) error {
 		// Create an update operation
 		update := mongo.NewUpdateOneModel().
 			SetFilter(bson.M{"_id": doc["_id"]}).
-			SetUpdate(bson.M{"$set": bson.M{"tspId": tspIdStr}})
+			SetUpdate(bson.M{"$set": bson.M{"user.tspId": tspIdStr}})
 
 		bulkOps = append(bulkOps, update)
 		count++

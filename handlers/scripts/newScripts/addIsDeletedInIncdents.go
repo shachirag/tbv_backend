@@ -12,7 +12,7 @@ import (
 var ctx = context.Background()
 
 func AddIsDeletedInIncident(c *fiber.Ctx) error {
-	var incidentColl = database.GetCollection("usersTest")
+	var incidentColl = database.GetCollection("user")
 
 	_, err := incidentColl.UpdateMany(ctx, bson.M{}, bson.M{"$unset": bson.M{"permissions": ""}})
 	if err != nil {

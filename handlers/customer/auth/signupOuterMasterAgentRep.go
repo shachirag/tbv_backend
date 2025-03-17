@@ -1,7 +1,9 @@
 package auth
 
 import (
+	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"strings"
 	"tbvAssistant/database"
@@ -676,44 +678,50 @@ func createMasterAgentRepresentativeEntity(userId primitive.ObjectID, data custo
 }
 
 func createCustomerEntity(userId primitive.ObjectID, data customerAuth.SignupVerifyOtpOuterReqDto, hashedPassword []byte) (*entity.VeryUserEntity, error) {
-
+	fmt.Println(data.MainTspId)
 	var storeData entity.VeryNewStoreEntity
 	err := database.GetCollection("store").FindOne(ctx, bson.M{"tspId": data.MainTspId, "isDeleted": false}).Decode(&storeData)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
-			return nil, errors.New("No store found for this Main TSP ID, you cannot sign up")
+			return nil, errors.New("No store found for this Main TSP ID, you cannot sign up" + err.Error())
 		}
 		return nil, errors.New("internal server error" + err.Error())
 	}
 
 	if data.Role == "dealer" {
-
+		abc, _ := json.Marshal(bson.M{"_id": storeData.Dealer.Id})
+		fmt.Println(string(abc))
 		var userData1 entity.VeryUserEntity
 		err := database.GetCollection("user").FindOne(ctx, bson.M{"_id": storeData.Dealer.Id}).Decode(&userData1)
 		if err != nil {
+			if err == mongo.ErrNoDocuments {
+				return nil, errors.New("No store found for the given Main TSP ID. Please enter the correct TSP ID.")
+			}
 			return nil, errors.New("Internal server error: " + err.Error())
 		}
 
+		fmt.Println(userData1.Login.Email)
+		fmt.Println(data.Email)
 		if userData1.Login.Email != data.Email {
 			return nil, errors.New("No store found for the given Main TSP ID. Please enter the correct TSP ID.")
 		}
 
-		userCheckFilter := bson.M{
-			"_id":              storeData.Dealer.Id,
-			"status.isDeleted": false,
-			"status.isBlocked": false,
-			"status.registration.registrationRequestStatus": bson.M{"$in": []string{"accepted", "pending"}},
-		}
+		// userCheckFilter := bson.M{
+		// 	"_id":              storeData.Dealer.Id,
+		// 	"status.isDeleted": false,
+		// 	"status.isBlocked": false,
+		// 	"status.registration.registrationRequestStatus": bson.M{"$in": []string{"accepted", "pending"}},
+		// }
 
-		var userData entity.VeryUserEntity
-		err = database.GetCollection("user").FindOne(ctx, userCheckFilter).Decode(&userData)
-		if err != nil {
-			return nil, errors.New("internal server error" + err.Error())
-		}
+		// var userData entity.VeryUserEntity
+		// err = database.GetCollection("user").FindOne(ctx, userCheckFilter).Decode(&userData)
+		// if err != nil {
+		// 	return nil, errors.New("internal server error3454" + err.Error())
+		// }
 
-		if userData.Login.Email == data.Email {
-			return nil, errors.New("this store already has an assigned dealer")
-		}
+		// if userData.Login.Email == data.Email {
+		// 	return nil, errors.New("this store already has an assigned dealer")
+		// }
 	}
 
 	registrationRequestStatus := "pending"

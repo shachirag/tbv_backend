@@ -12,7 +12,7 @@ import (
 )
 
 func MakeUserObjectIdInIncidentCollection(c *fiber.Ctx) error {
-	var incidentColl = database.GetCollection("abc")
+	var incidentColl = database.GetCollection("customer")
 
 	filter := bson.M{}
 
@@ -28,7 +28,7 @@ func MakeUserObjectIdInIncidentCollection(c *fiber.Ctx) error {
 	var bulkOps []mongo.WriteModel
 
 	for cursor.Next(ctx) {
-		var incident entity.IncidentEntity
+		var incident entity.CustomerEntity
 		if err := cursor.Decode(&incident); err != nil {
 			continue
 		}
