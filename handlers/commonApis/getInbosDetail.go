@@ -572,7 +572,7 @@ func fetchDistrictsByStores(storeIds []primitive.ObjectID) ([]inbox.Districts, [
 	var districtDetails []inbox.Districts
 	var standaloneStores []primitive.ObjectID
 	collection := database.GetCollection("district")
-	filter := bson.M{"stores": bson.M{"$in": storeIds}}
+	filter := bson.M{"stores": bson.M{"$in": storeIds}, "isDeleted": false}
 	cursor, err := collection.Find(ctx, filter)
 	if err != nil {
 		return nil, nil, err
