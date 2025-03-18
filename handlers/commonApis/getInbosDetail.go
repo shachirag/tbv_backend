@@ -614,7 +614,7 @@ func fetchDistrictsByStores(storeIds []primitive.ObjectID) ([]inbox.Districts, [
 
 		storeNameMap := make(map[primitive.ObjectID]string)
 		for storeCursor.Next(ctx) {
-			var store entity.StoreEntity
+			var store entity.VeryNewStoreEntity
 			if err := storeCursor.Decode(&store); err != nil {
 				return nil, nil, err
 			}
