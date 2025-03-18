@@ -70,7 +70,7 @@ func FetchDistrictById(c *fiber.Ctx) error {
 	}
 
 	storeColl := database.GetCollection("store")
-	var stores []entity.StoreEntity
+	var stores []entity.VeryNewStoreEntity
 	if len(districtData.Stores) > 0 {
 		cursor, err := storeColl.Find(ctx, bson.M{"_id": bson.M{"$in": districtData.Stores}})
 		if err != nil {
