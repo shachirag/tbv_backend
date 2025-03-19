@@ -164,7 +164,7 @@ func VerifyOtpForSignupMasterAgentRep(c *fiber.Ctx) error {
 		})
 	}
 
-	var registrationRequestStatus string
+	// var registrationRequestStatus string
 	var customerEntity *entity.VeryUserEntity
 	masterAgentStores := []primitive.ObjectID{}
 	userId := primitive.NewObjectID()
@@ -505,7 +505,7 @@ func VerifyOtpForSignupMasterAgentRep(c *fiber.Ctx) error {
 			LastName:  data.LastName,
 			Email:     data.Email,
 			Image:     "",
-			Status:    &registrationRequestStatus,
+			Status:    customerEntity.Status.Registration.RegistrationRequestStatus,
 			MobileNumber: customerAuth.MobileNumber{
 				DialCode: data.MobileNumber.DialCode,
 				Number:   data.MobileNumber.Number,
