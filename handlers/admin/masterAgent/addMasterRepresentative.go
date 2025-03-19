@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"strings"
 	"tbvAssistant/database"
 	"tbvAssistant/dto/admin/masterAgent"
 	"tbvAssistant/dto/middleware"
@@ -93,10 +94,25 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 	}
 
 	storeIds := []primitive.ObjectID{}
-	domain := ""
+	masterAgentDomain := ""
 	if user.MasterAgent != nil {
-		domain = user.MasterAgent.Domain
+		masterAgentDomain = user.MasterAgent.Domain
 		storeIds = user.MasterAgent.Stores
+	}
+
+	emailDomain, isValid := validateDomain(data.Email)
+	if !isValid {
+		return c.Status(fiber.StatusBadRequest).JSON(masterAgent.AddMasterAgentRepResDto{
+			Status:  false,
+			Message: "Invalid domain. Supported TLDs are: .com, .net, .org, .in, .eu, .co, .io, .uk, .us, .ca, .de, .au, .gov, .edu.",
+		})
+	}
+
+	if emailDomain != masterAgentDomain {
+		return c.Status(fiber.StatusBadRequest).JSON(masterAgent.AddMasterAgentRepResDto{
+			Status:  false,
+			Message: fmt.Sprintf("The email domain '%s' of the MasterAgent Representative does not match your domain '%s'.", emailDomain, masterAgentDomain),
+		})
 	}
 
 	if data.IsMasterAgentAutoApproval {
@@ -137,7 +153,7 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 				MobileNumber: entity.MobileNumber{
 					Number: data.RepMobile,
 				},
-				Domain:        domain,
+				Domain:        masterAgentDomain,
 				Position:      data.RepPosition,
 				MasterAgentId: (*primitive.ObjectID)(&middlewareData.Id),
 			},
@@ -243,7 +259,7 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 				MobileNumber: entity.MobileNumber{
 					Number: data.RepMobile,
 				},
-				Domain:        domain,
+				Domain:        masterAgentDomain,
 				Position:      data.RepPosition,
 				MasterAgentId: (*primitive.ObjectID)(&middlewareData.Id),
 			},
@@ -265,4 +281,31 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 		Message: "Master Agent representative added successfully.",
 	})
 
+}
+
+var allowedTLDs = map[string]bool{
+	".com": true, ".net": true, ".org": true, ".in": true, ".eu": true,
+	".co": true, ".io": true, ".uk": true, ".us": true, ".ca": true,
+	".de": true, ".au": true, ".gov": true, ".edu": true,
+}
+
+func validateDomain(email string) (string, bool) {
+	emailParts := strings.Split(email, "@")
+	if len(emailParts) != 2 {
+		return "", false
+	}
+
+	emailDomain := emailParts[1]
+	domainParts := strings.Split(emailDomain, ".")
+	if len(domainParts) < 2 {
+		return "", false
+	}
+
+	tld := "." + domainParts[len(domainParts)-1]
+
+	if _, exists := allowedTLDs[tld]; !exists {
+		return "", false
+	}
+
+	return emailDomain, true
 }
