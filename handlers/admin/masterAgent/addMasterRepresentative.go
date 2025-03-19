@@ -224,7 +224,7 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 				Message: "Internal server error, while sending email: " + sendErr.Error(),
 			})
 		}
-		registrationRequestStatus := "pending"
+		// registrationRequestStatus := "pending"
 		newEntity := entity.VeryUserEntity{
 			Id:            primitive.NewObjectID(),
 			Role:          "masterAgentRepresentative",
@@ -235,9 +235,6 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 			Status: entity.Status{
 				IsDeleted: false,
 				IsBlocked: false,
-				Registration: entity.Registration{
-					RegistrationRequestStatus: &registrationRequestStatus,
-				},
 			},
 			MasterAgentRepresentative: &entity.MasterAgentRepresentativeRoleEntity{
 				FirstName: data.RepName,
