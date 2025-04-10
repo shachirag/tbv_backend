@@ -3,7 +3,6 @@ package commonApis
 import (
 	"context"
 	"errors"
-	"os"
 	"tbvAssistant/database"
 	dealer "tbvAssistant/dto/admin/dealer"
 	"tbvAssistant/dto/middleware"
@@ -134,21 +133,21 @@ func AcceptOrRejectRequest(c *fiber.Ctx) error {
 	}
 
 	if data.Status == "accepted" {
-		// err = utils.SendApprovedRequestEmail(userEntity.Login.Email, "User", data.Role)
-		// if err != nil {
-		// 	return c.Status(fiber.StatusInternalServerError).JSON(dealer.AcceptRejectInvitationResDto{
-		// 		Status:  false,
-		// 		Message: "Invitation accepted, but failed to send email: " + err.Error(),
-		// 	})
-		// }
-
-		_, sendErr := utils.SendEmail(userEntity.Login.Email, os.Getenv("WEBSITE_URL"))
-		if sendErr != nil {
-			return c.Status(500).JSON(dealer.AcceptRejectInvitationResDto{
+		err = utils.SendApprovedRequestEmail(userEntity.Login.Email, "User", data.Role)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(dealer.AcceptRejectInvitationResDto{
 				Status:  false,
-				Message: "Internal server error, while sending email: " + sendErr.Error(),
+				Message: "Invitation accepted, but failed to send email: " + err.Error(),
 			})
 		}
+
+		// _, sendErr := utils.SendEmail(userEntity.Login.Email, os.Getenv("WEBSITE_URL"))
+		// if sendErr != nil {
+		// 	return c.Status(500).JSON(dealer.AcceptRejectInvitationResDto{
+		// 		Status:  false,
+		// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+		// 	})
+		// }
 	}
 
 	message := ""

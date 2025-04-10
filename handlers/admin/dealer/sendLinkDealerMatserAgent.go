@@ -74,21 +74,21 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 	emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s&tokenId=%s",
 		os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration, tokenId)
 
-	// sendErr := utils.SendInvitationUrlEmail(email, emailLink)
-	// if sendErr != nil {
-	// 	return c.Status(500).JSON(dealer.SendEmailDealerResDto{
-	// 		Status:  false,
-	// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
-	// 	})
-	// }
-
-	_, sendErr := utils.SendEmail(email, emailLink)
+	sendErr := utils.SendInvitationUrlEmail(email, emailLink)
 	if sendErr != nil {
 		return c.Status(500).JSON(dealer.SendEmailDealerResDto{
 			Status:  false,
 			Message: "Internal server error, while sending email: " + sendErr.Error(),
 		})
 	}
+
+	// _, sendErr := utils.SendEmail(email, emailLink)
+	// if sendErr != nil {
+	// 	return c.Status(500).JSON(dealer.SendEmailDealerResDto{
+	// 		Status:  false,
+	// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+	// 	})
+	// }
 
 	return c.Status(200).JSON(dealer.SendEmailDealerResDto{
 		Status:  true,

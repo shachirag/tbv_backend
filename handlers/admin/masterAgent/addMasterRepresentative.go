@@ -187,21 +187,21 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 			}
 		}
 
-		// sendErr := utils.SendUserPasswordEmail(data.Email, "User", randomPassword)
-		// if sendErr != nil {
-		// 	return c.Status(500).JSON(store.AddStoreResDto{
-		// 		Status:  false,
-		// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
-		// 	})
-		// }
-
-		_, sendErr := utils.SendEmailLoginCreds(data.Email, randomPassword)
+		sendErr := utils.SendUserPasswordEmail(data.Email, "User", randomPassword)
 		if sendErr != nil {
 			return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
 				Status:  false,
 				Message: "Internal server error, while sending email: " + sendErr.Error(),
 			})
 		}
+
+		// _, sendErr := utils.SendEmailLoginCreds(data.Email, randomPassword)
+		// if sendErr != nil {
+		// 	return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
+		// 		Status:  false,
+		// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+		// 	})
+		// }
 	} else {
 		var mainTspId string
 		if user.MasterAgent != nil {
@@ -227,20 +227,20 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 		encodedExpiration := base64.StdEncoding.EncodeToString([]byte(strconv.FormatInt(expirationTimestamp, 10)))
 		emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s&tokenId=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration, tokenId)
 		fmt.Println(emailLink)
-		// sendErr := utils.SendInvitationUrlEmail(email, emailLink)
-		// if sendErr != nil {
-		// 	return c.Status(500).JSON(store.AddStoreResDto{
-		// 		Status:  false,
-		// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
-		// 	})
-		// }
-		_, sendErr := utils.SendEmail(data.Email, emailLink)
+		sendErr := utils.SendInvitationUrlEmail(data.Email, emailLink)
 		if sendErr != nil {
 			return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
 				Status:  false,
 				Message: "Internal server error, while sending email: " + sendErr.Error(),
 			})
 		}
+		// _, sendErr := utils.SendEmail(data.Email, emailLink)
+		// if sendErr != nil {
+		// 	return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
+		// 		Status:  false,
+		// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+		// 	})
+		// }
 		// registrationRequestStatus := "pending"
 		newEntity := entity.VeryUserEntity{
 			Id:            primitive.NewObjectID(),

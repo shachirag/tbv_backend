@@ -294,20 +294,20 @@ func AddStore(c *fiber.Ctx) error {
 			encodedExpiration := base64.StdEncoding.EncodeToString([]byte(strconv.FormatInt(expirationTimestamp, 10)))
 			emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s&tokenId=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration, tokenId)
 			fmt.Println(emailLink)
-			// sendErr := utils.SendInvitationUrlEmail(email, emailLink)
-			// if sendErr != nil {
-			// 	return c.Status(500).JSON(store.AddStoreResDto{
-			// 		Status:  false,
-			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
-			// 	})
-			// }
-			_, sendErr := utils.SendEmail(email, emailLink)
+			sendErr := utils.SendInvitationUrlEmail(email, emailLink)
 			if sendErr != nil {
 				return c.Status(500).JSON(store.AddStoreResDto{
 					Status:  false,
 					Message: "Internal server error, while sending email: " + sendErr.Error(),
 				})
 			}
+			// _, sendErr := utils.SendEmail(email, emailLink)
+			// if sendErr != nil {
+			// 	return c.Status(500).JSON(store.AddStoreResDto{
+			// 		Status:  false,
+			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+			// 	})
+			// }
 		}
 	}
 
@@ -481,21 +481,21 @@ func AddStore(c *fiber.Ctx) error {
 				email = data.NewMasterAgent.Email
 			}
 			fmt.Println(email)
-			// sendErr := utils.SendUserPasswordEmail(email, "User", randomPassword)
-			// if sendErr != nil {
-			// 	return c.Status(500).JSON(store.AddStoreResDto{
-			// 		Status:  false,
-			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
-			// 	})
-			// }
-
-			_, sendErr := utils.SendEmailLoginCreds(email, randomPassword)
+			sendErr := utils.SendUserPasswordEmail(email, "MasterAgent", randomPassword)
 			if sendErr != nil {
 				return c.Status(500).JSON(store.AddStoreResDto{
 					Status:  false,
 					Message: "Internal server error, while sending email: " + sendErr.Error(),
 				})
 			}
+
+			// _, sendErr := utils.SendEmailLoginCreds(email, randomPassword)
+			// if sendErr != nil {
+			// 	return c.Status(500).JSON(store.AddStoreResDto{
+			// 		Status:  false,
+			// 		Message: "Internal server error, while sending email: " + sendErr.Error(),
+			// 	})
+			// }
 		}
 
 		result, err := userColl.InsertOne(ctx, newMasterAgent)
