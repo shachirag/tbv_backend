@@ -1,5 +1,5 @@
 trigger:
-  - masterAgentRepresentativeWork
+  - dev
 pool:
   vmImage: ubuntu-latest
 
