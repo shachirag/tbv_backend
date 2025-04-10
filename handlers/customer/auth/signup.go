@@ -5,6 +5,7 @@ import (
 	"tbvAssistant/database"
 	customerAuth "tbvAssistant/dto/customer/auth"
 	"tbvAssistant/entity"
+	"tbvAssistant/utils"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -66,7 +67,8 @@ func SignupCustomer(c *fiber.Ctx) error {
 		})
 	}
 
-	otp := "111111"
+	// otp := "111111"
+	otp := utils.Generate6DigitOtp()
 
 	otpData := entity.OtpEntity{
 		Id:        primitive.NewObjectID(),
@@ -80,6 +82,14 @@ func SignupCustomer(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(customerAuth.CustomerResponseDto{
 			Status:  false,
 			Message: "Failed to store OTP in the database: " + err.Error(),
+		})
+	}
+
+	err = utils.SendSignupEmail(smallEmail, "User", otp)
+	if err != nil {
+		return c.Status(500).JSON(customerAuth.CustomerResponseDto{
+			Status:  false,
+			Message: "Internal server error, while sending email: " + err.Error(),
 		})
 	}
 

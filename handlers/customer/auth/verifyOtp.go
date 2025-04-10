@@ -58,7 +58,6 @@ func VerifyOtp(c *fiber.Ctx) error {
 	}
 
 	if data.EnteredOTP != otpData.Otp {
-
 		return c.Status(400).JSON(customerAuth.CustomerResponseDto{
 			Status:  false,
 			Message: "Invalid OTP",
