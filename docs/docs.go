@@ -6993,13 +6993,22 @@ const docTemplate = `{
                     "description": "done",
                     "type": "string"
                 },
+                "emailVerify": {
+                    "type": "boolean"
+                },
                 "firstPayment": {
                     "type": "number"
+                },
+                "googleReview": {
+                    "type": "boolean"
                 },
                 "id": {
                     "type": "string"
                 },
                 "idVerified": {
+                    "type": "boolean"
+                },
+                "ildSetup": {
                     "type": "boolean"
                 },
                 "imei": {
@@ -7042,12 +7051,18 @@ const docTemplate = `{
                     "description": "done",
                     "type": "string"
                 },
+                "protection": {
+                    "type": "boolean"
+                },
                 "repId": {
                     "type": "string"
                 },
                 "repName": {
                     "description": "done",
                     "type": "string"
+                },
+                "rewards": {
+                    "type": "boolean"
                 },
                 "saleId": {
                     "type": "string"
@@ -7066,6 +7081,9 @@ const docTemplate = `{
                 "tspId": {
                     "description": "done",
                     "type": "string"
+                },
+                "twAccount": {
+                    "type": "boolean"
                 },
                 "type": {
                     "description": "done",
@@ -7226,10 +7244,19 @@ const docTemplate = `{
                 "carrier": {
                     "$ref": "#/definitions/sales.CareerReq"
                 },
+                "emailVerify": {
+                    "type": "boolean"
+                },
+                "googleReview": {
+                    "type": "boolean"
+                },
                 "id": {
                     "type": "string"
                 },
                 "idVerify": {
+                    "type": "boolean"
+                },
+                "ildSetup": {
                     "type": "boolean"
                 },
                 "imei": {
@@ -7262,11 +7289,17 @@ const docTemplate = `{
                 "protection": {
                     "type": "boolean"
                 },
+                "rewards": {
+                    "type": "boolean"
+                },
                 "sim": {
                     "type": "string"
                 },
                 "today": {
                     "type": "number"
+                },
+                "twAccount": {
+                    "type": "boolean"
                 },
                 "type": {
                     "type": "string"
@@ -7291,10 +7324,19 @@ const docTemplate = `{
                 "displayedDate": {
                     "type": "string"
                 },
+                "emailVerify": {
+                    "type": "boolean"
+                },
+                "googleReview": {
+                    "type": "boolean"
+                },
                 "id": {
                     "type": "string"
                 },
                 "idVerify": {
+                    "type": "boolean"
+                },
+                "ildSetup": {
                     "type": "boolean"
                 },
                 "imei": {
@@ -7336,11 +7378,17 @@ const docTemplate = `{
                 "protection": {
                     "type": "boolean"
                 },
+                "rewards": {
+                    "type": "boolean"
+                },
                 "sim": {
                     "type": "string"
                 },
                 "today": {
                     "type": "number"
+                },
+                "twAccount": {
+                    "type": "boolean"
                 },
                 "type": {
                     "type": "string"

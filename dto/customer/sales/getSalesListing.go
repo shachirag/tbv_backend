@@ -35,6 +35,12 @@ type GetSalesRes struct {
 	Imei          string             `json:"imei" bson:"imei"`
 	Sim           string             `json:"sim" bson:"sim"`
 	IdVerified    bool               `json:"idVerified" bson:"idVerified"`
+	Protection    bool               `json:"protection" bson:"protection"`
+	Rewards       bool               `json:"rewards" bson:"rewards"`
+	GoogleReview  bool               `json:"googleReview" bson:"googleReview"`
+	EmailVerify   bool               `json:"emailVerify" bson:"emailVerify"`
+	TwAccount     bool               `json:"twAccount" bson:"twAccount"`
+	IldSetup      bool               `json:"ildSetup" bson:"ildSetup"`
 	AutoPay       bool               `json:"autoPay" bson:"autoPay"`
 	Carrier       string             `json:"carrier" bson:"carrier"`     //done
 	Port          string             `json:"port" bson:"port"`           //done

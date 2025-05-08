@@ -95,6 +95,11 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 	simMap := make(map[string]struct{})
 	autoPayMap := make(map[bool]struct{})
 	idVeriffMap := make(map[bool]struct{})
+	rewardsMap := make(map[bool]struct{})
+	emailVerifyMap := make(map[bool]struct{})
+	googleReviewMap := make(map[bool]struct{})
+	twAccountMap := make(map[bool]struct{})
+	ildSetupMap := make(map[bool]struct{})
 	firstPaymentMap := make(map[float64]struct{})
 
 	for cursor.Next(ctx) {
@@ -130,6 +135,11 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 		simMap[salesData.Sim] = struct{}{}
 		autoPayMap[salesData.Autopay] = struct{}{}
 		idVeriffMap[salesData.IdVerify] = struct{}{}
+		rewardsMap[salesData.Rewards] = struct{}{}
+		googleReviewMap[salesData.GoogleReview] = struct{}{}
+		emailVerifyMap[salesData.EmailVerify] = struct{}{}
+		ildSetupMap[salesData.IldSetup] = struct{}{}
+		twAccountMap[salesData.TwAccount] = struct{}{}
 		firstPaymentMap[salesData.Monthly] = struct{}{}
 		repNameMap[salesData.User.Id.Hex()] = salesData.User.FirstName + " " + salesData.User.LastName
 	}
@@ -250,6 +260,36 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 		for idVeriff := range idVeriffMap {
 			customResponse.Stores = append(customResponse.Stores, StoreResponse{
 				Name: fmt.Sprintf("%v", idVeriff),
+			})
+		}
+	case "rewards":
+		for reward := range repNameMap {
+			customResponse.Stores = append(customResponse.Stores, StoreResponse{
+				Name: fmt.Sprintf("%v", reward),
+			})
+		}
+	case "googleReview":
+		for googleReview := range googleReviewMap {
+			customResponse.Stores = append(customResponse.Stores, StoreResponse{
+				Name: fmt.Sprintf("%v", googleReview),
+			})
+		}
+	case "emailVerify":
+		for emailVerify := range emailVerifyMap {
+			customResponse.Stores = append(customResponse.Stores, StoreResponse{
+				Name: fmt.Sprintf("%v", emailVerify),
+			})
+		}
+	case "twAccount":
+		for twAccount := range twAccountMap {
+			customResponse.Stores = append(customResponse.Stores, StoreResponse{
+				Name: fmt.Sprintf("%v", twAccount),
+			})
+		}
+	case "ildSetup":
+		for ildSetup := range ildSetupMap {
+			customResponse.Stores = append(customResponse.Stores, StoreResponse{
+				Name: fmt.Sprintf("%v", ildSetup),
 			})
 		}
 	case "protection":

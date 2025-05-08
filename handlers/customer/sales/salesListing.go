@@ -68,7 +68,9 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	idVerified := c.Query("idVerified", "")
 	autoPay := c.Query("autoPay", "")
 	typ := c.Query("type", "")
-	dateTime := c.Query("dateTime", "")
+	// dateTime := c.Query("dateTime", "")
+	startDateStr := c.Query("startDate", "")
+	endDateStr := c.Query("endDate", "")
 	tspId := c.Query("tspId", "")
 	lineNumber := c.Query("line")
 	storeId := c.Query("storeId", "")
@@ -180,28 +182,58 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 			multipleFilter = append(multipleFilter, bson.M{"plan.name": plan})
 		}
 	}
-	var startOfDay, endOfDay time.Time
-	if dateTime != "" {
-		dates := strings.Split(dateTime, ",")
-		dateFilters := []bson.M{}
-		for _, date := range dates {
-			trimmedDate := strings.TrimSpace(date)
-			parsedDate, err := parseDate(trimmedDate)
-			if err != nil {
-				return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
-					Status:  false,
-					Message: "Invalid date format. Please use MM/DD/YYYY.",
-				})
-			}
+	// var startOfDay, endOfDay time.Time
+	// if dateTime != "" {
+	// 	dates := strings.Split(dateTime, ",")
+	// 	dateFilters := []bson.M{}
+	// 	for _, date := range dates {
+	// 		trimmedDate := strings.TrimSpace(date)
+	// 		parsedDate, err := parseDate(trimmedDate)
+	// 		if err != nil {
+	// 			return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
+	// 				Status:  false,
+	// 				Message: "Invalid date format. Please use MM/DD/YYYY.",
+	// 			})
+	// 		}
 
-			startOfDay = time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
-			endOfDay = time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
+	// 		startOfDay = time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
+	// 		endOfDay = time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
 
-			dateFilters = append(dateFilters, bson.M{"displayedDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
+	// 		dateFilters = append(dateFilters, bson.M{"displayedDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
+	// 	}
+	// 	if len(dateFilters) > 0 {
+	// 		multipleFilter = append(multipleFilter, bson.M{"$or": dateFilters})
+	// 	}
+	// }
+
+	if startDateStr != "" && endDateStr != "" {
+		// Parse startDate
+		startParsed, err := parseDate(strings.TrimSpace(startDateStr))
+		if err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
+				Status:  false,
+				Message: "Invalid startDate format. Please use MM/DD/YYYY.",
+			})
 		}
-		if len(dateFilters) > 0 {
-			multipleFilter = append(multipleFilter, bson.M{"$or": dateFilters})
+		startOfDay := time.Date(startParsed.Year(), startParsed.Month(), startParsed.Day(), 0, 0, 0, 0, time.UTC)
+
+		// Parse endDate
+		endParsed, err := parseDate(strings.TrimSpace(endDateStr))
+		if err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
+				Status:  false,
+				Message: "Invalid endDate format. Please use MM/DD/YYYY.",
+			})
 		}
+		endOfDay := time.Date(endParsed.Year(), endParsed.Month(), endParsed.Day(), 23, 59, 59, 999999999, time.UTC)
+
+		// Apply range filter
+		multipleFilter = append(multipleFilter, bson.M{
+			"displayedDate": bson.M{
+				"$gte": startOfDay,
+				"$lte": endOfDay,
+			},
+		})
 	}
 
 	if firstPayment != "" {
@@ -424,6 +456,12 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 			Imei:         salesData.Imei,
 			IdVerified:   salesData.IdVerify,
 			Sim:          salesData.Sim,
+			Protection:   salesData.Protection,
+			Rewards:      salesData.Rewards,
+			GoogleReview: salesData.GoogleReview,
+			TwAccount:    salesData.TwAccount,
+			IldSetup:     salesData.IldSetup,
+			EmailVerify:  salesData.EmailVerify,
 			AutoPay:      salesData.Autopay,
 			Carrier:      salesData.Career.Name,
 			Port:         salesData.Port.Name,

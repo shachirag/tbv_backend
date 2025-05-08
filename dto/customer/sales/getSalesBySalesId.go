@@ -23,6 +23,11 @@ type SalesBySaleIdResponse struct {
 	Plan          PlanReq            `json:"plan" bson:"plan"`
 	Number        string             `json:"number" bson:"number"`
 	Protection    bool               `json:"protection" bson:"protection"`
+	Rewards       bool               `json:"rewards" bson:"rewards"`
+	GoogleReview  bool               `json:"googleReview" bson:"googleReview"`
+	EmailVerify   bool               `json:"emailVerify" bson:"emailVerify"`
+	TwAccount     bool               `json:"twAccount" bson:"twAccount"`
+	IldSetup      bool               `json:"ildSetup" bson:"ildSetup"`
 	ModelSku      ModelSkuReq        `json:"modelSku" bson:"modelSku"`
 	Imei          string             `json:"imei" bson:"imei"`
 	IsView        bool               `json:"isView" bson:"isView"`

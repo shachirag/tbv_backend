@@ -15,6 +15,11 @@ type SalesEntity struct {
 	User          User               `json:"user" bson:"user"`
 	Plan          Plan               `json:"plan" bson:"plan"`
 	Protection    bool               `json:"protection" bson:"protection"`
+	Rewards       bool               `json:"rewards" bson:"rewards"`
+	GoogleReview  bool               `json:"googleReview" bson:"googleReview"`
+	EmailVerify   bool               `json:"emailVerify" bson:"emailVerify"`
+	TwAccount     bool               `json:"twAccount" bson:"twAccount"`
+	IldSetup      bool               `json:"ildSetup" bson:"ildSetup"`
 	Number        string             `json:"number" bson:"number"`
 	DisplayedDate time.Time          `json:"displayedDate" bson:"displayedDate"`
 	ModelSku      ModelSku           `json:"modelSku" bson:"modelSku"`
@@ -72,9 +77,9 @@ type Customer struct {
 }
 
 type UserOld struct {
-	Id        string `json:"id" bson:"id"`
-	FirstName string `json:"firstName" bson:"firstName"`
-	LastName  string `json:"lastName" bson:"lastName"`
+	Id        string  `json:"id" bson:"id"`
+	FirstName string  `json:"firstName" bson:"firstName"`
+	LastName  string  `json:"lastName" bson:"lastName"`
 	TspId     *string `json:"tspId" bson:"tspId"`
 	// Role      string `json:"role" bson:"role"`
 }
