@@ -24,6 +24,7 @@ type SalesBySaleIdResponse struct {
 	Number        string             `json:"number" bson:"number"`
 	Protection    bool               `json:"protection" bson:"protection"`
 	Rewards       bool               `json:"rewards" bson:"rewards"`
+	RedHot        bool               `json:"redHot" bson:"redHot"`
 	GoogleReview  bool               `json:"googleReview" bson:"googleReview"`
 	EmailVerify   bool               `json:"emailVerify" bson:"emailVerify"`
 	TwAccount     bool               `json:"twAccount" bson:"twAccount"`

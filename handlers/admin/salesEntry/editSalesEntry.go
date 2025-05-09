@@ -197,6 +197,7 @@ func UpdateSalesEntry(c *fiber.Ctx) error {
 			"productId":  data.ModelSku.ProductId,
 			"kitt":       data.ModelSku.Kitt,
 			"type":       data.ModelSku.Type,
+			"srpCost":    data.ModelSku.SrpCost,
 			"startDate":  startDate,
 			"endDate":    endDate,
 		}

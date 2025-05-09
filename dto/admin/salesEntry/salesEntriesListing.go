@@ -43,9 +43,9 @@ type CareerResDto struct {
 }
 
 type PortResDto struct {
-	Name      string     `json:"name" bson:"name"`
-	Type      string     `json:"type" bson:"type"`
-	StartDate time.Time  `json:"startDate" bson:"startDate"`
+	Name      string    `json:"name" bson:"name"`
+	Type      string    `json:"type" bson:"type"`
+	StartDate time.Time `json:"startDate" bson:"startDate"`
 	EndDate   time.Time `json:"endDate" bson:"endDate"`
 }
 
@@ -55,6 +55,7 @@ type ModelSkuResDto struct {
 	Sku        string    `json:"sku" bson:"sku"`
 	Upc        string    `json:"upc" bson:"upc"`
 	ProductId  string    `json:"productId" bson:"productId"`
+	SrpCost    float64   `json:"srpCost" bson:"srpCost"`
 	Kitt       string    `json:"kitt" bson:"kitt"`
 	Type       string    `json:"type" bson:"type"`
 	StartDate  time.Time `json:"startDate" bson:"startDate"`

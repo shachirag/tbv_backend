@@ -2719,8 +2719,14 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "Filter by date time using this filter 01/02/2006",
-                        "name": "dateTime",
+                        "description": "Filter by start date using this filter 01/02/2006",
+                        "name": "startDate",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by end date date using this filter 01/02/2006",
+                        "name": "endDate",
                         "in": "query"
                     }
                 ],
@@ -7054,6 +7060,9 @@ const docTemplate = `{
                 "protection": {
                     "type": "boolean"
                 },
+                "redHot": {
+                    "type": "boolean"
+                },
                 "repId": {
                     "type": "string"
                 },
@@ -7289,6 +7298,9 @@ const docTemplate = `{
                 "protection": {
                     "type": "boolean"
                 },
+                "redHot": {
+                    "type": "boolean"
+                },
                 "rewards": {
                     "type": "boolean"
                 },
@@ -7376,6 +7388,9 @@ const docTemplate = `{
                     "$ref": "#/definitions/sales.PortReq"
                 },
                 "protection": {
+                    "type": "boolean"
+                },
+                "redHot": {
                     "type": "boolean"
                 },
                 "rewards": {
@@ -7658,6 +7673,9 @@ const docTemplate = `{
                 "sku": {
                     "type": "string"
                 },
+                "srpCost": {
+                    "type": "number"
+                },
                 "startDate": {
                     "type": "string"
                 },
@@ -7835,6 +7853,9 @@ const docTemplate = `{
                 "sku": {
                     "type": "string"
                 },
+                "srpCost": {
+                    "type": "number"
+                },
                 "startDate": {
                     "type": "string"
                 },
@@ -7867,6 +7888,9 @@ const docTemplate = `{
                 "sku": {
                     "type": "string"
                 },
+                "srpCost": {
+                    "type": "number"
+                },
                 "startDate": {
                     "type": "string"
                 },
@@ -7898,6 +7922,9 @@ const docTemplate = `{
                 },
                 "sku": {
                     "type": "string"
+                },
+                "srpCost": {
+                    "type": "number"
                 },
                 "startDate": {
                     "type": "string"

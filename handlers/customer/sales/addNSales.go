@@ -214,6 +214,7 @@ func AddSales(c *fiber.Ctx) error {
 			GoogleReview: sale.GoogleReview,
 			EmailVerify:  sale.EmailVerify,
 			TwAccount:    sale.TwAccount,
+			RedHot:       sale.RedHot,
 			IldSetup:     sale.IldSetup,
 			ModelSku: entity.ModelSku{
 				Id:         sale.ModelSku.Id,

@@ -99,6 +99,7 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 	emailVerifyMap := make(map[bool]struct{})
 	googleReviewMap := make(map[bool]struct{})
 	twAccountMap := make(map[bool]struct{})
+	redHotMap := make(map[bool]struct{})
 	ildSetupMap := make(map[bool]struct{})
 	firstPaymentMap := make(map[float64]struct{})
 
@@ -140,6 +141,7 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 		emailVerifyMap[salesData.EmailVerify] = struct{}{}
 		ildSetupMap[salesData.IldSetup] = struct{}{}
 		twAccountMap[salesData.TwAccount] = struct{}{}
+		redHotMap[salesData.RedHot] = struct{}{}
 		firstPaymentMap[salesData.Monthly] = struct{}{}
 		repNameMap[salesData.User.Id.Hex()] = salesData.User.FirstName + " " + salesData.User.LastName
 	}
@@ -284,6 +286,12 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 		for twAccount := range twAccountMap {
 			customResponse.Stores = append(customResponse.Stores, StoreResponse{
 				Name: fmt.Sprintf("%v", twAccount),
+			})
+		}
+	case "redHot":
+		for redHot := range redHotMap {
+			customResponse.Stores = append(customResponse.Stores, StoreResponse{
+				Name: fmt.Sprintf("%v", redHot),
 			})
 		}
 	case "ildSetup":

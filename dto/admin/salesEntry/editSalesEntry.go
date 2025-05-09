@@ -29,15 +29,16 @@ type EditPortReqDto struct {
 }
 
 type EditModelSkuReqDto struct {
-	CommonName string `json:"commonName" bson:"commonName"`
-	Name       string `json:"name" bson:"name"`
-	Sku        string `json:"sku" bson:"sku"`
-	Upc        string `json:"upc" bson:"upc"`
-	ProductId  string `json:"productId" bson:"productId"`
-	Kitt       string `json:"kitt" bson:"kitt"`
-	Type       string `json:"type" bson:"type"`
-	StartDate  string `json:"startDate" bson:"startDate"`
-	EndDate    string `json:"endDate" bson:"endDate"`
+	CommonName string  `json:"commonName" bson:"commonName"`
+	Name       string  `json:"name" bson:"name"`
+	Sku        string  `json:"sku" bson:"sku"`
+	Upc        string  `json:"upc" bson:"upc"`
+	ProductId  string  `json:"productId" bson:"productId"`
+	SrpCost    float64 `json:"srpCost" bson:"srpCost"`
+	Kitt       string  `json:"kitt" bson:"kitt"`
+	Type       string  `json:"type" bson:"type"`
+	StartDate  string  `json:"startDate" bson:"startDate"`
+	EndDate    string  `json:"endDate" bson:"endDate"`
 }
 
 type EditSalesEntryResDto struct {

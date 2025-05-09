@@ -43,7 +43,8 @@ import (
 // @Param sim query string false "Filter by SIM, can include multiple values separated by commas"
 // @Param sim query string false "Filter by SIM, can include multiple values separated by commas"
 // @Param idVerified query string false "Filter by ID verification status, can include multiple values separated by commas"
-// @Param dateTime query string false "Filter by date time using this filter 01/02/2006"
+// @Param startDate query string false "Filter by start date using this filter 01/02/2006"
+// @Param endDate query string false "Filter by end date date using this filter 01/02/2006"
 // @Produce json
 // @Success 200 {object} sales.GetSalesPaginationRes
 // @Failure 404 {object} sales.GetSalesPaginationRes "Sales not found"
@@ -462,6 +463,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 			TwAccount:    salesData.TwAccount,
 			IldSetup:     salesData.IldSetup,
 			EmailVerify:  salesData.EmailVerify,
+			RedHot:       salesData.RedHot,
 			AutoPay:      salesData.Autopay,
 			Carrier:      salesData.Career.Name,
 			Port:         salesData.Port.Name,

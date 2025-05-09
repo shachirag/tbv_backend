@@ -41,6 +41,7 @@ type Sales struct {
 	GoogleReview  bool                `json:"googleReview" bson:"googleReview"`
 	EmailVerify   bool                `json:"emailVerify" bson:"emailVerify"`
 	TwAccount     bool                `json:"twAccount" bson:"twAccount"`
+	RedHot        bool                `json:"redHot" bson:"redHot"`
 	IldSetup      bool                `json:"ildSetup" bson:"ildSetup"`
 	ModelSku      ModelSkuReq         `json:"modelSku" bson:"modelSku"`
 	Imei          string              `json:"imei" bson:"imei"`

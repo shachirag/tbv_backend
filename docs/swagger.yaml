@@ -1926,6 +1926,8 @@ definitions:
         type: string
       protection:
         type: boolean
+      redHot:
+        type: boolean
       repId:
         type: string
       repName:
@@ -2079,6 +2081,8 @@ definitions:
         $ref: '#/definitions/sales.PortReq'
       protection:
         type: boolean
+      redHot:
+        type: boolean
       rewards:
         type: boolean
       sim:
@@ -2137,6 +2141,8 @@ definitions:
       port:
         $ref: '#/definitions/sales.PortReq'
       protection:
+        type: boolean
+      redHot:
         type: boolean
       rewards:
         type: boolean
@@ -2318,6 +2324,8 @@ definitions:
         type: string
       sku:
         type: string
+      srpCost:
+        type: number
       startDate:
         type: string
       type:
@@ -2433,6 +2441,8 @@ definitions:
         type: string
       sku:
         type: string
+      srpCost:
+        type: number
       startDate:
         type: string
       type:
@@ -2454,6 +2464,8 @@ definitions:
         type: string
       sku:
         type: string
+      srpCost:
+        type: number
       startDate:
         type: string
       type:
@@ -2475,6 +2487,8 @@ definitions:
         type: string
       sku:
         type: string
+      srpCost:
+        type: number
       startDate:
         type: string
       type:
@@ -5054,9 +5068,13 @@ paths:
         in: query
         name: idVerified
         type: string
-      - description: Filter by date time using this filter 01/02/2006
+      - description: Filter by start date using this filter 01/02/2006
         in: query
-        name: dateTime
+        name: startDate
+        type: string
+      - description: Filter by end date date using this filter 01/02/2006
+        in: query
+        name: endDate
         type: string
       produces:
       - application/json

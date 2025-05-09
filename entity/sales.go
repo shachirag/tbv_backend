@@ -19,6 +19,7 @@ type SalesEntity struct {
 	GoogleReview  bool               `json:"googleReview" bson:"googleReview"`
 	EmailVerify   bool               `json:"emailVerify" bson:"emailVerify"`
 	TwAccount     bool               `json:"twAccount" bson:"twAccount"`
+	RedHot        bool               `json:"redHot" bson:"redHot"`
 	IldSetup      bool               `json:"ildSetup" bson:"ildSetup"`
 	Number        string             `json:"number" bson:"number"`
 	DisplayedDate time.Time          `json:"displayedDate" bson:"displayedDate"`

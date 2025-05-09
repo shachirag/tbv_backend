@@ -433,6 +433,7 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 					Sku:        salesEntryData.ModelSku.Sku,
 					Upc:        salesEntryData.ModelSku.Upc,
 					ProductId:  salesEntryData.ModelSku.ProductId,
+					SrpCost:    salesEntryData.ModelSku.SrpCost,
 					Kitt:       salesEntryData.ModelSku.Kitt,
 					Type:       salesEntryData.ModelSku.Type,
 					StartDate:  salesEntryData.ModelSku.StartDate,

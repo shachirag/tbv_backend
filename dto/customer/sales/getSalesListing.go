@@ -38,6 +38,7 @@ type GetSalesRes struct {
 	Protection    bool               `json:"protection" bson:"protection"`
 	Rewards       bool               `json:"rewards" bson:"rewards"`
 	GoogleReview  bool               `json:"googleReview" bson:"googleReview"`
+	RedHot        bool               `json:"redHot" bson:"redHot"`
 	EmailVerify   bool               `json:"emailVerify" bson:"emailVerify"`
 	TwAccount     bool               `json:"twAccount" bson:"twAccount"`
 	IldSetup      bool               `json:"ildSetup" bson:"ildSetup"`

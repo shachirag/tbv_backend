@@ -131,6 +131,7 @@ func FetchSalesBySaleId(c *fiber.Ctx) error {
 				Name:  sale.Plan.Name,
 				Value: sale.Plan.Value,
 			},
+			RedHot:       sale.RedHot,
 			Monthly:      sale.Monthly,
 			Today:        sale.Today,
 			Type:         sale.Type,

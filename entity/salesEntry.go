@@ -47,6 +47,7 @@ type ModelSkuEntity struct {
 	ProductId  string    `json:"productId" bson:"productId"`
 	Kitt       string    `json:"kitt" bson:"kitt"`
 	Type       string    `json:"type" bson:"type"`
+	SrpCost    float64   `json:"srpCost" bson:"srpCost"`
 	StartDate  time.Time `json:"startDate" bson:"startDate"`
 	EndDate    time.Time `json:"endDate" bson:"endDate"`
 }

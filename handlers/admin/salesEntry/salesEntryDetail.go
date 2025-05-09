@@ -83,6 +83,7 @@ func FetchSalesEntryById(c *fiber.Ctx) error {
 				Sku:        salesEntryIdData.ModelSku.Sku,
 				Upc:        salesEntryIdData.ModelSku.Upc,
 				ProductId:  salesEntryIdData.ModelSku.ProductId,
+				SrpCost:    detailResponse.ModelSku.SrpCost,
 				Kitt:       salesEntryIdData.ModelSku.Kitt,
 				Type:       salesEntryIdData.ModelSku.Type,
 				StartDate:  salesEntryIdData.ModelSku.StartDate,

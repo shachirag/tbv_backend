@@ -263,6 +263,7 @@ func EditSalesChirag(c *fiber.Ctx) error {
 					Email:     customerEmail,
 					Address:   customerAddress,
 				},
+				RedHot: sale.RedHot,
 				Plan: entity.Plan{
 					Id:    sale.Plan.Id,
 					Name:  sale.Plan.Name,
