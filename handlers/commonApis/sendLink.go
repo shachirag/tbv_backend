@@ -79,9 +79,14 @@ func SendEmailLink(c *fiber.Ctx) error {
 
 	var newEntity entity.VeryUserEntity
 	var roleShortName string
+	var firstName string
+	var lastName string
 	userId := primitive.NewObjectID()
 	switch data.Role {
 	case "districtManager":
+		roleShortName = "DM"
+		firstName = data.FirstName
+		lastName = data.LastName
 		roleShortName = "DM"
 		newEntity = entity.VeryUserEntity{
 			Id:   userId,
@@ -116,6 +121,8 @@ func SendEmailLink(c *fiber.Ctx) error {
 
 	case "storeManager":
 		roleShortName = "RSM"
+		firstName = data.FirstName
+		lastName = data.LastName
 		newEntity = entity.VeryUserEntity{
 			Id:            userId,
 			Role:          "storeManager",
@@ -141,6 +148,8 @@ func SendEmailLink(c *fiber.Ctx) error {
 		}
 	case "storeAssistantManager":
 		roleShortName = "RAM"
+		firstName = data.FirstName
+		lastName = data.LastName
 		newEntity = entity.VeryUserEntity{
 			Id:   userId,
 			Role: "storeAssistantManager",
@@ -166,6 +175,8 @@ func SendEmailLink(c *fiber.Ctx) error {
 		}
 	case "storeAssociate":
 		roleShortName = "RSA"
+		firstName = data.FirstName
+		lastName = data.LastName
 		newEntity = entity.VeryUserEntity{
 			Id:   userId,
 			Role: "storeAssociate",
@@ -191,6 +202,8 @@ func SendEmailLink(c *fiber.Ctx) error {
 		}
 	case "operation":
 		roleShortName = "OPS"
+		firstName = data.FirstName
+		lastName = data.LastName
 		newEntity = entity.VeryUserEntity{
 			Id:   userId,
 			Role: "operation",
@@ -276,7 +289,7 @@ func SendEmailLink(c *fiber.Ctx) error {
 		})
 	}
 
-	sendErr := utils.SendInvitationUrlEmail(data.Email, emailLink)
+	sendErr := utils.SendInvitationUrlEmail(data.Email, firstName+""+lastName, emailLink)
 	if sendErr != nil {
 		return c.Status(500).JSON(dealer.AcceptRejectInvitationResDto{
 			Status:  false,

@@ -13,6 +13,7 @@ type SalesEntity struct {
 	SaleId        string             `json:"saleId" bson:"saleId"`
 	VpOrderNumber int64              `json:"vpOrderNumber" bson:"vpOrderNumber"`
 	User          User               `json:"user" bson:"user"`
+	RepId         string             `json:"repId" bson:"repId"`
 	Plan          Plan               `json:"plan" bson:"plan"`
 	Protection    bool               `json:"protection" bson:"protection"`
 	Rewards       bool               `json:"rewards" bson:"rewards"`

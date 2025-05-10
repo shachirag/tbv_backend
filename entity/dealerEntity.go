@@ -7,18 +7,19 @@ import (
 )
 
 type DealerEntity struct {
-	Id                string         `json:"id" bson:"_id"`
-	FirstName         string         `json:"firstName" bson:"firstName"`
-	LastName          string         `json:"lastName" bson:"lastName"`
-	Password          string         `json:"password" bson:"password"`
-	PinNumber         *string        `json:"pinNumber" bson:"pinNumber"`
-	Email             string         `json:"email" bson:"email"`
-	IsDeleted         bool           `json:"isDeleted" bson:"isDeleted"`
-	Number            string         `json:"number" bson:"number"`
-	NotesToAdmin      *string        `json:"notesToAdmin" bson:"notesToAdmin"`
-	ZipCode           *string        `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
-	Image             string         `json:"image" bson:"image"`
-	IsRegistered      bool           `json:"isRegistered" bson:"isRegistered"`
+	Id           string  `json:"id" bson:"_id"`
+	FirstName    string  `json:"firstName" bson:"firstName"`
+	Din          *string `json:"din,omitempty" bson:"din,omitempty"`
+	LastName     string  `json:"lastName" bson:"lastName"`
+	Password     string  `json:"password" bson:"password"`
+	PinNumber    *string `json:"pinNumber" bson:"pinNumber"`
+	Email        string  `json:"email" bson:"email"`
+	IsDeleted    bool    `json:"isDeleted" bson:"isDeleted"`
+	Number       string  `json:"number" bson:"number"`
+	NotesToAdmin *string `json:"notesToAdmin" bson:"notesToAdmin"`
+	ZipCode      *string `json:"zipCode,omitempty" bson:"zipCode,omitempty"`
+	Image        string  `json:"image" bson:"image"`
+	IsRegistered bool    `json:"isRegistered" bson:"isRegistered"`
 	// ComesUnder        ComesUnder     `json:"comesUnder,omitempty" bson:"comesUnder,omitempty"`
 	PositionShortName *string        `json:"positionShortName,omitempty" bson:"positionShortName,omitempty"`
 	Position          *string        `json:"position,omitempty" bson:"position,omitempty"`

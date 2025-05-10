@@ -337,10 +337,14 @@ func EditStore(c *fiber.Ctx) error {
 		if data.IsSendLoginCreds != nil && *data.IsSendLoginCreds {
 			newMasterAgent.Login.Password = encryptedPassword
 			email := ""
+			firstName := ""
+			lastName := ""
 			if data.NewMasterAgent != nil {
 				email = data.NewMasterAgent.Email
+				firstName = data.NewMasterAgent.FirstName
+				lastName = data.NewMasterAgent.LastName
 			}
-			sendErr := utils.SendUserPasswordEmail(email, "MasterAgent", randomPassword)
+			sendErr := utils.SendUserPasswordEmail(email, firstName+" "+lastName, randomPassword)
 			if sendErr != nil {
 				return c.Status(500).JSON(store.AddStoreResDto{
 					Status:  false,
@@ -498,10 +502,21 @@ func EditStore(c *fiber.Ctx) error {
 			},
 		}
 
+		dealerCounts, err := database.GetCollection("user").CountDocuments(ctx, bson.M{"role": "dealer"})
+		if err != nil {
+			return c.Status(500).JSON(store.AddStoreResDto{
+				Status:  false,
+				Message: "Failed to count users: " + err.Error(),
+			})
+		}
+
+		din := fmt.Sprintf("%04d", dealerCounts+1)
+
 		newDealer := entity.VeryUserEntity{
 			Id:            primitive.NewObjectID(),
 			Role:          "dealer",
 			RoleShortName: "DLR",
+			Din:           &din,
 			Login: entity.Login{
 				Email: data.NewDealer.Email,
 			},
@@ -530,8 +545,12 @@ func EditStore(c *fiber.Ctx) error {
 
 		if data.IssSendRegistrationLink != nil && *data.IssSendRegistrationLink {
 			email := ""
+			firstName := ""
+			lastName := ""
 			if data.NewDealer != nil {
 				email = data.NewDealer.Email
+				firstName = data.NewDealer.FirstName
+				lastName = data.NewDealer.LastName
 			}
 			// tspIDBytes := []byte(strconv.FormatInt(data.TspId, 10))
 			encodedEmail := base64.StdEncoding.EncodeToString([]byte(email))
@@ -543,7 +562,7 @@ func EditStore(c *fiber.Ctx) error {
 			emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s&tokenId=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration, tokenId)
 			// fmt.Println(emailLink)
 
-			sendErr := utils.SendInvitationUrlEmail(email, emailLink)
+			sendErr := utils.SendInvitationUrlEmail(email, firstName+" "+lastName, emailLink)
 			if sendErr != nil {
 				return c.Status(500).JSON(store.AddStoreResDto{
 					Status:  false,

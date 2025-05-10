@@ -84,7 +84,17 @@ func SendLoginCredsToMasterAgent(c *fiber.Ctx) error {
 		})
 	}
 
-	sendErr := utils.SendUserPasswordEmail(data.Email, "User", randomPassword)
+	firstName := ""
+	lastName := ""
+	if user.MasterAgent != nil {
+		firstName = user.MasterAgent.FirstName
+		lastName = user.MasterAgent.LastName
+	} else {
+		firstName = "User"
+		lastName = ""
+	}
+
+	sendErr := utils.SendUserPasswordEmail(data.Email, firstName+" "+lastName, randomPassword)
 	if sendErr != nil {
 		return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
 			Status:  false,

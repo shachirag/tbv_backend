@@ -21,6 +21,7 @@ type SalesBySaleIdResponse struct {
 	Line          int64              `json:"lineNumber" bson:"lineNumber"`
 	VpOrderNumber int64              `json:"vpOrderNumber" bson:"vpOrderNumber"`
 	Plan          PlanReq            `json:"plan" bson:"plan"`
+	RepId         string             `json:"repId" bson:"repId"`
 	Number        string             `json:"number" bson:"number"`
 	Protection    bool               `json:"protection" bson:"protection"`
 	Rewards       bool               `json:"rewards" bson:"rewards"`

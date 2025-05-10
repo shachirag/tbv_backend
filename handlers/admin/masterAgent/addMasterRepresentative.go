@@ -187,7 +187,7 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 			}
 		}
 
-		sendErr := utils.SendUserPasswordEmail(data.Email, "User", randomPassword)
+		sendErr := utils.SendUserPasswordEmail(data.Email, data.RepName, randomPassword)
 		if sendErr != nil {
 			return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
 				Status:  false,
@@ -227,7 +227,7 @@ func AddMasterAgentRepresentative(c *fiber.Ctx) error {
 		encodedExpiration := base64.StdEncoding.EncodeToString([]byte(strconv.FormatInt(expirationTimestamp, 10)))
 		emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s&tokenId=%s", os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration, tokenId)
 		fmt.Println(emailLink)
-		sendErr := utils.SendInvitationUrlEmail(data.Email, emailLink)
+		sendErr := utils.SendInvitationUrlEmail(data.Email, data.RepName, emailLink)
 		if sendErr != nil {
 			return c.Status(500).JSON(masterAgent.AddMasterAgentRepResDto{
 				Status:  false,

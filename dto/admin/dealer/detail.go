@@ -32,6 +32,7 @@ type Stores struct {
 
 type Dealer struct {
 	Id           primitive.ObjectID `json:"id" bson:"id"`
+	Din          *string            `json:"din,omitempty" bson:"din,omitempty"`
 	FirstName    string             `json:"firstName" bson:"firstName"`
 	LastName     string             `json:"lastName" bson:"lastName"`
 	IsRegistered bool               `json:"isRegistered" bson:"isRegistered"`

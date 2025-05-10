@@ -126,6 +126,7 @@ func fetchStoresByIds(dealerId primitive.ObjectID, dealerStoreIds []primitive.Ob
 
 	dealerInfo := dealer.Dealer{
 		Id:           dealerData.Id,
+		Din:          dealerData.Din,
 		FirstName:    dealerFirstname,
 		LastName:     dealerLastname,
 		IsRegistered: dealerData.Status.Registration.IsRegistered,

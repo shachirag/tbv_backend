@@ -31,7 +31,7 @@ func CustomerSetupsRoutes(app *fiber.App) {
 	app.Get("/get-all-stores", auth.FetchAllStores)
 	app.Post("/import-stores", scripts.NewImportStore)
 	// app.Get("/add-id", scripts.UpdateStoreWithUserIds)
-	// app.Post("/update-tspid", scripts.UpdateTspIdToInt64)
+	app.Get("/din", newScripts.AddDinInDealer)
 	// app.Post("/update-sale-to-int", scripts.UpdateSimToInt64)
 
 	/* ---------- HEALTH ---------- */

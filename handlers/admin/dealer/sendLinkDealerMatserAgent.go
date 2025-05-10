@@ -74,7 +74,41 @@ func SendEmailLinkDealerAndMasterAgent(c *fiber.Ctx) error {
 	emailLink := fmt.Sprintf("%s?email=%s&role=%s&mainTspId=%s&exp=%s&tokenId=%s",
 		os.Getenv("WEBSITE_URL"), encodedEmail, encodedRole, encodedMainStore, encodedExpiration, tokenId)
 
-	sendErr := utils.SendInvitationUrlEmail(email, emailLink)
+	firstName := ""
+	lastName := ""
+	if user.MasterAgent != nil {
+		firstName = user.MasterAgent.FirstName
+		lastName = user.MasterAgent.LastName
+	} else if user.MasterAgentRepresentative != nil {
+		firstName = user.MasterAgentRepresentative.FirstName
+		lastName = user.MasterAgentRepresentative.LastName
+	} else if user.Dealer != nil {
+		firstName = user.Dealer.FirstName
+		lastName = user.Dealer.LastName
+	} else if user.DistrictManager != nil {
+		firstName = user.DistrictManager.FirstName
+		lastName = user.DistrictManager.LastName
+	} else if user.StoreManager != nil {
+		firstName = user.StoreManager.FirstName
+		lastName = user.StoreManager.LastName
+	} else if user.StoreAssistantManager != nil {
+		firstName = user.StoreAssistantManager.FirstName
+		lastName = user.StoreAssistantManager.LastName
+	} else if user.StoreAssociate != nil {
+		firstName = user.StoreAssociate.FirstName
+		lastName = user.StoreAssociate.LastName
+	} else if user.Operation != nil {
+		firstName = user.Operation.FirstName
+		lastName = user.Operation.LastName
+	} else if user.Admin != nil {
+		firstName = user.Admin.FirstName
+		lastName = user.Admin.LastName
+	} else {
+		firstName = "User"
+		lastName = ""
+	}
+
+	sendErr := utils.SendInvitationUrlEmail(email, firstName+" "+lastName, emailLink)
 	if sendErr != nil {
 		return c.Status(500).JSON(dealer.SendEmailDealerResDto{
 			Status:  false,

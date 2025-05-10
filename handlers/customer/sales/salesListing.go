@@ -59,6 +59,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	number := c.Query("number", "")
 	vpOrderNumber := c.Query("vpOrderNumber", "")
 	repName := c.Query("repName", "")
+	repId := c.Query("repId", "")
 	modelSku := c.Query("modelSku", "")
 	imei := c.Query("imei", "")
 	planValue := c.Query("plan", "")
@@ -161,8 +162,14 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	}
 	if repName != "" {
 		repNames := strings.Split(repName, ",")
-		for _, repId := range repNames {
-			multipleFilter = append(multipleFilter, bson.M{"user.id": repId})
+		for _, repName := range repNames {
+			multipleFilter = append(multipleFilter, bson.M{"user.id": repName})
+		}
+	}
+	if repId != "" {
+		repIds := strings.Split(repId, ",")
+		for _, repId := range repIds {
+			multipleFilter = append(multipleFilter, bson.M{"repId": repId})
 		}
 	}
 	if modelSku != "" {
@@ -445,7 +452,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 				StoreName: salesData.Store.StoreName,
 			},
 			RepName:  salesData.User.FirstName + " " + salesData.User.LastName,
-			RepId:    "",
+			RepId:    salesData.RepId,
 			IsEdit:   isEdit,
 			IsAdd:    saleReportPermissions["isAdd"],
 			IsView:   saleReportPermissions["isView"],

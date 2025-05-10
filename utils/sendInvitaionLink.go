@@ -6,11 +6,11 @@ import (
 	"strings"
 )
 
-func SendInvitationUrlEmail(userEmail string, invitationLink string) error {
+func SendInvitationUrlEmail(userEmail string, name string, invitationLink string) error {
 
 	emailBody := getInvitationEmailData()
 	emailBody = strings.ReplaceAll(emailBody, "[Email]", userEmail)
-	emailBody = strings.ReplaceAll(emailBody, "[Recipient Name]", "User")
+	emailBody = strings.ReplaceAll(emailBody, "[Recipient Name]", name)
 	emailBody = strings.ReplaceAll(emailBody, "[Invitation URL]", invitationLink)
 
 	senderEmail := os.Getenv("SENDER_EMAIL")

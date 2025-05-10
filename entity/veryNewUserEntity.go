@@ -8,6 +8,7 @@ import (
 
 type VeryUserEntity struct {
 	Id                        primitive.ObjectID                   `json:"id" bson:"_id"`
+	Din                       *string                              `json:"din,omitempty" bson:"din,omitempty"`
 	Login                     Login                                `json:"login" bson:"login"`
 	Status                    Status                               `json:"status" bson:"status"`
 	Role                      string                               `json:"role" bson:"role"`

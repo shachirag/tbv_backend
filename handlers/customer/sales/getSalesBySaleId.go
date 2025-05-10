@@ -109,6 +109,7 @@ func FetchSalesBySaleId(c *fiber.Ctx) error {
 			IsEdit:        isEdit,
 			IsView:        saleReportPermissions["isView"],
 			IsDelete:      isDelete,
+			RepId:         sale.RepId,
 			ModelSku: sales.ModelSkuReq{
 				Id:   sale.ModelSku.Id,
 				Name: sale.ModelSku.CommonName,

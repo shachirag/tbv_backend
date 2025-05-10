@@ -5,6 +5,7 @@ import (
 	sales "tbvAssistant/dto/customer/sales"
 	"tbvAssistant/dto/middleware"
 	"tbvAssistant/entity"
+	"tbvAssistant/utils"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -175,14 +176,15 @@ func AddSales(c *fiber.Ctx) error {
 	}
 
 	saleId := primitive.NewObjectID().Hex()
-
 	var salesDocs []any
 	for _, sale := range data.Sales {
 		newSaleId := primitive.NewObjectID()
+		otpRepId := utils.Generate6DigitOtp()
 		salesDocs = append(salesDocs, entity.SalesEntity{
 			Id:            newSaleId,
 			Line:          sale.Line,
 			SaleId:        saleId,
+			RepId:         otpRepId,
 			DisplayedDate: displayedDate,
 			VpOrderNumber: sale.VpOrderNumber,
 			Customer: entity.Customer{

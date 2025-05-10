@@ -253,6 +253,7 @@ func FetchDealersWithPagination(c *fiber.Ctx) error {
 			FirstName: dealerData.Dealer.FirstName + " " + dealerData.Dealer.LastName,
 			LastName:  dealerData.Dealer.LastName,
 			Email:     email,
+			Din:       dealerData.Din,
 			MobileNumber: dealer.MobileNumber{
 				DialCode: dealerData.Dealer.MobileNumber.DialCode,
 				Number:   dealerData.Dealer.MobileNumber.Number,

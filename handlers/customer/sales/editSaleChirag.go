@@ -6,6 +6,7 @@ import (
 	sales "tbvAssistant/dto/customer/sales"
 	"tbvAssistant/dto/middleware"
 	"tbvAssistant/entity"
+	"tbvAssistant/utils"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -239,12 +240,14 @@ func EditSalesChirag(c *fiber.Ctx) error {
 
 	for _, sale := range data.Sales {
 		if sale.Id == nil {
+			otpRepId := utils.Generate6DigitOtp()
 			newSales = append(newSales, entity.SalesEntity{
 				Id:            primitive.NewObjectID(),
 				Line:          sale.Line,
 				SaleId:        saleId,
 				DisplayedDate: displayedDate,
 				VpOrderNumber: sale.VpOrderNumber,
+				RepId:         otpRepId,
 				User: entity.User{
 					Id:        middlewareData.Id,
 					FirstName: userFirstName,
