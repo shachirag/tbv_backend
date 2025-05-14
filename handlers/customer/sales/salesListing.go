@@ -76,6 +76,8 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	tspId := c.Query("tspId", "")
 	lineNumber := c.Query("line")
 	storeId := c.Query("storeId", "")
+	protection := c.Query("protection", "")
+	twAccount := c.Query("twAccount", "")
 
 	if storeId == "" {
 		return c.Status(fiber.StatusOK).JSON(sales.GetSalesPaginationRes{
@@ -246,16 +248,21 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 
 	if firstPayment != "" {
 		payments := strings.Split(firstPayment, ",")
-		var paymentFloats []float64
 		for _, payment := range payments {
-			if floatVal, err := strconv.ParseFloat(payment, 64); err == nil {
-				paymentFloats = append(paymentFloats, floatVal)
+			payment = strings.TrimSpace(payment)
+			if payment == "" {
+				continue
 			}
-		}
-		if len(paymentFloats) > 0 {
-			multipleFilter = append(multipleFilter, bson.M{"monthly": bson.M{"$in": paymentFloats}})
+
+			floatVal, err := strconv.ParseFloat(payment, 64)
+			if err != nil {
+				continue
+			}
+
+			multipleFilter = append(multipleFilter, bson.M{"monthly": floatVal})
 		}
 	}
+
 	if portName != "" {
 		ports := strings.Split(portName, ",")
 		for _, port := range ports {
@@ -276,21 +283,81 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	}
 	if idVerified != "" {
 		ids := strings.Split(idVerified, ",")
+		var boolValues []bool
+
 		for _, id := range ids {
+			id = strings.TrimSpace(id)
+			if id == "" {
+				continue
+			}
 			boolValue, err := strconv.ParseBool(id)
 			if err == nil {
-				multipleFilter = append(multipleFilter, bson.M{"idVerify": boolValue})
+				boolValues = append(boolValues, boolValue)
 			}
+		}
+
+		if len(boolValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"idVerify": bson.M{"$in": boolValues}})
+		}
+	}
+
+	if protection != "" {
+		ids := strings.Split(protection, ",")
+		var boolValues []bool
+
+		for _, id := range ids {
+			id = strings.TrimSpace(id)
+			if id == "" {
+				continue
+			}
+			boolValue, err := strconv.ParseBool(id)
+			if err == nil {
+				boolValues = append(boolValues, boolValue)
+			}
+		}
+
+		if len(boolValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"protection": bson.M{"$in": boolValues}})
 		}
 	}
 
 	if autoPay != "" {
-		autoPays := strings.Split(autoPay, ",")
-		for _, autoPay := range autoPays {
-			boolValue, err := strconv.ParseBool(autoPay)
-			if err == nil { // Parse successful
-				multipleFilter = append(multipleFilter, bson.M{"autopay": boolValue})
+		ids := strings.Split(autoPay, ",")
+		var boolValues []bool
+
+		for _, id := range ids {
+			id = strings.TrimSpace(id)
+			if id == "" {
+				continue
 			}
+			boolValue, err := strconv.ParseBool(id)
+			if err == nil {
+				boolValues = append(boolValues, boolValue)
+			}
+		}
+
+		if len(boolValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"autoPay": bson.M{"$in": boolValues}})
+		}
+	}
+
+	if twAccount != "" {
+		ids := strings.Split(twAccount, ",")
+		var boolValues []bool
+
+		for _, id := range ids {
+			id = strings.TrimSpace(id)
+			if id == "" {
+				continue
+			}
+			boolValue, err := strconv.ParseBool(id)
+			if err == nil {
+				boolValues = append(boolValues, boolValue)
+			}
+		}
+
+		if len(boolValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"twAccount": bson.M{"$in": boolValues}})
 		}
 	}
 
@@ -317,15 +384,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	if tspId != "" {
 		tspIds := strings.Split(tspId, ",")
 		for _, s := range tspIds {
-			tspInt, err := strconv.ParseInt(s, 10, 64)
-			if err == nil {
-				multipleFilter = append(multipleFilter, bson.M{"user.tspId": tspInt})
-			} else {
-				return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
-					Status:  false,
-					Message: "Invalid tsp value format, expected integer.",
-				})
-			}
+			multipleFilter = append(multipleFilter, bson.M{"user.tspId": s})
 		}
 	}
 
