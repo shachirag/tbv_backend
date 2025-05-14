@@ -78,6 +78,11 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 	storeId := c.Query("storeId", "")
 	protection := c.Query("protection", "")
 	twAccount := c.Query("twAccount", "")
+	redHot := c.Query("redHot", "")
+	googleReview := c.Query("googleReview", "")
+	rewards := c.Query("rewards", "")
+	ildSetup := c.Query("ildSetup", "")
+	emailVerify := c.Query("emailVerify", "")
 
 	if storeId == "" {
 		return c.Status(fiber.StatusOK).JSON(sales.GetSalesPaginationRes{
@@ -321,6 +326,106 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		}
 	}
 
+	if redHot != "" {
+		ids := strings.Split(redHot, ",")
+		var boolValues []bool
+
+		for _, id := range ids {
+			id = strings.TrimSpace(id)
+			if id == "" {
+				continue
+			}
+			boolValue, err := strconv.ParseBool(id)
+			if err == nil {
+				boolValues = append(boolValues, boolValue)
+			}
+		}
+
+		if len(boolValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"redHot": bson.M{"$in": boolValues}})
+		}
+	}
+
+	if emailVerify != "" {
+		ids := strings.Split(emailVerify, ",")
+		var boolValues []bool
+
+		for _, id := range ids {
+			id = strings.TrimSpace(id)
+			if id == "" {
+				continue
+			}
+			boolValue, err := strconv.ParseBool(id)
+			if err == nil {
+				boolValues = append(boolValues, boolValue)
+			}
+		}
+
+		if len(boolValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"emailVerify": bson.M{"$in": boolValues}})
+		}
+	}
+
+	if googleReview != "" {
+		ids := strings.Split(googleReview, ",")
+		var boolValues []bool
+
+		for _, id := range ids {
+			id = strings.TrimSpace(id)
+			if id == "" {
+				continue
+			}
+			boolValue, err := strconv.ParseBool(id)
+			if err == nil {
+				boolValues = append(boolValues, boolValue)
+			}
+		}
+
+		if len(boolValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"googleReview": bson.M{"$in": boolValues}})
+		}
+	}
+
+	if ildSetup != "" {
+		ids := strings.Split(ildSetup, ",")
+		var boolValues []bool
+
+		for _, id := range ids {
+			id = strings.TrimSpace(id)
+			if id == "" {
+				continue
+			}
+			boolValue, err := strconv.ParseBool(id)
+			if err == nil {
+				boolValues = append(boolValues, boolValue)
+			}
+		}
+
+		if len(boolValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"ildSetup": bson.M{"$in": boolValues}})
+		}
+	}
+
+	if rewards != "" {
+		ids := strings.Split(rewards, ",")
+		var boolValues []bool
+
+		for _, id := range ids {
+			id = strings.TrimSpace(id)
+			if id == "" {
+				continue
+			}
+			boolValue, err := strconv.ParseBool(id)
+			if err == nil {
+				boolValues = append(boolValues, boolValue)
+			}
+		}
+
+		if len(boolValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"rewards": bson.M{"$in": boolValues}})
+		}
+	}
+
 	if autoPay != "" {
 		ids := strings.Split(autoPay, ",")
 		var boolValues []bool
@@ -337,7 +442,7 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		}
 
 		if len(boolValues) > 0 {
-			multipleFilter = append(multipleFilter, bson.M{"autoPay": bson.M{"$in": boolValues}})
+			multipleFilter = append(multipleFilter, bson.M{"autopay": bson.M{"$in": boolValues}})
 		}
 	}
 
