@@ -81,22 +81,36 @@ func FetchDealersWithPagination(c *fiber.Ctx) error {
 
 	if email != "" {
 		emails := strings.Split(email, ",")
-		for _, email := range emails {
+		var emailValues []string
+		for _, e := range emails {
+			e = strings.TrimSpace(e)
+			if e != "" {
+				emailValues = append(emailValues, e)
+			}
+		}
+		if len(emailValues) > 0 {
 			if isRegisteredBool {
-				multipleFilter = append(multipleFilter, bson.M{"login.email": email})
+				multipleFilter = append(multipleFilter, bson.M{"login.email": bson.M{"$in": emailValues}})
 			} else {
-				multipleFilter = append(multipleFilter, bson.M{"dealer.contactEmails.0": email})
+				multipleFilter = append(multipleFilter, bson.M{"dealer.contactEmails.0": bson.M{"$in": emailValues}})
 			}
 		}
 	}
 
 	if number != "" {
 		numbers := strings.Split(number, ",")
-		for _, number := range numbers {
+		var numberValues []string
+		for _, n := range numbers {
+			n = strings.TrimSpace(n)
+			if n != "" {
+				numberValues = append(numberValues, n)
+			}
+		}
+		if len(numberValues) > 0 {
 			if isRegisteredBool {
-				multipleFilter = append(multipleFilter, bson.M{"dealer.mobileNumber.number": number})
+				multipleFilter = append(multipleFilter, bson.M{"dealer.mobileNumber.number": bson.M{"$in": numberValues}})
 			} else {
-				multipleFilter = append(multipleFilter, bson.M{"dealer.contactNumbers.0": number})
+				multipleFilter = append(multipleFilter, bson.M{"dealer.contactNumbers.0": bson.M{"$in": numberValues}})
 			}
 		}
 	}
@@ -152,8 +166,10 @@ func FetchDealersWithPagination(c *fiber.Ctx) error {
 		}
 	}
 
-	if len(multipleFilter) > 0 {
-		filter["$or"] = multipleFilter
+	for _, f := range multipleFilter {
+		for k, v := range f {
+			filter[k] = v
+		}
 	}
 
 	sortField := "updatedAt"

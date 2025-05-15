@@ -74,16 +74,32 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 		sortField = "createdAt"
 		if nameFilter != "" {
 			names := strings.Split(nameFilter, ",")
-			for _, num := range names {
-				multipleFilter = append(multipleFilter, bson.M{"modelSku.name": num})
+			var nameValues []string
+			for _, n := range names {
+				n = strings.TrimSpace(n)
+				if n != "" {
+					nameValues = append(nameValues, n)
+				}
+			}
+			if len(nameValues) > 0 {
+				multipleFilter = append(multipleFilter, bson.M{"modelSku.name": bson.M{"$in": nameValues}})
 			}
 		}
+
 		if typeFilter != "" {
 			types := strings.Split(typeFilter, ",")
-			for _, num := range types {
-				multipleFilter = append(multipleFilter, bson.M{"modelSku.type": num})
+			var typeValues []string
+			for _, t := range types {
+				t = strings.TrimSpace(t)
+				if t != "" {
+					typeValues = append(typeValues, t)
+				}
+			}
+			if len(typeValues) > 0 {
+				multipleFilter = append(multipleFilter, bson.M{"modelSku.type": bson.M{"$in": typeValues}})
 			}
 		}
+
 		if startDate != "" {
 			dates := strings.Split(startDate, ",")
 			dateFilters := []bson.M{}
@@ -128,34 +144,74 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 		}
 		if commonName != "" {
 			names := strings.Split(commonName, ",")
-			for _, num := range names {
-				multipleFilter = append(multipleFilter, bson.M{"modelSku.commonName": num})
+			var cleanNames []string
+			for _, n := range names {
+				n = strings.TrimSpace(n)
+				if n != "" {
+					cleanNames = append(cleanNames, n)
+				}
+			}
+			if len(cleanNames) > 0 {
+				multipleFilter = append(multipleFilter, bson.M{"modelSku.commonName": bson.M{"$in": cleanNames}})
 			}
 		}
+
 		if sku != "" {
 			skus := strings.Split(sku, ",")
-			for _, num := range skus {
-				multipleFilter = append(multipleFilter, bson.M{"modelSku.sku": num})
+			var cleanSkus []string
+			for _, s := range skus {
+				s = strings.TrimSpace(s)
+				if s != "" {
+					cleanSkus = append(cleanSkus, s)
+				}
+			}
+			if len(cleanSkus) > 0 {
+				multipleFilter = append(multipleFilter, bson.M{"modelSku.sku": bson.M{"$in": cleanSkus}})
 			}
 		}
+
 		if kitt != "" {
 			kitts := strings.Split(kitt, ",")
-			for _, num := range kitts {
-				multipleFilter = append(multipleFilter, bson.M{"modelSku.kitt": num})
+			var cleanKitts []string
+			for _, k := range kitts {
+				k = strings.TrimSpace(k)
+				if k != "" {
+					cleanKitts = append(cleanKitts, k)
+				}
+			}
+			if len(cleanKitts) > 0 {
+				multipleFilter = append(multipleFilter, bson.M{"modelSku.kitt": bson.M{"$in": cleanKitts}})
 			}
 		}
+
 		if productId != "" {
 			productIds := strings.Split(productId, ",")
-			for _, num := range productIds {
-				multipleFilter = append(multipleFilter, bson.M{"modelSku.productId": num})
+			var cleanProductIds []string
+			for _, p := range productIds {
+				p = strings.TrimSpace(p)
+				if p != "" {
+					cleanProductIds = append(cleanProductIds, p)
+				}
+			}
+			if len(cleanProductIds) > 0 {
+				multipleFilter = append(multipleFilter, bson.M{"modelSku.productId": bson.M{"$in": cleanProductIds}})
 			}
 		}
+
 		if upc != "" {
 			upcs := strings.Split(upc, ",")
-			for _, num := range upcs {
-				multipleFilter = append(multipleFilter, bson.M{"modelSku.upc": num})
+			var cleanUpcs []string
+			for _, u := range upcs {
+				u = strings.TrimSpace(u)
+				if u != "" {
+					cleanUpcs = append(cleanUpcs, u)
+				}
+			}
+			if len(cleanUpcs) > 0 {
+				multipleFilter = append(multipleFilter, bson.M{"modelSku.upc": bson.M{"$in": cleanUpcs}})
 			}
 		}
+
 		if sortBy == "CommonName" {
 			sortField = "modelSku.commonName"
 		}
@@ -189,16 +245,32 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 		sortField = "createdAt"
 		if nameFilter != "" {
 			names := strings.Split(nameFilter, ",")
-			for _, num := range names {
-				multipleFilter = append(multipleFilter, bson.M{"port.name": num})
+			var nameValues []string
+			for _, n := range names {
+				n = strings.TrimSpace(n)
+				if n != "" {
+					nameValues = append(nameValues, n)
+				}
+			}
+			if len(nameValues) > 0 {
+				multipleFilter = append(multipleFilter, bson.M{"port.name": bson.M{"$in": nameValues}})
 			}
 		}
+
 		if typeFilter != "" {
 			types := strings.Split(typeFilter, ",")
-			for _, num := range types {
-				multipleFilter = append(multipleFilter, bson.M{"port.type": num})
+			var typeValues []string
+			for _, t := range types {
+				t = strings.TrimSpace(t)
+				if t != "" {
+					typeValues = append(typeValues, t)
+				}
+			}
+			if len(typeValues) > 0 {
+				multipleFilter = append(multipleFilter, bson.M{"port.type": bson.M{"$in": typeValues}})
 			}
 		}
+
 		if startDate != "" {
 			dates := strings.Split(startDate, ",")
 			dateFilters := []bson.M{}
@@ -257,22 +329,46 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 		sortField = "createdAt"
 		if nameFilter != "" {
 			names := strings.Split(nameFilter, ",")
-			for _, num := range names {
-				multipleFilter = append(multipleFilter, bson.M{"plan.name": num})
+			var nameValues []string
+			for _, n := range names {
+				n = strings.TrimSpace(n)
+				if n != "" {
+					nameValues = append(nameValues, n)
+				}
+			}
+			if len(nameValues) > 0 {
+				multipleFilter = append(multipleFilter, bson.M{"plan.name": bson.M{"$in": nameValues}})
 			}
 		}
+
 		if typeFilter != "" {
 			types := strings.Split(typeFilter, ",")
-			for _, num := range types {
-				multipleFilter = append(multipleFilter, bson.M{"plan.type": num})
+			var typeValues []string
+			for _, t := range types {
+				t = strings.TrimSpace(t)
+				if t != "" {
+					typeValues = append(typeValues, t)
+				}
+			}
+			if len(typeValues) > 0 {
+				multipleFilter = append(multipleFilter, bson.M{"plan.type": bson.M{"$in": typeValues}})
 			}
 		}
+
 		if codeFilter != "" {
-			code := strings.Split(codeFilter, ",")
-			for _, num := range code {
-				multipleFilter = append(multipleFilter, bson.M{"plan.code": num})
+			codes := strings.Split(codeFilter, ",")
+			var codeValues []string
+			for _, c := range codes {
+				c = strings.TrimSpace(c)
+				if c != "" {
+					codeValues = append(codeValues, c)
+				}
+			}
+			if len(codeValues) > 0 {
+				multipleFilter = append(multipleFilter, bson.M{"plan.code": bson.M{"$in": codeValues}})
 			}
 		}
+
 		if valueFilter != "" {
 			values := strings.Split(valueFilter, ",")
 			var valueFloats []float64
@@ -360,8 +456,10 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 		}
 	}
 
-	if len(multipleFilter) > 0 {
-		filter["$or"] = multipleFilter
+	for _, f := range multipleFilter {
+		for k, v := range f {
+			filter[k] = v
+		}
 	}
 
 	sortOptions := bson.D{{Key: sortField, Value: sortDirection}}

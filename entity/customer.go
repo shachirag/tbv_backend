@@ -11,6 +11,7 @@ type CustomerEntity struct {
 	FirstName string             `json:"firstName" bson:"firstName"`
 	LastName  string             `json:"lastName" bson:"lastName"`
 	Email     string             `json:"email" bson:"email"`
+	Cin       string             `json:"cin" bson:"cin"`
 	Address   string             `json:"address" bson:"address"`
 	UserId    primitive.ObjectID `json:"userId" bson:"userId"`
 	StoreId   primitive.ObjectID `json:"storeId" bson:"storeId"`

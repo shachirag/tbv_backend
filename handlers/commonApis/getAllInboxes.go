@@ -99,8 +99,10 @@ func FetchAllInboxesWithPagination(c *fiber.Ctx) error {
 		"status": "pending",
 	}
 
-	if len(multipleFilter) > 0 {
-		filter["$or"] = multipleFilter
+	for _, f := range multipleFilter {
+		for k, v := range f {
+			filter[k] = v
+		}
 	}
 
 	if middlewareData.Role == "masterAgent" {

@@ -180,11 +180,45 @@ func EditSalesChirag(c *fiber.Ctx) error {
 				Message: "Failed to check customer existence: " + err.Error(),
 			})
 		}
+
+		var dealerData entity.VeryUserEntity
+		userColl := database.GetCollection("user")
+		err = userColl.FindOne(ctx, bson.M{"_id": storeData.Dealer.Id}).Decode(&dealerData)
+		if err != nil {
+			if err == mongo.ErrNoDocuments {
+				return c.Status(fiber.StatusNotFound).JSON(sales.AddSalesResDto{
+					Status:  false,
+					Message: "user not found",
+				})
+			}
+			return c.Status(fiber.StatusInternalServerError).JSON(sales.AddSalesResDto{
+				Status:  false,
+				Message: "Failed to fetch user from MongoDB: " + err.Error(),
+			})
+		}
+
+		dealerDin := ""
+		if dealerData.Din != nil {
+			dealerDin = *dealerData.Din
+		}
+
+		filter := bson.M{"cin": bson.M{"$regex": "^" + dealerDin}}
+		count, err := database.GetCollection("customer").CountDocuments(ctx, filter)
+		if err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(sales.AddSalesResDto{
+				Status:  false,
+				Message: "faield to get customer",
+			})
+		}
+
+		newSuffix := count + 1
+		newSuffixStr := fmt.Sprintf("%06d", newSuffix)
 		newCustomer := entity.CustomerEntity{
 			Id:        id,
 			FirstName: data.NewCustomer.FirstName,
 			LastName:  data.NewCustomer.LastName,
 			Email:     data.NewCustomer.Email,
+			Cin:       newSuffixStr,
 			Address:   data.NewCustomer.Address,
 			CreatedAt: time.Now().UTC(),
 			UserId:    middlewareData.Id,

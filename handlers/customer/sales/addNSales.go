@@ -1,6 +1,8 @@
 package sales
 
 import (
+	"context"
+	"fmt"
 	"tbvAssistant/database"
 	sales "tbvAssistant/dto/customer/sales"
 	"tbvAssistant/dto/middleware"
@@ -101,6 +103,21 @@ func AddSales(c *fiber.Ctx) error {
 		})
 	}
 
+	var dealerData entity.VeryUserEntity
+	err = database.GetCollection("user").FindOne(ctx, bson.M{"_id": storeData.Dealer.Id}).Decode(&storeData)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return c.Status(fiber.StatusNotFound).JSON(sales.AddSalesResDto{
+				Status:  false,
+				Message: "user not found",
+			})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(sales.AddSalesResDto{
+			Status:  false,
+			Message: "Failed to fetch user from MongoDB: " + err.Error(),
+		})
+	}
+
 	customerId := primitive.NewObjectID()
 	var firstName string
 	var lastName string
@@ -127,11 +144,31 @@ func AddSales(c *fiber.Ctx) error {
 					Message: "Failed to check customer existence: " + err.Error(),
 				})
 			}
+
+			dealerDin := ""
+			if dealerData.Din != nil {
+				dealerDin = *dealerData.Din
+			}
+			
+			filter := bson.M{"cin": bson.M{"$regex": "^" + dealerDin}}
+			count, err := database.GetCollection("customer").CountDocuments(context.TODO(), filter)
+			if err != nil {
+				return c.Status(fiber.StatusBadRequest).JSON(sales.AddSalesResDto{
+					Status:  false,
+					Message: "faield to get customer",
+				})
+			}
+
+			newSuffix := count + 1
+			newSuffixStr := fmt.Sprintf("%06d", newSuffix)
+
+			newCin := dealerDin + newSuffixStr
 			newCustomer := entity.CustomerEntity{
 				Id:        customerId,
 				FirstName: data.NewCustomer.FirstName,
 				LastName:  data.NewCustomer.LastName,
 				Email:     data.NewCustomer.Email,
+				Cin:       newCin,
 				Address:   data.NewCustomer.Address,
 				UserId:    middlewareData.Id,
 				StoreId:   data.StoreId,

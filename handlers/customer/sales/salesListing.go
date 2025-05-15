@@ -142,15 +142,29 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 
 	if storeName != "" {
 		storeNames := strings.Split(storeName, ",")
-		for _, num := range storeNames {
-			multipleFilter = append(multipleFilter, bson.M{"store.storeName": num})
+		var storeValues []string
+		for _, storeName := range storeNames {
+			storeName = strings.TrimSpace(storeName)
+			if storeName != "" {
+				storeValues = append(storeValues, storeName)
+			}
+		}
+		if len(storeValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"store.storeName": bson.M{"$in": storeValues}})
 		}
 	}
 
 	if number != "" {
 		numbers := strings.Split(number, ",")
-		for _, num := range numbers {
-			multipleFilter = append(multipleFilter, bson.M{"number": num})
+		var numberValues []string
+		for _, number := range numbers {
+			number = strings.TrimSpace(number)
+			if number != "" {
+				numberValues = append(numberValues, number)
+			}
+		}
+		if len(numberValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"number": bson.M{"$in": numberValues}})
 		}
 	}
 	if vpOrderNumber != "" {
@@ -167,59 +181,6 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 			}
 		}
 	}
-	if repName != "" {
-		repNames := strings.Split(repName, ",")
-		for _, repName := range repNames {
-			multipleFilter = append(multipleFilter, bson.M{"user.id": repName})
-		}
-	}
-	if repId != "" {
-		repIds := strings.Split(repId, ",")
-		for _, repId := range repIds {
-			multipleFilter = append(multipleFilter, bson.M{"repId": repId})
-		}
-	}
-	if modelSku != "" {
-		modelSkus := strings.Split(modelSku, ",")
-		for _, sku := range modelSkus {
-			multipleFilter = append(multipleFilter, bson.M{"modelSku.commonName": sku})
-		}
-	}
-	if imei != "" {
-		imeis := strings.Split(imei, ",")
-		for _, sku := range imeis {
-			multipleFilter = append(multipleFilter, bson.M{"imei": sku})
-		}
-	}
-	if planValue != "" {
-		plans := strings.Split(planValue, ",")
-		for _, plan := range plans {
-			multipleFilter = append(multipleFilter, bson.M{"plan.name": plan})
-		}
-	}
-	// var startOfDay, endOfDay time.Time
-	// if dateTime != "" {
-	// 	dates := strings.Split(dateTime, ",")
-	// 	dateFilters := []bson.M{}
-	// 	for _, date := range dates {
-	// 		trimmedDate := strings.TrimSpace(date)
-	// 		parsedDate, err := parseDate(trimmedDate)
-	// 		if err != nil {
-	// 			return c.Status(fiber.StatusBadRequest).JSON(sales.GetSalesPaginationRes{
-	// 				Status:  false,
-	// 				Message: "Invalid date format. Please use MM/DD/YYYY.",
-	// 			})
-	// 		}
-
-	// 		startOfDay = time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 0, 0, 0, 0, time.UTC)
-	// 		endOfDay = time.Date(parsedDate.Year(), parsedDate.Month(), parsedDate.Day(), 23, 59, 59, 999999999, time.UTC)
-
-	// 		dateFilters = append(dateFilters, bson.M{"displayedDate": bson.M{"$gte": startOfDay, "$lte": endOfDay}})
-	// 	}
-	// 	if len(dateFilters) > 0 {
-	// 		multipleFilter = append(multipleFilter, bson.M{"$or": dateFilters})
-	// 	}
-	// }
 
 	if startDateStr != "" && endDateStr != "" {
 		// Parse startDate
@@ -268,24 +229,20 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		}
 	}
 
-	if portName != "" {
-		ports := strings.Split(portName, ",")
-		for _, port := range ports {
-			multipleFilter = append(multipleFilter, bson.M{"port.name": port})
-		}
-	}
-	if carrierName != "" {
-		carriers := strings.Split(carrierName, ",")
-		for _, carrier := range carriers {
-			multipleFilter = append(multipleFilter, bson.M{"carrier.name": carrier})
-		}
-	}
 	if sim != "" {
 		sims := strings.Split(sim, ",")
+		var simValues []string
 		for _, carrier := range sims {
-			multipleFilter = append(multipleFilter, bson.M{"sim": carrier})
+			carrier = strings.TrimSpace(carrier)
+			if carrier != "" {
+				simValues = append(simValues, carrier)
+			}
+		}
+		if len(simValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"sim": bson.M{"$in": simValues}})
 		}
 	}
+
 	if idVerified != "" {
 		ids := strings.Split(idVerified, ",")
 		var boolValues []bool
@@ -480,16 +437,143 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 			}
 		}
 	}
-	if typ != "" {
-		types := strings.Split(typ, ",")
-		for _, t := range types {
-			multipleFilter = append(multipleFilter, bson.M{"type": t})
+	if number != "" {
+		numbers := strings.Split(number, ",")
+		var numberValues []string
+		for _, n := range numbers {
+			n = strings.TrimSpace(n)
+			if n != "" {
+				numberValues = append(numberValues, n)
+			}
+		}
+		if len(numberValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"number": bson.M{"$in": numberValues}})
 		}
 	}
+
+	if repName != "" {
+		repNames := strings.Split(repName, ",")
+		var repNameValues []string
+		for _, r := range repNames {
+			r = strings.TrimSpace(r)
+			if r != "" {
+				repNameValues = append(repNameValues, r)
+			}
+		}
+		if len(repNameValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"user.id": bson.M{"$in": repNameValues}})
+		}
+	}
+
+	if repId != "" {
+		repIds := strings.Split(repId, ",")
+		var repIdValues []string
+		for _, r := range repIds {
+			r = strings.TrimSpace(r)
+			if r != "" {
+				repIdValues = append(repIdValues, r)
+			}
+		}
+		if len(repIdValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"repId": bson.M{"$in": repIdValues}})
+		}
+	}
+
+	if modelSku != "" {
+		modelSkus := strings.Split(modelSku, ",")
+		var skuValues []string
+		for _, s := range modelSkus {
+			s = strings.TrimSpace(s)
+			if s != "" {
+				skuValues = append(skuValues, s)
+			}
+		}
+		if len(skuValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"modelSku.commonName": bson.M{"$in": skuValues}})
+		}
+	}
+
+	if imei != "" {
+		imeis := strings.Split(imei, ",")
+		var imeiValues []string
+		for _, i := range imeis {
+			i = strings.TrimSpace(i)
+			if i != "" {
+				imeiValues = append(imeiValues, i)
+			}
+		}
+		if len(imeiValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"imei": bson.M{"$in": imeiValues}})
+		}
+	}
+
+	if planValue != "" {
+		plans := strings.Split(planValue, ",")
+		var planValues []string
+		for _, p := range plans {
+			p = strings.TrimSpace(p)
+			if p != "" {
+				planValues = append(planValues, p)
+			}
+		}
+		if len(planValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"plan.name": bson.M{"$in": planValues}})
+		}
+	}
+
+	if portName != "" {
+		ports := strings.Split(portName, ",")
+		var portValues []string
+		for _, p := range ports {
+			p = strings.TrimSpace(p)
+			if p != "" {
+				portValues = append(portValues, p)
+			}
+		}
+		if len(portValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"port.name": bson.M{"$in": portValues}})
+		}
+	}
+
+	if carrierName != "" {
+		carriers := strings.Split(carrierName, ",")
+		var carrierValues []string
+		for _, c := range carriers {
+			c = strings.TrimSpace(c)
+			if c != "" {
+				carrierValues = append(carrierValues, c)
+			}
+		}
+		if len(carrierValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"carrier.name": bson.M{"$in": carrierValues}})
+		}
+	}
+
+	if typ != "" {
+		types := strings.Split(typ, ",")
+		var typeValues []string
+		for _, t := range types {
+			t = strings.TrimSpace(t)
+			if t != "" {
+				typeValues = append(typeValues, t)
+			}
+		}
+		if len(typeValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"type": bson.M{"$in": typeValues}})
+		}
+	}
+
 	if tspId != "" {
 		tspIds := strings.Split(tspId, ",")
-		for _, s := range tspIds {
-			multipleFilter = append(multipleFilter, bson.M{"user.tspId": s})
+		var tspIdValues []string
+		for _, t := range tspIds {
+			t = strings.TrimSpace(t)
+			if t != "" {
+				tspIdValues = append(tspIdValues, t)
+			}
+		}
+		if len(tspIdValues) > 0 {
+			multipleFilter = append(multipleFilter, bson.M{"user.tspId": bson.M{"$in": tspIdValues}})
 		}
 	}
 
