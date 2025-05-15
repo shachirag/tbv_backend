@@ -493,9 +493,18 @@ func FetcSalesWithPagination(c *fiber.Ctx) error {
 		}
 	}
 
-	if len(multipleFilter) > 0 {
-		filter["$or"] = multipleFilter
+	// if len(multipleFilter) > 0 {
+	// 	filter["$or"] = multipleFilter
+	// }
+
+	for _, f := range multipleFilter {
+		for k, v := range f {
+			filter[k] = v
+		}
 	}
+
+	// abc, _ := json.Marshal(filter)
+	// fmt.Println(string(abc))
 
 	sortField := "displayedDate"
 	if sortBy == "repName" {

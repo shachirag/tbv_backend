@@ -12,7 +12,61 @@ definitions:
       zipCode:
         type: string
     type: object
+  commonApis.CustomerDetailRes:
+    properties:
+      address:
+        type: string
+      email:
+        type: string
+      firstName:
+        type: string
+      id:
+        type: string
+      lastName:
+        type: string
+      mobileNumbers:
+        items:
+          type: string
+        type: array
+      stores:
+        items:
+          $ref: '#/definitions/commonApis.Stores'
+        type: array
+    type: object
+  commonApis.CustomersPaginationResponse:
+    properties:
+      currentPage:
+        type: integer
+      customers:
+        items:
+          $ref: '#/definitions/commonApis.GetCustomersRes'
+        type: array
+      perPage:
+        type: integer
+      total:
+        type: integer
+      totalPages:
+        type: integer
+    type: object
   commonApis.DeleteUserResDto:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  commonApis.EditCustomerReqDto:
+    properties:
+      address:
+        type: string
+      customerId:
+        type: string
+      firstName:
+        type: string
+      lastName:
+        type: string
+    type: object
+  commonApis.EditCustomerResDto:
     properties:
       message:
         type: string
@@ -54,6 +108,39 @@ definitions:
         type: string
       status:
         type: boolean
+    type: object
+  commonApis.GetCustomerDetailRes:
+    properties:
+      data:
+        $ref: '#/definitions/commonApis.CustomerDetailRes'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  commonApis.GetCustomersPaginationRes:
+    properties:
+      data:
+        $ref: '#/definitions/commonApis.CustomersPaginationResponse'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  commonApis.GetCustomersRes:
+    properties:
+      displayDate:
+        type: string
+      email:
+        type: string
+      firstName:
+        type: string
+      id:
+        type: string
+      lastName:
+        type: string
+      mobileNumber:
+        type: string
     type: object
   commonApis.GetStoresRes:
     properties:
@@ -644,6 +731,8 @@ definitions:
     type: object
   dealer.Dealer:
     properties:
+      din:
+        type: string
       firstName:
         type: string
       id:
@@ -804,6 +893,8 @@ definitions:
     type: object
   dealer.GetDealersRes:
     properties:
+      din:
+        type: string
       email:
         type: string
       firstName:
@@ -2144,6 +2235,8 @@ definitions:
         type: boolean
       redHot:
         type: boolean
+      repId:
+        type: string
       rewards:
         type: boolean
       sim:
@@ -5233,6 +5326,33 @@ paths:
       summary: delete user
       tags:
       - commonApis
+  /customerAdmin/common/edit-customer:
+    put:
+      consumes:
+      - application/json
+      description: edit customer
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Update customer
+        in: body
+        name: customer
+        required: true
+        schema:
+          $ref: '#/definitions/commonApis.EditCustomerReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/commonApis.EditCustomerResDto'
+      summary: edit customer
+      tags:
+      - commonApis
   /customerAdmin/common/edit-user:
     put:
       consumes:
@@ -5258,6 +5378,39 @@ paths:
           schema:
             $ref: '#/definitions/commonApis.EditUserResDto'
       summary: edit user
+      tags:
+      - commonApis
+  /customerAdmin/common/get-all-customers:
+    get:
+      consumes:
+      - application/json
+      description: get customers
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Page no. to fetch the products for 1
+        in: query
+        name: page
+        type: integer
+      - description: Limit of products to fetch is 15
+        in: query
+        name: perPage
+        type: integer
+      - description: search
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/commonApis.GetCustomersPaginationRes'
+      summary: get customers
       tags:
       - commonApis
   /customerAdmin/common/get-all-inboxes:
@@ -5315,6 +5468,32 @@ paths:
           schema:
             $ref: '#/definitions/inbox.GetInboxPaginationRes'
       summary: get all inboxes
+      tags:
+      - commonApis
+  /customerAdmin/common/get-customer-detail:
+    get:
+      consumes:
+      - application/json
+      description: Fetch customer detail
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: customerId
+        in: query
+        name: customerId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/commonApis.GetCustomerDetailRes'
+      summary: Fetch customer detail
       tags:
       - commonApis
   /customerAdmin/common/get-inbox-detail:

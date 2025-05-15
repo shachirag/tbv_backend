@@ -2965,6 +2965,47 @@ const docTemplate = `{
                 }
             }
         },
+        "/customerAdmin/common/edit-customer": {
+            "put": {
+                "description": "edit customer",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "commonApis"
+                ],
+                "summary": "edit customer",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "Update customer",
+                        "name": "customer",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/commonApis.EditCustomerReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/commonApis.EditCustomerResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/customerAdmin/common/edit-user": {
             "put": {
                 "description": "edit district",
@@ -3001,6 +3042,56 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/commonApis.EditUserResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/customerAdmin/common/get-all-customers": {
+            "get": {
+                "description": "get customers",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "commonApis"
+                ],
+                "summary": "get customers",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page no. to fetch the products for 1",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Limit of products to fetch is 15",
+                        "name": "perPage",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "search",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/commonApis.GetCustomersPaginationRes"
                         }
                     }
                 }
@@ -3087,6 +3178,45 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/inbox.GetInboxPaginationRes"
+                        }
+                    }
+                }
+            }
+        },
+        "/customerAdmin/common/get-customer-detail": {
+            "get": {
+                "description": "Fetch customer detail",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "commonApis"
+                ],
+                "summary": "Fetch customer detail",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "customerId",
+                        "name": "customerId",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/commonApis.GetCustomerDetailRes"
                         }
                     }
                 }
@@ -4118,7 +4248,90 @@ const docTemplate = `{
                 }
             }
         },
+        "commonApis.CustomerDetailRes": {
+            "type": "object",
+            "properties": {
+                "address": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "firstName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                },
+                "mobileNumbers": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "stores": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/commonApis.Stores"
+                    }
+                }
+            }
+        },
+        "commonApis.CustomersPaginationResponse": {
+            "type": "object",
+            "properties": {
+                "currentPage": {
+                    "type": "integer"
+                },
+                "customers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/commonApis.GetCustomersRes"
+                    }
+                },
+                "perPage": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                },
+                "totalPages": {
+                    "type": "integer"
+                }
+            }
+        },
         "commonApis.DeleteUserResDto": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "commonApis.EditCustomerReqDto": {
+            "type": "object",
+            "properties": {
+                "address": {
+                    "type": "string"
+                },
+                "customerId": {
+                    "type": "string"
+                },
+                "firstName": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                }
+            }
+        },
+        "commonApis.EditCustomerResDto": {
             "type": "object",
             "properties": {
                 "message": {
@@ -4181,6 +4394,57 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
+                }
+            }
+        },
+        "commonApis.GetCustomerDetailRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/commonApis.CustomerDetailRes"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "commonApis.GetCustomersPaginationRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/commonApis.CustomersPaginationResponse"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "commonApis.GetCustomersRes": {
+            "type": "object",
+            "properties": {
+                "displayDate": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "firstName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                },
+                "mobileNumber": {
+                    "type": "string"
                 }
             }
         },
@@ -5093,6 +5357,9 @@ const docTemplate = `{
         "dealer.Dealer": {
             "type": "object",
             "properties": {
+                "din": {
+                    "type": "string"
+                },
                 "firstName": {
                     "type": "string"
                 },
@@ -5340,6 +5607,9 @@ const docTemplate = `{
         "dealer.GetDealersRes": {
             "type": "object",
             "properties": {
+                "din": {
+                    "type": "string"
+                },
                 "email": {
                     "type": "string"
                 },
@@ -7392,6 +7662,9 @@ const docTemplate = `{
                 },
                 "redHot": {
                     "type": "boolean"
+                },
+                "repId": {
+                    "type": "string"
                 },
                 "rewards": {
                     "type": "boolean"
