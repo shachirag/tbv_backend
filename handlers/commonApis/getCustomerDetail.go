@@ -63,7 +63,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 
 	mobileSet := map[string]bool{}
 	storeUIDSet := map[primitive.ObjectID]bool{}
-
+	var mobileNumbers []string
 	for salesCursor.Next(ctx) {
 		var sale entity.SalesEntity
 		if err := salesCursor.Decode(&sale); err != nil {
@@ -72,13 +72,12 @@ func FetchCustomerById(c *fiber.Ctx) error {
 				Message: "Failed to decode sales data: " + err.Error(),
 			})
 		}
-		mobileSet[sale.Number] = true
-		storeUIDSet[sale.Store.Id] = true
-	}
+		if !mobileSet[sale.Number] {
+			mobileNumbers = append(mobileNumbers, sale.Number)
+			mobileSet[sale.Number] = true
+		}
 
-	var mobileNumbers []string
-	for number := range mobileSet {
-		mobileNumbers = append(mobileNumbers, number)
+		storeUIDSet[sale.Store.Id] = true
 	}
 
 	var storeUIDs []primitive.ObjectID
