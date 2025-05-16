@@ -4254,6 +4254,9 @@ const docTemplate = `{
                 "address": {
                     "type": "string"
                 },
+                "displayDate": {
+                    "type": "string"
+                },
                 "email": {
                     "type": "string"
                 },

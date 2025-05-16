@@ -16,6 +16,8 @@ definitions:
     properties:
       address:
         type: string
+      displayDate:
+        type: string
       email:
         type: string
       firstName:

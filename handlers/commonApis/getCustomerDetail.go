@@ -4,6 +4,7 @@ import (
 	"tbvAssistant/database"
 	commonApis "tbvAssistant/dto/admin/commonApis"
 	"tbvAssistant/entity"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
@@ -61,6 +62,8 @@ func FetchCustomerById(c *fiber.Ctx) error {
 	}
 	defer salesCursor.Close(ctx)
 
+	var displayDate time.Time
+	displayDateSet := false
 	mobileSet := map[string]bool{}
 	storeUIDSet := map[primitive.ObjectID]bool{}
 	var mobileNumbers []string
@@ -75,6 +78,11 @@ func FetchCustomerById(c *fiber.Ctx) error {
 		if !mobileSet[sale.Number] {
 			mobileNumbers = append(mobileNumbers, sale.Number)
 			mobileSet[sale.Number] = true
+		}
+
+		if !displayDateSet {
+			displayDate = sale.DisplayedDate
+			displayDateSet = true
 		}
 
 		storeUIDSet[sale.Store.Id] = true
@@ -125,6 +133,7 @@ func FetchCustomerById(c *fiber.Ctx) error {
 			Address:       customerData.Address,
 			MobileNumbers: mobileNumbers,
 			Stores:        stores,
+			DisplayDate:   displayDate,
 		},
 	})
 }

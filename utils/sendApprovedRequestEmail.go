@@ -86,7 +86,7 @@ func getApprovedRequestEmailData() string {
             role has been approved. You can now log in and access the platform
             using your credentials.
           </p>
-          <p><b>Login URL</b>: [Insert Login URL]</p>
+           <p><b>Login URL</b>:<a href="[Insert Login URL]">[Insert Login URL]</a></p>
 		    <p>
             If you have any questions, feel free to reach out to our
             support team.

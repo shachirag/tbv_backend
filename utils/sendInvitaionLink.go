@@ -89,7 +89,7 @@ func getInvitationEmailData() string {
 		   <p>
             Email: [Email]
           </p>
-                <p>Registration Link: <a href="" style="color:blue;"> [Invitation URL]</a></p>
+                <p>Registration Link: <a href="[Invitation URL]" style="color:blue;"> [Invitation URL]</a></p>
           <p>
             This link is valid for 20 minutes and is required to verify
             your identity. After clicking the link, you will be prompted to

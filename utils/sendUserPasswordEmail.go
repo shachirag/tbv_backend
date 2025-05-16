@@ -89,7 +89,7 @@ func getUserPasswordEmailData() string {
             Password: [Your Password]
           </p>
           <p>
-            You can log in using the following URL: <a href="">[Website URL]</a>
+            You can log in using the following URL: <a href="[Website URL]">[Website URL]</a>
           </p>
           <p>
             Please make sure to update your password after logging in for the

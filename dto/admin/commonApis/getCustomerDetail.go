@@ -1,6 +1,10 @@
 package commonApis
 
-import "go.mongodb.org/mongo-driver/bson/primitive"
+import (
+	"time"
+
+	"go.mongodb.org/mongo-driver/bson/primitive"
+)
 
 type CustomerDetailRes struct {
 	Id            primitive.ObjectID `json:"id" bson:"id"`
@@ -10,6 +14,7 @@ type CustomerDetailRes struct {
 	Address       string             `json:"address" bson:"address"`
 	MobileNumbers []string           `json:"mobileNumbers" bson:"mobileNumbers"`
 	Stores        []Stores           `json:"stores" bson:"stores"`
+	DisplayDate   time.Time          `json:"displayDate" bson:"displayDate"`
 }
 
 type GetCustomerDetailRes struct {
