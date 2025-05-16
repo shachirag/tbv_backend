@@ -49,6 +49,7 @@ func FetchAllCustomersWithPagination(c *fiber.Ctx) error {
 	if search != "" {
 		words := strings.Fields(search)
 		var nameConditions []bson.M
+
 		for _, word := range words {
 			nameConditions = append(nameConditions, bson.M{
 				"$or": []bson.M{
@@ -57,7 +58,39 @@ func FetchAllCustomersWithPagination(c *fiber.Ctx) error {
 				},
 			})
 		}
-		filter["$and"] = nameConditions
+
+		// Search in sale.number and get matching customer IDs
+		saleFilter := bson.M{
+			"number": bson.M{"$regex": search, "$options": "i"},
+		}
+		saleCursor, err := database.GetCollection("sale").Find(ctx, saleFilter)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(commonApis.GetCustomersPaginationRes{
+				Status:  false,
+				Message: "Failed to search sales by number: " + err.Error(),
+			})
+		}
+		defer saleCursor.Close(ctx)
+
+		var matchedCustomerIDs []primitive.ObjectID
+		for saleCursor.Next(ctx) {
+			var sale entity.SalesEntity
+			if err := saleCursor.Decode(&sale); err == nil {
+				matchedCustomerIDs = append(matchedCustomerIDs, sale.Customer.Id)
+			}
+		}
+
+		orFilter := []bson.M{
+			{"$and": nameConditions},
+		}
+
+		if len(matchedCustomerIDs) > 0 {
+			orFilter = append(orFilter, bson.M{
+				"_id": bson.M{"$in": matchedCustomerIDs},
+			})
+		}
+
+		filter["$or"] = orFilter
 	}
 
 	sortOptions := bson.D{{Key: "updatedAt", Value: -1}}
