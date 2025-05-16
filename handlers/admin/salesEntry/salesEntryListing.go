@@ -46,6 +46,7 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 	endDate := c.Query("EndDate", "")
 	planDropDown := c.Query("Carrier", "")
 	commonName := c.Query("CommonName", "")
+	srpCost := c.Query("srpCost", "")
 	sku := c.Query("SKU", "")
 	upc := c.Query("UPC", "")
 	productId := c.Query("ProductId", "")
@@ -212,8 +213,24 @@ func FetcSalesEntriesWithPagination(c *fiber.Ctx) error {
 			}
 		}
 
+		if srpCost != "" {
+			srpCosts := strings.Split(srpCost, ",")
+			var srpCostFloats []float64
+			for _, srpCost := range srpCosts {
+				if floatVal, err := strconv.ParseFloat(srpCost, 64); err == nil {
+					srpCostFloats = append(srpCostFloats, floatVal)
+				}
+			}
+			if len(srpCostFloats) > 0 {
+				multipleFilter = append(multipleFilter, bson.M{"modelSku.srpCost": bson.M{"$in": srpCostFloats}})
+			}
+		}
+
 		if sortBy == "CommonName" {
 			sortField = "modelSku.commonName"
+		}
+		if sortBy == "SrpCost" {
+			sortField = "modelSku.srpCost"
 		}
 		if sortBy == "Name" {
 			sortField = "modelSku.name"

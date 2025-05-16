@@ -75,6 +75,7 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 	modelNameMap := make(map[primitive.ObjectID]string)
 	modelKittMap := make(map[primitive.ObjectID]string)
 	modelTypeMap := make(map[primitive.ObjectID]string)
+	srpCostMap := make(map[primitive.ObjectID]float64)
 	modelSkuMap := make(map[primitive.ObjectID]string)
 	modelUpcMap := make(map[primitive.ObjectID]string)
 	modelProductIdMap := make(map[primitive.ObjectID]string)
@@ -118,6 +119,7 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 			modelProductIdMap[salesData.Id] = salesData.ModelSku.ProductId
 			modelKittMap[salesData.Id] = salesData.ModelSku.Kitt
 			modelTypeMap[salesData.Id] = salesData.ModelSku.Type
+			srpCostMap[salesData.Id] = salesData.ModelSku.SrpCost
 			modelStartDateMap[salesData.ModelSku.StartDate] = struct{}{}
 			modelEndDateMap[salesData.ModelSku.EndDate] = struct{}{}
 		}
@@ -201,6 +203,17 @@ func GetAllSalesWithCustomResponse(c *fiber.Ctx) error {
 						Type: productId,
 					})
 					uniqueProductIds[productId] = true
+				}
+			}
+		case "SrpCost":
+			uniqueSrpCosts := map[float64]bool{}
+			for id, srpCost := range srpCostMap {
+				if !uniqueSrpCosts[srpCost] {
+					customResponse.Stores = append(customResponse.Stores, StoreResponse{
+						Id:    id,
+						Value: srpCost,
+					})
+					uniqueSrpCosts[srpCost] = true
 				}
 			}
 		case "Kitt":
