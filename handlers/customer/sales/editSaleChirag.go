@@ -354,6 +354,7 @@ func EditSalesChirag(c *fiber.Ctx) error {
 						"autopay":             sale.Autopay,
 						"today":               sale.Today,
 						"protection":          sale.Protection,
+						"redHot":              sale.RedHot,
 						"rewards":             sale.Rewards,
 						"googleReview":        sale.GoogleReview,
 						"emailVerify":         sale.EmailVerify,
