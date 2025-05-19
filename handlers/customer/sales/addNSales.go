@@ -149,26 +149,33 @@ func AddSales(c *fiber.Ctx) error {
 			if dealerData.Din != nil {
 				dealerDin = *dealerData.Din
 			}
-			
-			filter := bson.M{"cin": bson.M{"$regex": "^" + dealerDin}}
-			count, err := database.GetCollection("customer").CountDocuments(context.TODO(), filter)
-			if err != nil {
-				return c.Status(fiber.StatusBadRequest).JSON(sales.AddSalesResDto{
-					Status:  false,
-					Message: "faield to get customer",
-				})
+
+			newSuffix := 1 // Default suffix
+			if dealerDin != "" {
+				filter := bson.M{"cin": bson.M{"$regex": "^" + dealerDin}}
+				count, err := database.GetCollection("customer").CountDocuments(context.TODO(), filter)
+				if err != nil {
+					return c.Status(fiber.StatusBadRequest).JSON(sales.AddSalesResDto{
+						Status:  false,
+						Message: "Failed to check existing customer CINs",
+					})
+				}
+
+				// If some customers exist with this DIN prefix, increase the suffix
+				if count > 0 {
+					newSuffix = int(count) + 1
+				}
 			}
 
-			newSuffix := count + 1
 			newSuffixStr := fmt.Sprintf("%06d", newSuffix)
+			finalCin := dealerDin + newSuffixStr
 
-			newCin := dealerDin + newSuffixStr
 			newCustomer := entity.CustomerEntity{
 				Id:        customerId,
 				FirstName: data.NewCustomer.FirstName,
 				LastName:  data.NewCustomer.LastName,
 				Email:     data.NewCustomer.Email,
-				Cin:       newCin,
+				Cin:       finalCin,
 				Address:   data.NewCustomer.Address,
 				UserId:    middlewareData.Id,
 				StoreId:   data.StoreId,

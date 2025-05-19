@@ -1,6 +1,7 @@
 package sales
 
 import (
+	"context"
 	"fmt"
 	"tbvAssistant/database"
 	sales "tbvAssistant/dto/customer/sales"
@@ -202,23 +203,31 @@ func EditSalesChirag(c *fiber.Ctx) error {
 			dealerDin = *dealerData.Din
 		}
 
-		filter := bson.M{"cin": bson.M{"$regex": "^" + dealerDin}}
-		count, err := database.GetCollection("customer").CountDocuments(ctx, filter)
-		if err != nil {
-			return c.Status(fiber.StatusBadRequest).JSON(sales.AddSalesResDto{
-				Status:  false,
-				Message: "faield to get customer",
-			})
+		newSuffix := 1 // Default suffix
+		if dealerDin != "" {
+			filter := bson.M{"cin": bson.M{"$regex": "^" + dealerDin}}
+			count, err := database.GetCollection("customer").CountDocuments(context.TODO(), filter)
+			if err != nil {
+				return c.Status(fiber.StatusBadRequest).JSON(sales.AddSalesResDto{
+					Status:  false,
+					Message: "Failed to check existing customer CINs",
+				})
+			}
+
+			// If some customers exist with this DIN prefix, increase the suffix
+			if count > 0 {
+				newSuffix = int(count) + 1
+			}
 		}
 
-		newSuffix := count + 1
 		newSuffixStr := fmt.Sprintf("%06d", newSuffix)
+		finalCin := dealerDin + newSuffixStr
 		newCustomer := entity.CustomerEntity{
 			Id:        id,
 			FirstName: data.NewCustomer.FirstName,
 			LastName:  data.NewCustomer.LastName,
 			Email:     data.NewCustomer.Email,
-			Cin:       newSuffixStr,
+			Cin:       finalCin,
 			Address:   data.NewCustomer.Address,
 			CreatedAt: time.Now().UTC(),
 			UserId:    middlewareData.Id,
