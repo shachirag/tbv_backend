@@ -219,7 +219,7 @@ func EditSalesChirag(c *fiber.Ctx) error {
 				newSuffix = int(count) + 1
 			}
 		}
-
+ 
 		newSuffixStr := fmt.Sprintf("%06d", newSuffix)
 		finalCin := dealerDin + newSuffixStr
 		newCustomer := entity.CustomerEntity{
